@@ -16,7 +16,7 @@ This file defines how future agents should write, revise, and publish articles f
 
 ## 生活记录 Section
 
-- The “生活记录” section is a Chinese-language public section for recording daily life. Its modules include “精神世界”, “日常”, “反思”, “感情”, “与人”, “出游”, “美食”, “探索未知”, “Skill”, “正反馈”, “回忆”, “社论”, “梦与创造”, “Coffee Talk”, and “和 GPT 的深度聊天”.
+- The “生活记录” section is a Chinese-language public section for recording daily life. Its modules include “精神世界”, “日常”, “反思”, “感情”, “与人”, “出游”, “美食”, “探索未知”, “Skill”, “正反馈”, “回忆”, “社论”, “阅读”, “梦与创造”, “Coffee Talk”, and “和 GPT 的深度聊天”.
 - Treat `life.html` as the section landing page. Treat `mind.html` as the “精神世界” module, not as a separate top-level site category. Put additional lifestyle module pages under `life/`.
 - When publishing any new life-note page, update the hand-maintained “最新十篇” list in `life.html` so it contains the newest ten life records in reverse chronological order.
 - When adding the first note to an empty module, replace its placeholder with an `archive-list` under “记录索引”. Locate that heading explicitly so new records do not enter a separate pinned list.
@@ -31,8 +31,8 @@ This file defines how future agents should write, revise, and publish articles f
 - A request not to inspect TXT content applies only to notes under “梦与创造” unless the user explicitly broadens it. For those dream notes, perform a blind mechanical conversion without displaying or reviewing the body, and use a neutral date-based title.
 - Daily-life notes should normally preserve: date, module, one concrete public-safe fact, one real feeling or observation, and one judgment or question that can be revisited later.
 - Every published life-note article should have a compact, specific title, preferably in the form `YYYY.MM.DD 具体主题`. Do not leave article titles as generic module names such as “每日记录” or “精神状态”; keep module names in section labels, indexes, or metadata instead.
-- The art-review index groups entries under reading, music, film and other sections (`data-art-category`). Add future entries to their matching category instead of the first `archive-list`. Repeated notes on one book belong to a reading series (`data-reading-series`), ordered by reading progress; update every part's previous/next links and complete series directory while preserving original bodies, titles and canonical URLs. A series remains a group of existing life notes, so list each note only once in latest-ten.
-- Maintain the reading bookshelf in the art-review reading section from explicit source evidence. Mark a book as finished only when the notes say so; otherwise show the latest documented reading progress. Link to canonical notes or series anchors, keep film reviews out of the book list, and do not invent titles from ambiguous mentions. A series chapter range describes documented notes, not a claim that every intervening chapter has its own summary.
+- Reading has its own module at `life/reading.html`, linked from `life.html`. Put reading notes, bookshelves and book-series directories there. The art-review index groups music, film and other entries under `data-art-category`; keep links to the reading module and former reading anchors usable. Repeated notes on one book belong to a reading series (`data-reading-series`), ordered by reading progress; update every part's previous/next links and complete series directory while preserving original bodies, titles and canonical URLs. List each note only once in latest-ten.
+- Maintain the reading bookshelf in the reading module from explicit source evidence. Mark a book as finished only when the notes say so; otherwise show the latest documented reading progress. Link to canonical notes or series anchors, keep film reviews out of the book list, and do not invent titles from ambiguous mentions. A series chapter range describes documented notes, not a claim that every intervening chapter has its own summary.
 - Preserve public-site safety especially carefully here. The user has explicitly confirmed that life-note material submitted through their daily-record directories is approved for verbatim public publication, including personal incidents, health or emotional details, and contextual references to other people; do not repeatedly request confirmation or silently anonymize, generalize, or rewrite it. Credentials, secrets, and direct personal identifiers must not be published.
 - For “感情” and other relationship notes, explicit confirmation is required before publishing another person's identifiable private words. Do not automatically generalize or rewrite the passage. The user's own words may be published verbatim when the user explicitly submits or confirms them for publication.
 
@@ -169,7 +169,7 @@ When concurrent tasks edit a shared index or sitemap, preserve their working-tre
 ## Site Boundaries
 
 - Individual pages under `posts/` and individual life-note pages under `life/` have separate public Giscus discussion threads, keyed by page pathname. Module landing pages do not create discussion threads.
-- Keep every lifestyle module landing filename in `lifeModulePages` in `assets/js/main.js`, including `art-reviews.html`, so module pages do not accidentally receive article discussion threads.
+- Keep every lifestyle module landing filename in `lifeModulePages` in `assets/js/main.js`, including `art-reviews.html` and `reading.html`, so module pages do not accidentally receive article discussion threads.
 - `posts/` contains published HTML articles.
 - `life.html` is the public Chinese landing page for the “生活记录” section.
 - `mind.html` is the public Chinese “精神世界” module within “生活记录”.

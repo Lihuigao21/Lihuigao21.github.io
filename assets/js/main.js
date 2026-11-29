@@ -17,6 +17,7 @@ const lifeModulePages = new Set([
   "people.html",
   "playlist.html",
   "positive-feedback.html",
+  "reading.html",
   "reflection.html",
   "relationship.html",
   "skill.html",
