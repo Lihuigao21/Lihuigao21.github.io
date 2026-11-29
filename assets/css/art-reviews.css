@@ -64,3 +64,10 @@
 .reading-series-footer time {
   color: var(--muted);
 }
+
+.art-bookshelf { margin-bottom: 40px; }
+.book-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.book-list li { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+.book-list a { font-weight: 650; }
+.book-list p { margin: 4px 0 0; color: var(--muted); font-size: 0.9rem; }
+.book-list li > span { flex-shrink: 0; color: var(--muted); font-size: 0.9rem; }
