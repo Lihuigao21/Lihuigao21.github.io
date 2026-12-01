@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Derive the internal-mode selection rule for a ring-polymer centroid and test the predicted sidebands, barrier growth, and electronic response in one dimension.">
+    <title>Internal-Mode Sidebands in Ring-Polymer Centroid Motion | Lihui Gao</title>
+    <link rel="canonical" href="https://lihuigao21.github.io/posts/ring-polymer-centroid-sidebands.html">
+    <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../assets/css/styles.css">
+    <script>window.MathJax = { tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\\]"]] } };</script>
+    <script defer src="../assets/vendor/mathjax-3.2.2/es5/tex-chtml.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="../index.html" aria-label="Back to home"><span class="brand-mark">LG</span><span class="brand-name">Lihui Gao</span></a>
+      <button class="nav-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="site-nav"><span></span><span></span><span></span></button>
+      <nav class="site-nav" id="site-nav"><a href="../index.html#articles">Articles</a><a href="../tags.html">Tags</a><a href="../series.html">Series</a><a href="../life.html">生活记录</a><a href="../index.html#archive">Archive</a><a href="https://github.com/Lihuigao21" target="_blank" rel="noreferrer">GitHub</a></nav>
+    </header>
+    <main id="top">
+      <article class="post">
+        <header class="post-header">
+          <p class="section-label">Quantum Dynamics</p>
+          <h1>Internal-Mode Sidebands in Ring-Polymer Centroid Motion</h1>
+          <p class="post-meta">2026.12.01 - Ring Polymer / Anharmonicity / Nonadiabatic Dynamics</p>
+        </header>
+        <div class="post-content">
+          <p class="lead">In a harmonic well, the ring-polymer centroid oscillates independently of the internal modes. If the force becomes anharmonic, which internal frequencies can enter the centroid position spectrum? Could they drive electronic transitions even when the electronic Hamiltonian reads only the centroid?</p>
+          <p>A cyclic selection rule determines which products of internal coordinates reach the bead-averaged force. Their temporal frequencies then determine the candidate sidebands. In a one-dimensional quartic well, changing only the internal-mode mass moves a pair of centroid lines from \((5,7)\) to \((7,9)\) in units of the harmonic frequency. A separate double-well calculation addresses the literal imaginary frequency associated with negative curvature and tests how the internal modes modulate the resulting growth.</p>
+          <nav aria-label="Article contents"><ol>
+            <li><a href="#centroid">The centroid equation and the harmonic limit</a></li>
+            <li><a href="#selection">Selection rule, peak count, and strength</a></li>
+            <li><a href="#two-beads">The two-bead quartic derivation</a></li>
+            <li><a href="#well">Lines in the original position spectrum</a></li>
+            <li><a href="#electronics">A centroid-driven electronic transition</a></li>
+            <li><a href="#barrier">A physical imaginary frequency at a barrier</a></li>
+            <li><a href="#reproduce">Reproduce the calculations</a></li>
+          </ol></nav>
+
+          <h2 id="centroid">1. The centroid equation and the harmonic limit</h2>
+          <p>Consider one physical coordinate with particle mass \(m\), represented by \(P\) beads in a periodic ring. Write \(V(q)=m\omega_0^2 q^2/2+\lambda q^d\), with integer \(d\ge3\) and a weak anharmonic term. For an odd \(d\), this polynomial can be read as a local expansion about the minimum. The bead spring frequency is \(\omega_P=P/(\beta\hbar)\). With standard bead masses, the equations are</p>
+          <div class="math-block">\[
+          m\ddot q_j=-m\omega_P^2(2q_j-q_{j-1}-q_{j+1})
+                      -m\omega_0^2 q_j-d\lambda q_j^{d-1}.
+          \]</div>
+          <p>Each of the three sums in the spring term equals \(\sum_j q_j\) up to its prefactor, so the net spring force on \(R_c=P^{-1}\sum_jq_j\) vanishes. Put \(q_j=R_c+\delta_j\), with \(\sum_j\delta_j=0\), and define the bead moments \(\mu_r=P^{-1}\sum_j\delta_j^r\), including \(\mu_0=1\). Expanding the anharmonic force gives</p>
+          <div class="math-block">\[
+          \begin{aligned}
+          \ddot R_c+\omega_0^2R_c
+             &amp;=-\frac{d\lambda}{mP}\sum_j(R_c+\delta_j)^{d-1}\\
+             &amp;=-\frac{d\lambda}{m}\left[R_c^{d-1}+
+                \sum_{r=2}^{d-1}\binom{d-1}{r}R_c^{d-1-r}\mu_r\right].
+          \end{aligned}
+          \]</div>
+          <p>The missing \(r=1\) term vanishes because \(\mu_1=0\). The first term on the right survives even when all beads coincide and gives the ordinary anharmonic response of the physical coordinate. The terms involving \(\mu_r\) describe how the ring's time-dependent shape acts on the centroid. For \(\lambda=0\) the entire right-hand side vanishes, leaving one harmonic centroid frequency. See the <a href="pimd-ring-polymer-basics.html">ring-polymer normal-mode derivation</a> for the imaginary-time construction.</p>
+
+          <h2 id="selection">2. Selection rule, peak count, and strength</h2>
+          <h3>Which products survive the bead average?</h3>
+          <p>Let \(Q_k=P^{-1}\sum_jq_j e^{-2\pi i k j/P}\). Then \(Q_0=R_c\) and \(\delta_j=\sum_{k=1}^{P-1}Q_ke^{2\pi i k j/P}\). To evaluate a bead moment, multiply \(r\) copies of this last sum and average over \(j\):</p>
+          <div class="math-block">\[
+          \begin{aligned}
+          \mu_r &amp;= \sum_{k_1,\ldots,k_r=1}^{P-1}
+                    Q_{k_1}\cdots Q_{k_r}
+                    \frac1P\sum_{j=0}^{P-1}e^{2\pi i j(k_1+\cdots+k_r)/P}\\
+                &amp;=\sum_{k_1+\cdots+k_r\equiv0\pmod P} Q_{k_1}\cdots Q_{k_r}.
+          \end{aligned}
+          \]</div>
+          <p>Let \(K=\sum_\alpha k_\alpha\) and \(z=e^{2\pi iK/P}\). If \(z=1\), each term equals 1 and the average is 1. Otherwise the sum before averaging is \((1-z^P)/(1-z)\). Since \(z^P=1\), this branch vanishes. Thus the bead average preserves products with zero total cyclic wave number.</p>
+          <h3>Which temporal frequencies do they supply?</h3>
+          <p>The spring operator acting on mode \(k\) multiplies its amplitude by \(2-e^{2\pi i k/P}-e^{-2\pi i k/P}=4\sin^2(\pi k/P)\). In the harmonic limit, the corresponding angular frequency is</p>
+          <div class="math-block">\[
+          \Omega_k^2=\frac{\omega_0^2+4\omega_P^2\sin^2(\pi k/P)}{\eta_k},
+          \qquad \eta_k=\eta_{P-k},\quad \eta_0=1.
+          \]</div>
+          <p>Here \(\eta_k\) is the ratio of the propagation mass of mode \(k\) to its standard mass. The standard choice is \(\eta_k=1\). The auxiliary stiffness and frequency depend on \(\beta\hbar\). If the physical harmonic stiffness \(V''(0)\) is held fixed while the particle mass changes, \(\omega_0=\sqrt{V''(0)/m}\) changes as well.</p>
+          <p>At first order in \(\lambda\), evaluate the force on the harmonic trajectories. Each internal coordinate is a sum of terms \(a_{k,\sigma}e^{i\sigma\Omega_kt}\) with \(\sigma=\pm1\). The centroid is a sum of \(a_{0,\pm}e^{\pm i\omega_0t}\). If \(L=d-1-r\) centroid factors are multiplied together and \(p\) of them have positive phase, their net frequency is \((2p-L)\omega_0\). Multiplying by the internal factors gives the signed frequency \(s\):</p>
+          <div class="math-block">\[
+          s=(2p-L)\omega_0+\sum_{\alpha=1}^r\sigma_\alpha\Omega_{k_\alpha},
+          \qquad p=0,\ldots,L,\quad \sum_{\alpha=1}^r k_\alpha\equiv0\pmod P.
+          \]</div>
+          <p>The leading ratio to the centroid frequency is \(|s|/\omega_0\). Enumerate \(r=2,\ldots,d-1\), sum the complex coefficients of all contributions at each signed frequency, and identify the two signs belonging to the same real line. A zero frequency supplies a static response. A combination at \(\omega_0\) drives the carrier resonantly. At a physical harmonic, add the internal and centroid-only force coefficients before computing the line power. The count of added lines consists of the remaining positive frequencies with nonzero net coefficient that are absent from the centroid-only spectrum at this order. The count depends on degeneracies, excited modes, and phases. Finite observation time can blend distinct candidate lines. Higher orders allow additional combinations.</p>
+          <p>Two examples show how to use the count. For \(P=2\) every internal factor has \(k=1\), so \(r\) must be even. With nonzero centroid and internal amplitudes, assume \(\nu/\omega_0\) is irrational, where \(\nu=\Omega_1\). For a positive coefficient \(2a\) of \(\nu\), \(a=1,\ldots,n\) with \(n=\lfloor(d-1)/2\rfloor\), the term with \(r=2a\) gives \(d-2a\) different signed coefficients of \(\omega_0\). Larger even \(r\) give subsets of those coefficients. After identifying a signed line and its negative, the number is \(\sum_{a=1}^n(d-2a)=n(d-1-n)\). For \(P=3\), \(Q_1^3\) and \(Q_2^3\) survive the average because \(3\equiv0\pmod 3\). In a quartic well their temporal products can give \(\Omega_1\) and \(3\Omega_1\) when the initial state excites both temporal signs. These are first-order predictions for the specified initial mode content.</p>
+          <h3>How much of the force becomes position motion?</h3>
+          <p>Write \(R_c=R_0+\lambda R_1+O(\lambda^2)\). Each Fourier component of the first-order acceleration drives \(\ddot R_1+\omega_0^2R_1=F_s e^{ist}\). Applying the differential operator to a trial response \(C_s e^{ist}\) gives \((\omega_0^2-s^2)C_s e^{ist}\), hence \(C_s=F_s/(\omega_0^2-s^2)\). The first-order position coefficient is \(\lambda C_s\). For an isolated positive line with complex coefficient \(a_{0,+}\) on the harmonic carrier, the leading one-sided power ratio is</p>
+          <div class="math-block">\[
+          \frac{I_s}{I_{\rm main}}\simeq
+             \frac{|\lambda F_s|^2}
+                  {|a_{0,+}|^2|\omega_0^2-s^2|^2}.
+          \]</div>
+          <p>For a specific ordered internal-mode product and a particular \(p\), its contribution to \(F_s\) is</p>
+          <div class="math-block">\[
+            -\frac{d}{m}\binom{d-1}{r}\binom{L}{p}
+            a_{0,+}^{p}a_{0,-}^{L-p}\prod_{\alpha=1}^{r}a_{k_\alpha,\sigma_\alpha}.
+          \]</div>
+          <p>The first binomial chooses the internal factors in the force. The second chooses the positive-frequency centroid factors. The sums over ordered \(k_\alpha\) and signs account for internal multiplicities. Together with the response denominator, this gives the dependence of line strength on the anharmonic coefficient, the mass, and the initial mode amplitudes. For comparable force amplitudes, the position response suppresses high frequencies as \(s^{-2}\) in amplitude.</p>
+          <p>When \(s=\omega_0\), use a secular solution. With \(R_0=A\cos(\omega_0t)\) and a first-order force term \(f_c\cos(\omega_0t)\), the resonant solution contains \(f_c t\sin(\omega_0t)/(2\omega_0)\). Expanding the shifted carrier and matching the coefficient of \(t\sin(\omega_0t)\) gives \(\delta\omega=-\lambda f_c/(2A\omega_0)\). A sine component of the resonant force gives a secular term proportional to \(t\cos(\omega_0t)\), which changes the carrier amplitude at this order.</p>
+
+          <h2 id="two-beads">3. The two-bead quartic derivation</h2>
+          <p>Use \(q_{1,2}=R_c\pm u\) and a positive quartic well. Adding the two cubed bead coordinates gives \(2R_c^3+6R_cu^2\), while their difference gives \(6R_c^2u+2u^3\). The exact reduced equations in the units used below, \(m=\hbar=\omega_0=1\) and \(\beta=\sqrt2\), are</p>
+          <div class="math-block">\[
+          \begin{aligned}
+          \ddot R_c &amp;=-R_c-4\lambda R_c^3-12\lambda R_cu^2,\\
+          \eta\ddot u &amp;=-9u-4\lambda u^3-12\lambda R_c^2u.
+          \end{aligned}
+          \]</div>
+          <p>The internal spring contributes \(4\omega_P^2=8\), which adds to the physical curvature 1. Thus \(\nu=3/\sqrt{\eta}\). Release from \(R_c(0)=A\), \(u(0)=D\) with zero velocities. The zeroth-order trajectories are \(R_0=A\cos t\) and \(u_0=D\cos\nu t\). In the force at first order, the correction to \(u_0\) would be multiplied by a second factor of \(\lambda\). Use \(\cos^3 t=(3\cos t+\cos3t)/4\) and expand the width coupling:</p>
+          <div class="math-block">\[
+          \begin{aligned}
+          \cos t\cos^2\nu t
+             &amp;=\tfrac12\cos t+\tfrac12\cos t\cos2\nu t\\
+             &amp;=\tfrac12\cos t+\tfrac14[\cos((2\nu-1)t)+\cos((2\nu+1)t)],\\
+          \ddot R_1+R_1
+             &amp;=-(3A^3+6AD^2)\cos t-A^3\cos3t
+                   -3AD^2[\cos((2\nu-1)t)+\cos((2\nu+1)t)].
+          \end{aligned}
+          \]</div>
+          <p>For each nonresonant forcing \(-b\cos st\), the zero-initial-data solution is \(b(\cos st-\cos t)/(s^2-1)\). The subtraction enforces \(R_1(0)=0\) and both cosines have zero derivative at the origin. The resonant term follows from \((\partial_t^2+1)(t\sin t)=2\cos t\). In the cases below the sidebands are distinct from DC, the carrier, and the third harmonic, giving</p>
+          <div class="math-block">\[
+          \begin{aligned}
+          R_1(t)={}&amp;-\frac{3A^3+6AD^2}{2}\,t\sin t
+            +\frac{A^3}{8}(\cos3t-\cos t)\\
+            &amp;+\sum_{s=2\nu\pm1}\frac{3AD^2}{s^2-1}(\cos st-\cos t).
+          \end{aligned}
+          \]</div>
+          <p>The three contributions respectively shift the carrier by \(\lambda(3A^2+6D^2)/2\), generate the physical third harmonic, and create the two mass-dependent sidebands. Replacing \(u^2\) by its leading cycle average \(D^2/2\) retains the average-width contribution to the carrier shift and removes the oscillatory width term. For a cosine of amplitude \(B\), the one-sided line power is \(B^2/2\). Taking the carrier amplitude as \(A\) at leading order gives \(I_s/I_{\rm main}\simeq[3\lambda D^2/(s^2-1)]^2\). For fixed initial coordinates the power scales as \(\lambda^2D^4\) in this model.</p>
+
+          <h2 id="well">4. Lines in the original position spectrum</h2>
+          <p>Set \(A=D=0.5\). The calculation propagated the reduced equations with DOP853 up to \(T=64\pi\) and saved 32,769 equally spaced nodes. Relative and absolute tolerances were \(2\times10^{-12}\) and \(2\times10^{-14}\), with a maximum step of 0.05. A tighter solve and an independent RK45 solve agreed within \(3\times10^{-10}\) in the archived state coordinates. The calculation compared \(\eta=1\) with \(9/16\), holding the physical potential and initial coordinates and velocities fixed. Two controls use \(\lambda=0\) with an active internal mode, and \(\lambda&gt;0\) with \(u=0\). A third replaces the dynamic width with its leading cycle average. The window comparison uses \(\lambda=4\times10^{-4}\) and the same underlying trajectories as the weak-anharmonicity scan.</p>
+          <figure>
+            <a href="../assets/img/centroid-sidebands/well.png"><img src="../assets/img/centroid-sidebands/well.png" width="1995" height="1225" alt="Full-window position spectrum and the sidebands after taking 32 complete centroid cycles" loading="lazy"></a>
+            <figcaption>Figure 1. One-sided position power per Fourier bin from the original centroid coordinate. The complete records show the shared carrier and its leakage into the high-frequency band. For the complete-cycle records the blue lines are the standard internal mass, and the orange lines use the lighter internal mass. The green and gray traces are the no-internal-motion and harmonic controls. The right-hand panels share the same linear power scale.</figcaption>
+          </figure>
+          <p>For a record of length \(L_t\) the positive interior bin at \(\omega_k=2\pi k/L_t\) has \(I_k=2|\int_0^{L_t}R_c(t)e^{-i\omega_kt}\,dt/L_t|^2\), evaluated with trapezoidal quadrature. At the common endpoint \(64\pi\), the actual carrier completes slightly more than 32 cycles. Its leakage dominates the sideband band, where the sideband amplitudes can interfere destructively with the leaking carrier. Ending each trace at its 32nd positive centroid maximum keeps over 99.95% of every record and reduces that leakage. It uses the original position samples and a fractional final interval, with no fitted background subtracted. The frequency grid spacing is about \(0.0313\,\omega_0\).</p>
+          <div class="table-scroll"><table>
+            <caption>Complete-cycle sideband-to-carrier power ratios at \(\lambda=4\times10^{-4}\).</caption>
+            <thead><tr><th scope="col">Harmonic-limit \(\nu/\omega_0\)</th><th scope="col">Nominal \(\omega/\omega_0\)</th><th scope="col">First order</th><th scope="col">Position spectrum</th></tr></thead>
+            <tbody>
+              <tr><td>3</td><td>5</td><td>\(1.563\times10^{-10}\)</td><td>\(1.525\times10^{-10}\)</td></tr>
+              <tr><td>3</td><td>7</td><td>\(3.906\times10^{-11}\)</td><td>\(3.836\times10^{-11}\)</td></tr>
+              <tr><td>4</td><td>7</td><td>\(3.906\times10^{-11}\)</td><td>\(3.756\times10^{-11}\)</td></tr>
+              <tr><td>4</td><td>9</td><td>\(1.406\times10^{-11}\)</td><td>\(1.363\times10^{-11}\)</td></tr>
+            </tbody>
+          </table></div>
+          <p>The motion of the pair identifies its origin: the line near 5 disappears and a line near 9 appears when the auxiliary frequency moves from 3 to 4. In the standard-mass case the first-order carrier is 1.000450 and the 32-cycle average gives 1.00044965. The observed \(I_7/I_5=0.2514\) is close to the predicted 0.25. At the weakest nonzero coupling, \(\lambda=2.5\times10^{-5}\), projecting \((R_\lambda-R_0)/\lambda\) onto the first-order time functions produces sideband amplitude errors of 0.035–0.086% for the four mass-frequency pairs. This projection and the direct position power in Figure 1 measure different quantities.</p>
+          <figure>
+            <a href="../assets/img/centroid-sidebands/perturbation.png"><img src="../assets/img/centroid-sidebands/perturbation.png" width="1995" height="682" alt="Errors in the trajectory response and the projected sideband amplitudes across the quartic coefficient scan" loading="lazy"></a>
+            <figcaption>Figure 2. Fixed-window departure from first order as the quartic coefficient increases. Left, relative \(L^2\) error in the full first-order position response. Right, relative errors of the projected sideband amplitudes; shape identifies the frequency and color the internal mass.</figcaption>
+          </figure>
+          <p>The full-window response error increases from 0.219% to 17.46% for the standard mass over the scan. A first-order expansion at fixed time accumulates phase error over many periods. Its precision therefore depends on the coupling and the observation length, even when the numerical trajectories themselves are well integrated.</p>
+
+          <h2 id="electronics">5. A centroid-driven electronic transition</h2>
+          <p>Place a two-level system on the prescribed nuclear path in the classical path approximation, and give it a centroid-only coupling. The electronic Hamiltonian is \(H_{\rm el}(t)=\operatorname{diag}(0,\Delta)+g f(t)R_c(t)\sigma_x\), with \(f(t)=\sin^2(\pi t/T)\). Start in the lower state. In the interaction picture the upper-from-lower matrix element has phase \(e^{i\Delta t/\hbar}\). Inserting the zeroth-order lower-state amplitude 1 into the interaction-picture equation and integrating gives</p>
+          <div class="math-block">\[
+          a_e^{(1)}(T)=-\frac{ig}{\hbar}\int_0^T f(t)R_c(t)e^{i\Delta t/\hbar}\,dt.
+          \]</div>
+          <p>For \(R_s(t)=B_s\cos st\) and \(\Delta=\hbar s\), the exponential times the cosine has a constant half and an \(e^{2ist}/2\) term. In this calculation \(sT/(2\pi)\) is integral and \(2s\) lies away from the envelope harmonics, so the latter integrates to zero. As \(\int_0^T f(t)\,dt=T/2\), the isolated resonant contribution has population \(|gB_sT/(4\hbar)|^2\), of order \(g^2\lambda^2\). The full transition amplitude includes the carrier and phase-shift terms. Comparing full and static-width calculations through their <em>complex amplitude difference</em> isolates the leading dynamic-width term. A population difference also contains interference with the control amplitude.</p>
+          <figure>
+            <a href="../assets/img/centroid-sidebands/electronic.png"><img src="../assets/img/centroid-sidebands/electronic.png" width="1995" height="717" alt="Two-level electronic end populations against the quartic strength and the corresponding static-width control" loading="lazy"></a>
+            <figcaption>Figure 3. Left, upper-state populations from the electronic Schrödinger equation at gaps matched to the nominal centroid sidebands. Open black markers give the nuclear first-order and electronic second-order prediction at the same parameters. Right, corresponding full-motion and static-width probes at \(\lambda=2.5\times10^{-5}\), with \(g=0.01\), \(\hbar=1\), and \(T=64\pi\).</figcaption>
+          </figure>
+          <p>At the weakest coupling the four matched upper-state populations range from \(3.47\times10^{-15}\) to \(3.86\times10^{-14}\), within 0.01% of the combined perturbation calculation. Static-width populations at those gaps are below \(4.4\times10^{-21}\). Halving \(g\) reduces the matched populations by nearly four. A centroid-only electronic Hamiltonian can therefore respond to these auxiliary lines when a gap overlaps them. The size here is a finite-time population for a prepared path and a specified coupling and window. A material transition rate would require the physical couplings, nuclear ensemble, and an appropriate quantum dynamical reference.</p>
+
+          <h2 id="barrier">6. A physical imaginary frequency at a barrier</h2>
+          <p>At the top of a double well \(V(q)=-q^2/2+\gamma q^4/4\), with \(m=1\), the curvature is \(-1\). Linearizing the centroid equation at \(R_c=u=0\) gives \(\ddot R_c=R_c\), so \(R_c=C_+e^t+C_-e^{-t}\). In the modal convention \(e^{-i\omega t}\), this gives \(\omega=\pm i\). Even for a pure growing branch, the finite-window Fourier integral on the real axis has the form</p>
+          <div class="math-block">\[
+          \int_0^{T_b} e^{\kappa t-i\omega t}\,dt
+             =\frac{e^{(\kappa-i\omega)T_b}-1}{\kappa-i\omega}.
+          \]</div>
+          <p>The imaginary frequency sets the exponential growth or decay. To detect that frequency, measure the growth in time. To detect oscillations <em>on top of</em> the growth, consider the width-dependent term. The two-bead equations at \(\beta=2\) are</p>
+          <div class="math-block">\[
+          \begin{aligned}
+          \ddot R_c &amp;=(1-3\gamma u^2)R_c-\gamma R_c^3,\\
+          \eta\ddot u &amp;=-3u-\gamma(u^3+3R_c^2u).
+          \end{aligned}
+          \]</div>
+          <p>For small \(R_c\), use \(u\simeq D\cos\nu t\), with \(\nu=\sqrt{3/\eta}\) at harmonic order. The centroid now obeys a linear equation with a periodic coefficient. Its growing solution is an exponential times a periodic factor. The mean-width term gives the first-order estimate \(\kappa_{\rm eff}^2=1-3\gamma D^2/2\) for the squared growth exponent. Write \(R_c=C e^{\kappa_{\rm eff}t}(1+\epsilon)\) and discard terms quadratic in the width modulation and terms of order \(R_c^3\). Differentiating twice and canceling the constant-curvature term gives</p>
+          <div class="math-block">\[
+          \begin{aligned}
+          \ddot\epsilon+2\kappa_{\rm eff}\dot\epsilon
+             &amp;\simeq-\frac{3\gamma D^2}{2}\cos(2\nu t),\\
+          |\epsilon|_{\rm osc}
+             &amp;\simeq\frac{3\gamma D^2/2}
+               {s\sqrt{s^2+4\kappa_{\rm eff}^2}},\qquad s=2\nu.
+          \end{aligned}
+          \]</div>
+          <p>The second line follows by substituting \(\epsilon=\operatorname{Re}(C_s e^{ist})\) and taking the modulus of the denominator \(-s^2+2i\kappa_{\rm eff}s\). It predicts fractional modulation amplitudes of about 0.1085% and 0.0579% for the masses below. For the actual zero-velocity release, the finite-window readout includes both growing and decaying branches. It divides by \(R_c(0)\cosh(\widehat\kappa t)\), subtracts one, and removes the Hann-weighted mean. The fitted slope \(\widehat\kappa\) comes from the logarithm of the velocity-assisted growing component on \(2\le t\le12\).</p>
+          <figure>
+            <a href="../assets/img/centroid-sidebands/barrier.png"><img src="../assets/img/centroid-sidebands/barrier.png" width="1995" height="717" alt="Double-well raw centroid spectra and the modulation spectra after division by a fitted growth trend" loading="lazy"></a>
+            <figcaption>Figure 4. Left, Hann-window Fourier power of the original near-barrier position. Right, Hann-window amplitude of the dimensionless position residual after division by the fitted growing trend, shown as a percentage. Blue and orange indicate the standard and lighter internal masses. Vertical guides come from the internal coordinate's zero crossings. A gray curve shows the static-width control.</figcaption>
+          </figure>
+          <p>The calculation uses \(\gamma=0.25\), \(R_c(0)=10^{-7}\), \(u(0)=0.2\), zero velocities and \(T_b=12\). Classical fourth-order Runge–Kutta with steps 0.001 and 0.0005 gives the same modulation at the shown precision. The no-internal-motion case gives a growth rate of 1.0000. Across \(\eta=1\) and \(1/2\), the raw position spectrum has no peak meeting the 5% local-prominence criterion in the target band \(2\le\omega\le6.5\). Dividing by the fitted growth exposes peaks near 3.47 and 4.91, which track the independently measured \(2\nu\). Their fractional amplitudes, 0.1080% and 0.0577%, agree with the scale of the linear modulation estimate. Zero-padding supplies the plotted grid. The unpadded Fourier-bin spacing is \(2\pi/T_b\simeq0.524\).</p>
+          <p>The stable-well and barrier results describe two manifestations of the same width-dependent force. A stable oscillating carrier develops real combination lines. An unstable carrier grows exponentially, with a real oscillatory modulation that may sit below the growth background in the original spectrum. The auxiliary mass dependence identifies the internal-motion contribution in both cases. The tests use deterministic two-bead releases. The general selection rule describes the first-order candidates at larger \(P\), while their equilibrium weights and the effect of these lines on a material remain open here.</p>
+
+          <h2 id="reproduce">7. Reproduce the calculations</h2>
+          <p>The <a href="../assets/code/centroid_sidebands.py">standalone Python reproduction</a> uses NumPy and SciPy. It integrates the reduced stable-well equations, evaluates the rectangular-window spectra, propagates the fixed-basis two-level system and evaluates the barrier modulation. It prints the principal checks for the cases above.</p>
+          <pre><code>python -m pip install "numpy&gt;=2" scipy
+python assets/code/centroid_sidebands.py</code></pre>
+          <p>For the wider RPMD resonance problem and the effect of damping internal modes, see <a href="https://arxiv.org/abs/1406.1074">Rossi, Ceriotti and Manolopoulos (2014)</a> and the companion notes on <a href="trpmd-spurious-spectral-lines.html">nonlinear harmonic observables</a> and <a href="trpmd-anharmonic-position-spectrum.html">thermal position spectra in a quartic well</a>. The latter uses a thermal Kubo correlation benchmark. Here the measured position spectrum belongs to a specified trajectory.</p>
+        </div>
+        <nav class="post-nav" aria-label="Article navigation"><a href="../index.html">Back to article list</a></nav>
+      </article>
+    </main>
+    <footer class="site-footer"><p>(c) <span id="year"></span> Lihui Gao. Built with GitHub Pages.</p><a href="#top">Back to top</a></footer>
+    <script src="../assets/js/main.js"></script>
+  </body>
+</html>

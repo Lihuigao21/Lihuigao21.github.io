@@ -74,6 +74,15 @@ window.SITE_SERIES = [
 ];
 
 window.SITE_ARTICLES = [
+  {
+    slug: "ring-polymer-centroid-sidebands",
+    title: "Internal-Mode Sidebands in Ring-Polymer Centroid Motion",
+    path: "posts/ring-polymer-centroid-sidebands.html",
+    date: "2026-12-01",
+    dateText: "2026.12.01",
+    description: "Derive the centroid selection rule, resolve a pair of auxiliary lines, and test electronic transitions and growth at a barrier.",
+    tags: ["Ring Polymer", "RPMD", "Anharmonicity", "Nonadiabatic Dynamics", "Model Calculation"],
+  },
 {
   "slug": "bead-fourier-path-integrals",
   "title": "PIMD IX: When Bead–Fourier Saves Force Evaluations",
