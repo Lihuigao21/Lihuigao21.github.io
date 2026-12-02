@@ -21,6 +21,7 @@ const lifeModulePages = new Set([
   "reflection.html",
   "relationship.html",
   "skill.html",
+  "stock-analysis.html",
   "travel.html",
 ]);
 const articleFile = articlePath.split("/").pop();

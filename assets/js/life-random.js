@@ -18,7 +18,7 @@
     "coffee-talk.html", "daily.html", "dreams-creation.html", "editorial.html",
     "food.html", "gpt-deep-chat.html", "life-experience.html", "memories.html",
     "people.html", "positive-feedback.html", "reading.html", "reflection.html", "relationship.html",
-    "skill.html", "travel.html",
+    "skill.html", "stock-analysis.html", "travel.html",
   ]);
 
   const latestFallback = () =>
