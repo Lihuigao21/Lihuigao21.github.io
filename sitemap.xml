@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
+    <loc>https://lihuigao21.github.io/posts/open-quantum-systems-gqme.html</loc>
+    <lastmod>2026-12-07</lastmod>
+  </url>
+  <url>
     <loc>https://lihuigao21.github.io/posts/ring-polymer-centroid-sidebands.html</loc>
     <lastmod>2026-12-01</lastmod>
   </url>
@@ -46,7 +50,7 @@
   </url>
   <url>
     <loc>https://lihuigao21.github.io/posts/open-quantum-systems-tcl2-nz2.html</loc>
-    <lastmod>2026-10-17</lastmod>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://lihuigao21.github.io/posts/ordered-kubo-sho-correlations.html</loc>
@@ -66,7 +70,7 @@
   </url>
   <url>
     <loc>https://lihuigao21.github.io/posts/heom-theory-sac-dvr.html</loc>
-    <lastmod>2026-10-17</lastmod>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://lihuigao21.github.io/posts/reaction-dynamics-rpmd.html</loc>

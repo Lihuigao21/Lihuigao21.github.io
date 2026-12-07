@@ -21,7 +21,7 @@ window.SITE_SERIES = [
     id: "open-quantum-systems",
     title: "开放量子系统",
     label: "Open Quantum Systems",
-    description: "从 HEOM 到 TCL2 与 NZ2：浴关联、记忆、约化动力学及可复现的量子基准。",
+    description: "从广义量子主方程的精确记忆核出发，经由 HEOM 量子基准，再检验 TCL2 与 NZ2 的二阶近似。",
   },
   {
     id: "hydrogen-transfer",
@@ -74,6 +74,17 @@ window.SITE_SERIES = [
 ];
 
 window.SITE_ARTICLES = [
+  {
+    slug: "open-quantum-systems-gqme",
+    title: "Open Quantum Systems I: Where Memory Comes From",
+    path: "posts/open-quantum-systems-gqme.html",
+    date: "2026-12-07",
+    dateText: "2026.12.07",
+    description: "Eliminate a two-level coherence explicitly, compare memory and rate equations, and locate the approximations in a molecular GQME.",
+    tags: ["Open Quantum Systems", "GQME", "Master Equations", "Model Calculation"],
+    series: "open-quantum-systems",
+    part: 1,
+  },
   {
     slug: "ring-polymer-centroid-sidebands",
     title: "Internal-Mode Sidebands in Ring-Polymer Centroid Motion",
@@ -278,14 +289,14 @@ window.SITE_ARTICLES = [
   },
   {
     slug: "open-quantum-systems-tcl2-nz2",
-    title: "Open Quantum Systems II: TCL2 and NZ2",
+    title: "Open Quantum Systems III: TCL2 and NZ2",
     path: "posts/open-quantum-systems-tcl2-nz2.html",
     date: "2026-10-17",
     dateText: "2026.10.17",
     description: "Derive two second-order master equations, predict their resonant behavior, and interpret twelve harmonic and anharmonic population benchmarks.",
     tags: ["Open Quantum Systems", "TCL2", "NZ2", "Master Equations", "Model Calculation"],
     series: "open-quantum-systems",
-    part: 2,
+    part: 3,
   },
   {
     slug: "ordered-kubo-sho-correlations",
@@ -331,14 +342,14 @@ window.SITE_ARTICLES = [
   },
   {
     slug: "heom-theory-sac-dvr",
-    title: "Open Quantum Systems I: HEOM",
+    title: "Open Quantum Systems II: HEOM",
     path: "posts/heom-theory-sac-dvr.html",
     date: "2026-09-27",
     dateText: "2026.09.27",
     description: "Derive Gaussian HEOM, identify its boundaries for original Tully SAC, and distinguish harmonic-bath validation from explicit nuclear-basis checks.",
     tags: ["HEOM", "Open Quantum Systems", "DVR", "Nonadiabatic Dynamics"],
     series: "open-quantum-systems",
-    part: 1,
+    part: 2,
   },
   {
     slug: "reaction-dynamics-rpmd",

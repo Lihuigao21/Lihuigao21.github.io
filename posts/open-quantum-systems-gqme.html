@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Derive the generalized quantum master equation from a damped two-level model, compare it with a Markov rate equation, and locate the approximations in molecular applications.">
+    <title>Open Quantum Systems I: Where Memory Comes From | Lihui Gao</title>
+    <link rel="canonical" href="https://lihuigao21.github.io/posts/open-quantum-systems-gqme.html">
+    <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../assets/css/styles.css">
+    <script>window.MathJax = { tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\\]"]] } };</script>
+    <script defer src="../assets/vendor/mathjax-3.2.2/es5/tex-chtml.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="../index.html" aria-label="Back to home"><span class="brand-mark">LG</span><span class="brand-name">Lihui Gao</span></a>
+      <button class="nav-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="site-nav"><span></span><span></span><span></span></button>
+      <nav class="site-nav" id="site-nav" aria-label="Main navigation"><a href="../index.html#articles">Articles</a><a href="../tags.html">Tags</a><a href="../series.html">Series</a><a href="../life.html">生活记录</a><a href="../index.html#archive">Archive</a><a href="https://github.com/Lihuigao21" target="_blank" rel="noreferrer">GitHub</a></nav>
+    </header>
+    <main id="top">
+      <article class="post">
+        <header class="post-header">
+          <p class="section-label">Open Quantum Systems — Part I</p>
+          <h1>Open Quantum Systems I: Where Memory Comes From</h1>
+          <p class="post-meta"><time datetime="2026-12-07">2026.12.07</time> · Open Quantum Systems / GQME / Master Equations / Model Calculation</p>
+        </header>
+        <div class="post-content">
+          <nav class="series-nav" aria-label="Open quantum systems series">
+            <a href="open-quantum-systems-gqme.html" aria-current="page">I. GQME</a>
+            <a href="heom-theory-sac-dvr.html">II. HEOM</a>
+            <a href="open-quantum-systems-tcl2-nz2.html">III. TCL2 and NZ2</a>
+          </nav>
+          <p class="lead">Take two donor–acceptor complexes with the same electronic density matrix. In one, the solvent has already reorganized around the charge. In the other, it is still arranged around the original donor. The two electronic states look the same at this instant, yet their subsequent charge transfer can differ. What information must an equation for the electrons retain after we trace out the solvent?</p>
+          <p>A generalized quantum master equation (GQME) retains the feedback of eliminated variables through a memory kernel. We can see exactly how this happens by eliminating one coherence from a two-level model and solving the same dynamics three ways. The series then turns to how an environment can be represented through auxiliary operators in HEOM and what changes when TCL2 or NZ2 keeps only the second order in system–bath coupling.</p>
+
+          <nav aria-label="Article contents">
+            <ol>
+              <li><a href="#two-level">How an eliminated coherence produces memory</a></li>
+              <li><a href="#comparison">Three descriptions of the same initial state</a></li>
+              <li><a href="#exact-equation">When the reduced equation is exact</a></li>
+              <li><a href="#molecular-applications">When a memory kernel is worth computing</a></li>
+            </ol>
+          </nav>
+
+          <h2 id="two-level">1. How an eliminated coherence produces memory</h2>
+          <p>Consider two states coupled by \(H=\hbar\Omega\sigma_x/2\). Let \(x=P_1-P_2\) be their population difference and \(y=\langle\sigma_y\rangle\) the coherence component that drives it. We model dephasing in the population basis by damping \(y\) at rate \(\gamma\). The resulting Bloch equations and the preparation used below are</p>
+          <div class="math-block">\[
+          \dot x=\Omega y,\qquad \dot y=-\Omega x-\gamma y,\qquad
+          x(0)=1,\quad y(0)=0.
+          \]</div>
+          <p>To write an equation for the population alone, solve the second equation at fixed history \(x(s)\) using its integrating factor. Substitution into the first gives</p>
+          <div class="math-block">\[
+          \dot x(t)=\Omega e^{-\gamma t}y(0)
+          -\Omega^2\int_0^t e^{-\gamma(t-s)}x(s)\,ds.
+          \]</div>
+          <p>The population at time \(s\) generates coherence. A fraction of that coherence survives until time \(t\) and drives the current change of population. The kernel \(K(\tau)=-\Omega^2e^{-\gamma\tau}\) describes this feedback. The first term describes any coherence already present in the preparation and vanishes for the chosen initial state. Eliminating \(y\) is exact within these Bloch equations. The phenomenological dephasing rate entered earlier, when we chose the model.</p>
+          <p>When \(\gamma\) is large compared with \(\Omega\), the important lags are of order \(\gamma^{-1}\). After this initial interval, \(x\) changes little over those lags. Replacing \(x(s)\) by \(x(t)\) and extending the lag integral to infinity gives the Markov approximation</p>
+          <div class="math-block">\[
+          \dot x(t)\simeq-\frac{\Omega^2}{\gamma}\,x(t).
+          \]</div>
+          <p>For \(y(0)=0\), the explicit and memory equations give \(\dot x(0)=0\) and \(\ddot x(0)=-\Omega^2\). The rate equation starts with a finite negative slope. It approximates the evolution after the coherence has had time to build and decay.</p>
+
+          <h2 id="comparison">2. Three descriptions of the same initial state</h2>
+          <p>We propagate the two Bloch components with an adaptive DOP853 integrator. Separately, we evaluate the population-only history integral by trapezoidal quadrature and advance the population with the trapezoidal rule. The Markov curve is the exponential solution with the same initial population. We use dimensionless time \(u=\Omega t\), with \(\Delta u=0.002\) in the figures and two coarser steps to check convergence.</p>
+          <div class="figure-grid">
+            <figure>
+              <img src="../assets/img/open-quantum-systems-gqme/gqme-slow.svg" width="540" height="350" loading="lazy" alt="At gamma over Omega equal to 0.5, the explicit solution and GQME oscillate together, while the Markov population difference decreases monotonically.">
+              <figcaption><strong>Slow dephasing.</strong> Population difference versus \(\Omega t\) at \(\gamma/\Omega=0.5\). Blue line, explicit Bloch solution. Green circles, numerical GQME. Red dashes, Markov rate equation.</figcaption>
+            </figure>
+            <figure>
+              <img src="../assets/img/open-quantum-systems-gqme/gqme-fast.svg" width="540" height="350" loading="lazy" alt="At gamma over Omega equal to 10, the explicit, GQME and Markov population curves nearly coincide.">
+              <figcaption><strong>Fast dephasing.</strong> Same observable and legend at \(\gamma/\Omega=10\). Shorter coherence memory brings the Markov curve close to the explicit solution.</figcaption>
+            </figure>
+          </div>
+          <p>With slow dephasing, the coherence survives long enough to reverse the sign of \(x\). At the first minimum the second state holds about 72% of the population. The Markov equation approaches equal populations monotonically and misses that transfer. With fast dephasing the maximum absolute Markov error in \(x\) is \(0.0093\) over the plotted interval. Across the two cases, the numerical GQME differs from the explicit solution by at most \(1.21\times10^{-5}\) on the finest grid. Halving the time step reduces the discrepancy by a factor of about four, consistent with the quadrature error.</p>
+          <p>The oscillator equation \(\ddot x+\gamma\dot x+\Omega^2x=0\) follows by differentiating the explicit population equation. It explains the change of behavior across \(\gamma=2\Omega\). The rate approximation requires a stronger condition, \(\gamma\) large compared with \(\Omega\), so that \(\gamma^{-1}\) is short compared with the population relaxation time \(\gamma/\Omega^2\).</p>
+          <p><a href="../assets/code/gqme-two-level.py">Download the Python script</a>. Run it with NumPy, SciPy and Matplotlib to generate both figures, the time traces and the time-step diagnostics.</p>
+
+          <h2 id="exact-equation">3. When the reduced equation is exact</h2>
+          <p>For a molecular problem, let \(W(t)\) be the joint electronic and bath density operator, and let \(\mathcal L X=-i[H,X]/\hbar\) for the time-independent total Hamiltonian \(H\). Write \(R X=\operatorname{Tr}_B X\) and \(E x=x\otimes\rho_B^{\rm ref}\), where \(\rho_B^{\rm ref}\) is a fixed reference bath state. The projection \(\mathcal P=ER\) keeps the electronic density \(\rho_{\rm e}=RW\). Its complement \(\mathcal Q=1-\mathcal P\) carries the information excluded by this choice.</p>
+          <p>Put \(p=\mathcal PW\) and \(q=\mathcal QW\). The projected equations have the same structure as the two-level example. The equation for \(q\) has a homogeneous contribution evolved from \(q(0)\) and a driven contribution from the history of \(p\). Integrating that equation, substituting it into the equation for \(p\), and taking the bath trace gives the Nakajima–Zwanzig equation:</p>
+          <div class="math-block">\[
+          \dot\rho_{\rm e}(t)=\mathcal A\rho_{\rm e}(t)
+          +\int_0^t\mathcal K(t-s)\rho_{\rm e}(s)\,ds+\mathcal I(t).
+          \]</div>
+          <div class="math-block">\[
+          \begin{aligned}
+          \mathcal A &= R\mathcal L E,\\
+          \mathcal K(\tau)&=R\mathcal L\mathcal Q G_Q(\tau)\mathcal Q\mathcal L E,\\
+          \mathcal I(t)&=R\mathcal L\mathcal Q G_Q(t)\mathcal QW(0).
+          \end{aligned}
+          \]</div>
+          <p>Here \(G_Q(\tau)=e^{\tau\mathcal Q\mathcal L\mathcal Q}\) propagates in the eliminated space. The kernel takes information from the retained sector into that space, propagates it, and feeds it back. The resulting density is exactly the partial trace of the joint evolution. A factorized preparation with the same \(\rho_B^{\rm ref}\) gives \(\mathcal QW(0)=0\), so the equation has only the instantaneous and memory terms. A correlated preparation generally also requires \(\mathcal I(t)\). If the projection keeps only populations, an initial coherence can contribute to this term, as it did in the toy model. <a href="https://academic.oup.com/ptp/article/20/6/948/1930693">Nakajima (1958)</a> · <a href="https://doi.org/10.1063/1.1731409">Zwanzig (1960)</a> · <a href="https://doi.org/10.1063/5.0078040">Mulvihill and Geva (2022)</a></p>
+          <p>In a calculation, approximations can enter through a coupling expansion of \(\mathcal K\), through approximate short-time trajectories used to estimate it, or through cutting off its tail. These are distinct from the projection identity. For example, <a href="open-quantum-systems-tcl2-nz2.html#derivation">Part III</a> shows exactly where the second-order expansion enters NZ2 and compares its consequences with those of TCL2.</p>
+
+          <h2 id="molecular-applications">4. When a memory kernel is worth computing</h2>
+          <p>The exponential kernel in the toy model is known analytically. For a molecular system, the projected propagator in \(\mathcal K\) can be costly. The Shi–Geva construction obtains the kernel from ordinary propagation of auxiliary correlations by solving Volterra equations. If short-time reduced maps are already available, one can reconstruct a continuous kernel from the maps or extract discrete memory with transfer tensors. A reconstruction using the same approximate maps throughout and keeping the full history recovers those maps. Any extra accuracy from an auxiliary-correlation approach depends on the quality of its inputs. <a href="https://doi.org/10.1063/1.1624830">Shi and Geva (2003)</a> · <a href="https://arxiv.org/abs/1807.07206">Kidon et al. (2018)</a> · <a href="https://arxiv.org/abs/1307.7743">Cerrillo and Cao (2014)</a> · <a href="https://arxiv.org/abs/1603.01905">Kelly et al. (2016)</a></p>
+          <p>The useful regime is one where memory changes the observable of interest but decays well before the end of the desired propagation. Condensed-phase electron transfer gives a natural example, with solvent reorganization affecting electronic populations. For excitation transport in a 14-state LHCII model, a reported kernel of about \(65\,\mathrm{fs}\) reproduced population dynamics across tens of picoseconds. Transport studies can instead project onto current correlations to calculate frequency-dependent conductivity. <a href="https://doi.org/10.1021/acs.jpclett.5b02131">Pfalzgraff et al., atomistic charge transfer (2015)</a> · <a href="https://arxiv.org/abs/1903.09608">Pfalzgraff et al., LHCII (2019)</a> · <a href="https://doi.org/10.1039/D4SC03144J">Bhattacharyya et al., polaron transport (2024)</a></p>
+          <p>The target observable also determines which variables to keep. For proton-coupled electron transfer, an explicit electronic–proton vibronic subspace is a candidate when proton tunneling matters. For channel-resolved scattering, projecting onto electronic populations alone merges transmission and reflection on the same electronic state. A calculation of either channel needs the corresponding spatial or flux information. The resulting memory length must be tested for that projection. <a href="https://pubmed.ncbi.nlm.nih.gov/22010706/">Vibronic PCET model</a> · <a href="https://doi.org/10.1063/1.459170">Tully’s channel-resolved benchmarks</a></p>
+          <p>A practical test is to compare a short reference propagation of the same preparation and observable, vary the memory cutoff and the time step, and check the resulting populations for positivity and normalization. If the kernel lasts as long as the target dynamics, the exact equation remains valid while the computational benefit of truncation diminishes. The next chapter takes a different route and follows how Gaussian bath memory is retained in the auxiliary operators of HEOM.</p>
+
+          <h2 id="series-map">Open Quantum Systems series</h2>
+          <ol>
+            <li><a href="open-quantum-systems-gqme.html" aria-current="page">I. GQME: reduction and memory in a two-level model</a>.</li>
+            <li><a href="heom-theory-sac-dvr.html">II. HEOM: Gaussian bath influence, hierarchy, and quantum-reference tests</a>.</li>
+            <li><a href="open-quantum-systems-tcl2-nz2.html">III. TCL2 and NZ2: second-order closures and twelve population examples</a>.</li>
+          </ol>
+        </div>
+        <nav class="post-nav" aria-label="Article navigation"><a href="../series.html?series=open-quantum-systems">&larr; Open Quantum Systems series</a><a href="heom-theory-sac-dvr.html">II. HEOM &rarr;</a></nav>
+      </article>
+    </main>
+    <script src="../assets/js/article-data.js"></script>
+    <script src="../assets/js/main.js"></script>
+  </body>
+</html>
