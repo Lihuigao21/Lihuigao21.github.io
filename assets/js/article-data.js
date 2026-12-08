@@ -75,6 +75,17 @@ window.SITE_SERIES = [
 
 window.SITE_ARTICLES = [
   {
+    slug: "open-quantum-systems-nz2-exactness",
+    title: "Open Quantum Systems V: When Is NZ2 Exact?",
+    path: "posts/open-quantum-systems-nz2-exactness.html",
+    date: "2026-12-08",
+    dateText: "2026.12.08",
+    description: "Derive the Born memory kernel, test exactness with eight model comparisons, and identify when higher-order feedback changes reduced dynamics.",
+    tags: ["Open Quantum Systems", "Master Equations", "Projection Operators", "Model Calculation"],
+    series: "open-quantum-systems",
+    part: 5,
+  },
+  {
     slug: "open-quantum-systems-nakajima-zwanzig",
     title: "Open Quantum Systems II: Deriving the Nakajima–Zwanzig Equation",
     path: "posts/open-quantum-systems-nakajima-zwanzig.html",

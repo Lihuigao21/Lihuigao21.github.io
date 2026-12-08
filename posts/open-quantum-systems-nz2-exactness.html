@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Derive the Born approximation from the exact Nakajima–Zwanzig memory kernel, test when NZ2 is exact, and compare eight dynamics for spin, noise, cavity, and oscillator models.">
+  <title>Open Quantum Systems V: When Is NZ2 Exact? | Lihui Gao</title>
+  <link rel="canonical" href="https://lihuigao21.github.io/posts/open-quantum-systems-nz2-exactness.html">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/css/styles.css">
+  <script>window.MathJax = { tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\\]"]] } };</script>
+  <script defer src="../assets/vendor/mathjax-3.2.2/es5/tex-chtml.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="../index.html" aria-label="Back to home"><span class="brand-mark">LG</span><span class="brand-name">Lihui Gao</span></a>
+    <button class="nav-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="site-nav"><span></span><span></span><span></span></button>
+    <nav class="site-nav" id="site-nav" aria-label="Main navigation"><a href="../index.html#articles">Articles</a><a href="../tags.html">Tags</a><a href="../series.html">Series</a><a href="../life.html">生活记录</a><a href="../index.html#archive">Archive</a><span class="contact-text">Contact: 23110190022@m.fudan.edu.cn</span><a href="https://github.com/Lihuigao21" target="_blank" rel="noreferrer">GitHub</a></nav>
+  </header>
+  <main id="top">
+    <article class="post">
+      <header class="post-header">
+        <p class="section-label">Open Quantum Systems — Part V</p>
+        <h1>When Is NZ2 Exact?</h1>
+        <p class="post-meta"><time datetime="2026-12-08">2026.12.08</time> · Born Approximation / Memory Kernels / Model Calculations</p>
+      </header>
+      <div class="post-content">
+        <nav class="series-nav" aria-label="Open quantum systems series">
+          <a href="open-quantum-systems-gqme.html">I. GQME</a>
+          <a href="open-quantum-systems-nakajima-zwanzig.html">II. Nakajima–Zwanzig</a>
+          <a href="heom-theory-sac-dvr.html">III. HEOM</a>
+          <a href="open-quantum-systems-tcl2-nz2.html">IV. TCL2 and NZ2</a>
+          <a href="open-quantum-systems-nz2-exactness.html" aria-current="page">V. When Is NZ2 Exact?</a>
+        </nav>
+        <p class="lead">In the second-order Nakajima–Zwanzig equation (NZ2), one coupling action creates a system–bath correlation and another lets it affect the system. Between those actions NZ2 propagates the correlation freely. That can describe arbitrarily many successive rounds of feedback. Whether it is exact depends on what any intervening interactions would change about the feedback.</p>
+        <p><a href="open-quantum-systems-nakajima-zwanzig.html">Part II</a> derived the exact equation, and <a href="open-quantum-systems-tcl2-nz2.html">Part IV</a> compared two second-order closures. Here we use eight dynamics comparisons to ask when the exact Nakajima–Zwanzig (NZ) kernel already closes at second order. A single-excitation cavity model gives an especially sharp test because its coherence and population behave differently.</p>
+
+        <nav aria-label="Article contents">
+          <ol>
+            <li><a href="#physical-picture">A round of bath feedback</a></li>
+            <li><a href="#born">From exact NZ to the Born approximation</a></li>
+            <li><a href="#exactness">How to check whether the two kernels agree</a></li>
+            <li><a href="#models">Models and initial preparations</a></li>
+            <li><a href="#comparison">Eight dynamics comparisons</a></li>
+            <li><a href="#limits">Accuracy, computation, and reproduction</a></li>
+          </ol>
+        </nav>
+
+        <h2 id="physical-picture">1. A round of bath feedback</h2>
+        <p>Imagine an electron in a superposition of two states that exert different forces on a nuclear coordinate. A nuclear packet that was initially common to both branches begins to evolve differently on the two potential surfaces. The joint state develops a correlation, and the overlap of the two conditional packets enters the electronic coherence. A bath can also move away from its reference state while the electron occupies a single branch. Both kinds of information can enter the complement of the NZ projection.</p>
+        <p>In the exact memory kernel, an interaction first generates a component outside the reduced description. The component propagates and eventually contributes to the rate of change of the electronic state. NZ2 keeps one coupling action at each end and uses the uncoupled Hamiltonian during the intervening propagation. A second such round can start from a system state that already contains the effect of earlier feedback. The projection back onto the reduced description records this effect. The physical bath may still carry correlations or remain displaced from its reference state.</p>
+
+        <h2 id="born">2. From exact NZ to the Born approximation</h2>
+        <p>Take a time-independent Hamiltonian \(H=H_0+gV\), where \(H_0=H_S+H_B\) and \(V\) is centered with respect to a stationary reference bath state \(\rho_B^{\mathrm{ref}}\). Any static bath mean is included in \(H_S\). Use a reference-matched product preparation and define the projection</p>
+        <div class="math-block">\[
+          \mathcal P X=\operatorname{Tr}_B(X)\otimes\rho_B^{\mathrm{ref}},
+          \qquad \mathcal Q=1-\mathcal P.
+        \]</div>
+        <p>The product preparation sets \(\mathcal Q\rho(0)=0\), removing the initial source term exactly for that preparation. This step leaves the full memory kernel. The Born approximation is a separate step applied to that kernel. For a physically correlated preparation the source term generally has to be retained. <a href="open-quantum-systems-nakajima-zwanzig.html#substitute">Part II derivation</a></p>
+        <p>Use \(\mathcal L_0 X=-i[H_0,X]\) and \(\mathcal L_V X=-i[V,X]\). On the complementary space define \(D_0=\mathcal Q\mathcal L_0\mathcal Q\) and \(D_I=\mathcal Q\mathcal L_V\mathcal Q\). The coupling maps into and out of that space are \(J=\mathcal Q\mathcal L_V\mathcal P\) and \(F=\mathcal P\mathcal L_V\mathcal Q\). Stationarity makes the free generator preserve the two subspaces. With the sign included in the generators, the homogeneous equation for \(p(t)=\mathcal P\rho(t)\) is</p>
+        <div class="math-block">\[
+          \begin{aligned}
+          \dot p(t)&amp;=A p(t)+\int_0^t
+              \mathcal K_{\mathrm{NZ}}(t-s)p(s)\,ds,\\
+          A&amp;=\mathcal P\mathcal L_0\mathcal P.
+          \end{aligned}
+        \]</div>
+        <p>The strict and Born memory kernels have the same endpoints:</p>
+        <div class="math-block">\[
+          \begin{aligned}
+          \mathcal K_{\mathrm{NZ}}(t)&=g^2 F e^{(D_0+gD_I)t}J,\\
+          \mathcal K_2(t)&=g^2 F e^{D_0t}J .
+          \end{aligned}
+        \]</div>
+        <p>One factor of \(g\) is needed to enter the complementary space, and another is needed for the feedback. The two endpoints already supply \(g^2\). Thus the zero-order propagator in the middle gives the second-order kernel. An extra coupling action within that interval can first contribute at third order, or at fourth order if a symmetry removes the odd orders.</p>
+        <p>NZ2 still acts on the evolving past state \(\rho_S(s)\) in the convolution. Solving this equation repeatedly feeds the output of one round into the next, generating higher powers of \(g\) in the solution. Replacing the past state by its free evolution would instead give a strict perturbative expansion of the solution through second order. NZ2 requires a history integral even when its kernel is known from a two-point bath correlation. A subsequent Markov approximation would modify that history dependence. With the same correlation and a product preparation, eliminating the first tier of a hard-cutoff standard Gaussian HEOM gives this second-order convolution. <a href="https://bpfoundations.org/qw2/2002_Breuer_Projection_operators.pdf#page=5">Breuer and Petruccione, Eqs. 9.23–9.26</a> · <a href="heom-theory-sac-dvr.html#from-nz-to-heom">Part III, elimination of auxiliary variables</a></p>
+
+        <h2 id="exactness">3. How to check whether the two kernels agree</h2>
+        <p>For a fixed projection, a common instantaneous generator, and the same product preparation, equality of the full reduced dynamics for all system initial states is equivalent to equality of the convolution kernels. The reduced map determines the kernel through a Volterra equation, and the kernel in turn determines the map. In the expression above, the condition is that the propagator difference, sandwiched between \(F\) and \(J\), vanishes. Extra interactions may act elsewhere in the projected space. Only their net effect on the returned component enters this test. <a href="https://arxiv.org/pdf/1807.07206#page=2">Kidon et al., Eq. 5</a></p>
+
+        <h3>A sufficient operator test</h3>
+        <p>Start from the components created by \(J\) and let them evolve freely. If an additional interaction always sends those components back to the retained space, it generates no further component in the complementary space. In symbols, \(D_I e^{D_0t}J=0\) for all \(t\) is sufficient. A concrete example is \(V=S\otimes B\) with \(B^2=b^2 I_B\), \([H_B,B]=0\), and a stationary reference bath state that commutes with \(B\) and has zero mean of \(B\). The first interaction produces the bath factor \(B\rho_B^{\mathrm{ref}}\). Free propagation preserves that direction. Acting again gives \(B^2\rho_B^{\mathrm{ref}}\), which is proportional to the reference state and contributes to the electronic equation. This is the mechanism of panel B below, where \(B=\tau_z\).</p>
+
+        <h3>A finite-dimensional necessary and sufficient test</h3>
+        <p>Let \(D=D_0+gD_I\) and let \(d\) be the dimension of the complementary operator space. At fixed nonzero \(g\), compare these finite sequences of matrices</p>
+        <div class="math-block">\[
+          F D^n J=F D_0^n J,\qquad n=0,1,\ldots,2d-1 .
+        \]</div>
+        <p>These are the time derivatives of the two kernels at zero, after removing the common factor \(g^2\). The block diagonal matrix with blocks \(D\) and \(D_0\) has dimension \(2d\). By Cayley–Hamilton, its characteristic polynomial fixes all later derivatives from the first \(2d\). The formulas above therefore test equality at all times for the finite-dimensional model. The test allows intermediate changes that cancel in the returned component. In a single observable channel that closes on its own, one can compare the corresponding scalar kernels. <a href="https://arxiv.org/pdf/1611.06277#page=9">Linear Mori–Zwanzig block kernel</a> · <a href="https://doi.org/10.1016/0016-0032(66)90298-5">Anderson et al. on finite-dimensional input–output equivalence</a></p>
+
+        <h2 id="models">4. Models and initial preparations</h2>
+        <p>All times and Hamiltonian parameters below are in model units with \(\hbar=1\). For the spins, \(\sigma\) acts on the electronic two-level system and \(\tau\) on the bath spin. In A and B, \(p_0\) denotes the population of the initially occupied \(\sigma_z=+1\) basis state. In G, \(p_e\) is the excited-state population of the emitter. The coherence factor is \(f(t)=\rho_{01}(t)/\rho_{01}(0)\). The quantum baths start in product with the electron, while the stochastic fields are sampled independently of its initial state.</p>
+        <div class="table-scroll" role="region" aria-label="Model parameters and initial preparations" tabindex="0"><table>
+          <thead><tr><th scope="col">Panel</th><th scope="col">Hamiltonian or noise</th><th scope="col">Preparation and observable</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">A</th><td>Symmetric random telegraph noise with \(H_S=0.55\sigma_x\), field \(\xi=\pm0.60\) multiplying \(\sigma_z\), and flip rate \(0.40\) in each direction.</td><td>Equal initial sign probabilities. Plot \(p_0\).</td></tr>
+            <tr><th scope="row">B</th><td>Commuting bath spin with \(H_S=0.55\sigma_x\), \(H_B=0.50\tau_z\), and \(H_{SB}=0.60\sigma_z\otimes\tau_z\).</td><td>Bath in \(I_B/2\). Plot \(p_0\).</td></tr>
+            <tr><th scope="row">C</th><td>Precessing bath spin with \(H_S=0\), \(H_B=0.50\tau_z\), and \(H_{SB}=0.60\sigma_z\otimes\tau_x\).</td><td>Bath in its ground state. Plot \(f\).</td></tr>
+            <tr><th scope="row">D</th><td>Gaussian white noise multiplying \(\sigma_z\), with \(H_S=0\) and full-axis covariance \(0.576\delta(t-s)\).</td><td>Normalized initial coherence \(f(0)=1\).</td></tr>
+            <tr><th scope="row">E</th><td>Symmetric Poisson kicks multiplying \(\sigma_z\), with \(H_S=0\), kick area \(\pm1.20\), and arrival rate \(0.40\). The covariance is the same as in D.</td><td>Normalized initial coherence \(f(0)=1\).</td></tr>
+            <tr><th scope="row">F, G</th><td>Resonant single-mode Jaynes–Cummings model in the interaction picture, with \(g=0.60\) in \(g(\sigma_+a+\sigma_-a^\dagger)\).</td><td>Cavity vacuum. Plot normalized coherence in F and population from the excited emitter in G.</td></tr>
+            <tr><th scope="row">H</th><td>Linear oscillator with \(H_S=0\), \(H_B=a^\dagger a\), and \(H_{SB}=0.60\sigma_z(a+a^\dagger)\).</td><td>Oscillator vacuum. Plot \(f\).</td></tr>
+          </tbody>
+        </table></div>
+        <p>For the finite models, the exact NZ and NZ2 convolutions were solved by propagating their equivalent enlarged linear equations, with the full and free complementary generators respectively. The exact reduced maps were checked against unprojected dynamics. The white-noise cases use their analytic local limits. For the oscillator, analytic coherence derivatives give the exact scalar kernel by Volterra inversion. The exact and Born kernels were then propagated with decreasing time steps and both trajectories checked against analytic solutions. The plotted grid is \(0\le t\le14\) with spacing \(0.01\). The finest oscillator integration step is \(0.000625\).</p>
+
+        <h2 id="comparison">5. Eight dynamics comparisons</h2>
+        <figure>
+          <a href="../assets/img/nz2-exactness/nz2-dynamics-a-d.png"><img src="../assets/img/nz2-exactness/nz2-dynamics-a-d.png" width="1760" height="1280" loading="lazy" alt="Panels A to D. Exact NZ and NZ2 curves overlap for symmetric telegraph noise, a commuting bath spin, a precessing ground-state bath spin, and Gaussian white noise."></a>
+          <figcaption>Panels A–D show overlapping exact NZ and NZ2 dynamics. The black solid curve is exact NZ and the orange dashed curve is NZ2. <a href="../assets/img/nz2-exactness/nz2-dynamics-a-d.png">View A–D at full size</a>.</figcaption>
+        </figure>
+        <figure>
+          <a href="../assets/img/nz2-exactness/nz2-dynamics-e-h.png"><img src="../assets/img/nz2-exactness/nz2-dynamics-e-h.png" width="1760" height="1280" loading="lazy" alt="Panels E to H. Poisson white noise, Jaynes–Cummings population, and harmonic oscillator coherence show distinct exact NZ and NZ2 curves. Jaynes–Cummings coherence overlaps."></a>
+          <figcaption>Panels E–H compare Poisson noise, two observables of the same single-excitation model, and a linearly coupled oscillator. In G, the dashed curve reaches negative population. <a href="../assets/img/nz2-exactness/nz2-dynamics-e-h.png">View E–H at full size</a>.</figcaption>
+        </figure>
+
+        <h3>A–C. Which bath variables carry the feedback?</h3>
+        <p>In A, the environment is a prescribed classical switch. Its flips are independent of the electron and have exponential waiting times. The first coupling action produces opposite contributions in the positive and negative ensembles. The second multiplies by the sign again, turning the opposite contributions into a common change in the electronic average. While the difference is present, its own propagation is governed by the electronic Hamiltonian and the flip rate. The two conditional equations therefore give an exact second-order convolution even though \(H_S\) and the noise operator do not commute. For stationary step-renewal noise within their independent-amplitude and independent-duration model, Bianucci and Mannella give symmetric Bernoulli amplitudes and exponential waiting times as the condition for the fourth ordered memory cumulant to vanish identically. Under these conditions all cumulants beyond second order vanish in their expansion. <a href="https://www.mdpi.com/1099-4300/21/11/1040#sec3dot1">Exact quantum telegraph equation, Eqs. 33–36</a> · <a href="https://arxiv.org/html/2611.23092v2#S3">Bianucci and Mannella, 2026 preprint, Corollary 2</a></p>
+        <p>B is a quantum realization of fixed positive and negative fields. The bath spin keeps its \(\tau_z\) value. The electronic state still precesses because of \(H_S\), and the two coupling actions close through \(\tau_z^2=I_B\). C has a different mechanism. Its bath Hamiltonian rotates the \(\tau_x\) component into \(\tau_y\). On the electronic coherence channel, \(\{\tau_x,\tau_x\}=2I_B\) returns the former component to the electronic coherence, and \(\{\tau_x,\tau_y\}=0\) gives zero direct feedback from the latter. The bath rotation transfers information between the two components. The electronic populations are constant, so the coherence result gives the full reduced map. <a href="heom-theory-sac-dvr.html#heom-nz-comparison">The same spin and oscillator in Part III</a></p>
+
+        <details>
+          <summary>Closed equations for the switch and the precessing spin</summary>
+          <p>For A, let \(\rho_+\) and \(\rho_-\) be the probability-weighted electron states for the two noise signs. Let \(\bar\rho=\rho_++\rho_-\), \(\eta=\rho_+-\rho_-\), and \(r=0.40\) be the flip rate in each direction. Adding and subtracting their exact equations gives</p>
+          <div class="math-block">\[
+            \begin{aligned}
+            \dot{\bar\rho}&amp;=-i[H_S,\bar\rho]-ig[\sigma_z,\eta],\\
+            \dot\eta&amp;=-i[H_S,\eta]-2r\eta-ig[\sigma_z,\bar\rho].
+            \end{aligned}
+          \]</div>
+          <p>Equal and independent initial signs set \(\eta(0)=0\). Between its creation and its feedback, the difference evolves under \(H_S\) and the decay rate \(2r\). Integrating its equation gives the exact NZ2 kernel with the exponential correlation \(g^2e^{-2rt}\). B has the same two equations with \(r=0\).</p>
+          <p>For C, let \(R\) be the bath operator in the \(01\) electronic block of the joint density, divided by the initial electronic coherence. The normalized coherence is \(f=\operatorname{Tr}_B R\). Define \(x=i\operatorname{Tr}_B(\tau_x R)\) and \(y=i\operatorname{Tr}_B(\tau_y R)\). The joint von Neumann equation gives</p>
+          <div class="math-block">\[
+            \begin{aligned}
+            \dot f&amp;=-2gx,\\
+            \dot x&amp;=2gf-\omega y,\\
+            \dot y&amp;=\omega x.
+            \end{aligned}
+          \]</div>
+          <p>The ground-state bath gives \(x(0)=y(0)=0\). The variables \(x,y\) track the bath spin components correlated with the electronic coherence. The \(x\) component feeds directly into \(f\), while \(y\) first rotates back into \(x\) under the free bath Hamiltonian. Eliminating both gives the scalar feedback kernel \(4g^2\cos(\omega t)\) with the convention \(\dot f=-K*f\).</p>
+        </details>
+
+        <h3>D–E. Equal white covariances can give different decay</h3>
+        <p>For Gaussian white noise the phase increments over disjoint intervals are independent. Their variance is proportional to the interval length, so the quadratic contribution gives a finite decay rate. The phase increment raised to the fourth power has mean of order the interval length squared. The resulting coherence is exactly \(e^{-1.152t}\), which NZ2 reproduces in D.</p>
+        <p>In E, an interval of length \(\Delta t\) contains a finite kick with probability \(r\Delta t+O(\Delta t^2)\). The relative phase change then has magnitude \(2\theta=2.40\). All even powers of this finite kick are multiplied by the same probability of order \(\Delta t\). Averaging its two signs gives the exact rate \(r(1-\cos 2\theta)\). NZ2 uses \(2r\theta^2\) from the same covariance and predicts the faster Gaussian decay. The distinction survives even in the white-noise limit. <a href="https://arxiv.org/abs/1609.04272">Kiely, Muga and Ruschhaupt on classical Poisson white noise</a> · <a href="https://arxiv.org/abs/2312.00376">Funo and Ishizaki on quantum non-Gaussian white baths</a></p>
+
+        <h3>F–G. One excitation, two different kernels</h3>
+        <p>For a vacuum cavity, the electronic excitation amplitude exchanges the only excitation with the cavity mode. Eliminating the cavity amplitude gives an exact second-order convolution, and the electronic coherence follows \(G(t)=\cos(gt)\). The population follows \(|G(t)|^2\) and has its own time-convolution kernel. Using the convention \(\dot u=-K*u\), the two population kernels and their solutions are</p>
+        <div class="math-block">\[
+          \begin{aligned}
+          K_{\mathrm{NZ}}^{(p)}(t)&amp;=2g^2\cos(\sqrt{2}\,gt),\\
+          K_{2}^{(p)}(t)&amp;=2g^2,\\[4pt]
+          p_{\mathrm{NZ}}(t)&amp;=\cos^2(gt),\\
+          p_{\mathrm{NZ2}}(t)&amp;=\cos(\sqrt{2}\,gt).
+          \end{aligned}
+        \]</div>
+        <p>Squaring the exact amplitude combines the evolution of the ket and bra. The resulting population kernel acquires higher orders even though the joint system never holds a second excitation. This is why agreement for coherence in F coexists with an unphysical negative population in G. <a href="https://arxiv.org/html/1002.2172#S4">Vacchini and Breuer on the exact coherence and population kernels</a></p>
+
+        <h3>H. Gaussian pure dephasing still has a higher-order NZ kernel</h3>
+        <p>The oscillator in H has the same two-point correlation as the spin in C, so both give the same NZ2 curve. The oscillator coupling operator is proportional to \(a+a^\dagger\). Repeated coupling gives access to additional bath operator components, starting with the fluctuations of \((a+a^\dagger)^2\). The oscillator's exact coherence is an exponential whose logarithm is quadratic in \(g\).</p>
+        <div class="math-block">\[
+          f_{\mathrm{NZ}}(t)
+          =\exp\!\left[-\frac{4g^2}{\omega^2}(1-\cos\omega t)\right].
+        \]</div>
+        <p>Its logarithmic derivative gives the exact time-local TCL2 generator for this model. The NZ convolution multiplies the past coherence and has a higher-order kernel even with the same Gaussian bath. Higher HEOM tiers can capture those repeated pair contributions within the Gaussian model. The tiers index bath memory factors, so the required tier depth cannot be inferred by counting physical phonons alone. <a href="https://arxiv.org/abs/0707.3938">Doll et al. on exact Gaussian pure dephasing and TCL2</a> · <a href="heom-theory-sac-dvr.html#hierarchy-versus-cumulants">Part III on hierarchy depth and cumulants</a></p>
+
+        <h2 id="limits">6. Accuracy, computation, and reproduction</h2>
+        <ol>
+          <li><strong>Exactness is a property of the feedback channel.</strong> Symmetry and a closed set of bath variables can make the second-order kernel exact. Different observables of one Hamiltonian can resolve different parts of that kernel.</li>
+          <li><strong>Finite-time weak coupling supports the Born expansion.</strong> Higher orders matter when repeated interactions within one memory interval appreciably alter the returned component. Long-time phase, revival amplitudes and steady-state corrections can require higher orders even when the short-time curve is accurate. <a href="https://arxiv.org/abs/1010.5025">Fleming and Cummings on perturbative steady-state accuracy</a> · <a href="https://doi.org/10.1103/PhysRevResearch.6.013243">Babu et al. on exact dynamical benchmarks</a></li>
+          <li><strong>Once the two-point correlation is available, NZ2 is a closed numerical problem.</strong> Direct history summation takes order \(N^2\) kernel applications for \(N\) time points. Exponential correlation expansions can instead be propagated as auxiliary variables. This changes the numerical form of the solver while retaining the Born approximation. <a href="heom-theory-sac-dvr.html#from-nz-to-heom">Part III on exponential auxiliary variables</a></li>
+        </ol>
+        <p>The comparisons use the parameters above over a finite time interval. The oscillator's finest-grid solutions agree with their respective analytic curves to better than \(6\times10^{-7}\). The reproduction archive includes the plotted curves, selected memory kernels, and the numerical checks.</p>
+        <ul>
+          <li><a href="../assets/code/nz2-exactness/reproduction.zip">Download the equations, data, and plotting code</a>.</li>
+          <li><a href="../assets/code/nz2-exactness/compare_nz.py">NZ and NZ2 solver</a> · <a href="../assets/code/nz2-exactness/nz_volterra.py">Volterra solver</a> · <a href="../assets/code/nz2-exactness/render.py">Figure script</a> · <a href="../assets/code/nz2-exactness/README.md">Model and reproduction notes</a>.</li>
+        </ul>
+
+        <h2 id="series-map">Open Quantum Systems series</h2>
+        <ol>
+          <li><a href="open-quantum-systems-gqme.html">I. GQME: projection, memory, and a two-level benchmark</a>.</li>
+          <li><a href="open-quantum-systems-nakajima-zwanzig.html">II. Nakajima–Zwanzig: exact projection and elimination</a>.</li>
+          <li><a href="heom-theory-sac-dvr.html">III. HEOM: Gaussian bath influence, hierarchy, and quantum-reference tests</a>.</li>
+          <li><a href="open-quantum-systems-tcl2-nz2.html">IV. TCL2 and NZ2: second-order closures and twelve population examples</a>.</li>
+          <li><a href="open-quantum-systems-nz2-exactness.html" aria-current="page">V. When Is NZ2 Exact?</a></li>
+        </ol>
+      </div>
+      <nav class="post-nav" aria-label="Article navigation"><a href="open-quantum-systems-tcl2-nz2.html">&larr; IV. TCL2 and NZ2</a><a href="../series.html?series=open-quantum-systems">Open Quantum Systems series &rarr;</a></nav>
+    </article>
+  </main>
+  <footer class="site-footer"><p>&copy; <span id="year"></span> Lihui Gao. Built with GitHub Pages.</p><a href="#top">Back to top</a></footer>
+  <script src="../assets/js/main.js"></script>
+</body>
+</html>
