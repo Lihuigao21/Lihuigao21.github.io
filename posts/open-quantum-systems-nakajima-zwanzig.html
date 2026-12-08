@@ -38,7 +38,12 @@
               <li><a href="#split">Split the joint Liouville equation</a></li>
               <li><a href="#solve">Solve the eliminated equation</a></li>
               <li><a href="#substitute">Substitute the solution and identify memory</a></li>
-              <li><a href="#trace">Choose a reference bath and take the partial trace</a></li>
+              <li><a href="#trace">Choose a reference bath and take the partial trace</a>
+                <ul>
+                  <li><a href="#physical-terms">What the three terms mean</a></li>
+                  <li><a href="#factorized-initial-state">When a factorized preparation is justified</a></li>
+                </ul>
+              </li>
               <li><a href="#two-spin">Check the initial-state term with two spins</a></li>
             </ol>
           </nav>
@@ -118,8 +123,51 @@
           \mathcal I(t)&amp;=-iR\mathcal L G_Q(t)\mathcal QW(0).
           \end{aligned}
           \]</div>
-          <p>The instantaneous term comes from propagating the embedded system state and tracing immediately. The memory term comes from the history-driven part of \(q\). The inhomogeneous term comes from the initial \(q(0)\). If \(W(0)=\rho_S(0)\otimes\rho_B^{\mathrm{ref}}\), then \(q(0)=0\) and \(\mathcal I(t)\) vanishes. A factorized preparation with a different bath state can have \(q(0)\ne 0\), as the check below shows.</p>
           <p>The minus sign in front of the integral follows from defining the Liouvillian as \([H,\cdot]\). In Part I the factor \(-i\) was absorbed into the generator, and the corresponding kernel was written with a plus sign in the equation. The kernel definitions differ by a minus sign. <a href="open-quantum-systems-gqme.html#exact-equation">Part I notation</a></p>
+
+          <h3 id="physical-terms">What the three terms mean</h3>
+
+          <h4>The instantaneous term is the response to the reference mean field</h4>
+          <p>Start with the current system state \(\rho_S(t)\) and give it the same fixed bath state \(\rho_B^{\mathrm{ref}}\) used to define the projection. Take the derivative under the full Hamiltonian and trace over the bath immediately. For a coupling of the form \(\sum_\alpha S_\alpha\otimes B_\alpha\), the resulting contribution is</p>
+          <div class="math-block">\[
+          \begin{aligned}
+          -i\langle\mathcal L\rangle_B\rho_S
+            &amp;=-i[H_{\mathrm{eff}},\rho_S],\\
+          H_{\mathrm{eff}}
+            &amp;=H_S+\sum_\alpha\langle B_\alpha\rangle_{\mathrm{ref}}S_\alpha.
+          \end{aligned}
+          \]</div>
+          <p>Here \(\langle B_\alpha\rangle_{\mathrm{ref}}=\operatorname{Tr}_B(B_\alpha\rho_B^{\mathrm{ref}})\). The trace of the bath's own commutator vanishes. For each coupling term, cyclicity of the bath trace gives the same bath average on both sides of the system commutator. In a donor–acceptor complex, a solvent polarization can shift the electronic energy gap. The shift in this term is the one due to the reference mean polarization. For a spin in a bath field that shifts its precession by \(+2g\) or \(-2g\), equal reference weights make the field shifts cancel in the instantaneous derivative. By itself, this effective Hamiltonian generates coherent evolution.</p>
+
+          <h4>The memory term is feedback generated during the evolution</h4>
+          <p>At an earlier time \(s\), the embedded state \(p(s)=E\rho_S(s)\) has \(\mathcal Qp(s)=0\). The kernel first asks which omitted information <em>starts to form</em> from this retained state. An infinitesimal step of the full dynamics gives</p>
+          <div class="math-block">\[
+          \begin{aligned}
+          \mathcal Qe^{-i\mathcal L\,ds}p(s)
+            &amp;=-i\,ds\,\mathcal Q\mathcal Lp(s)\\
+            &amp;\quad+O(ds^2).
+          \end{aligned}
+          \]</div>
+          <p>This explains the order of operators on the right of the kernel. The Liouvillian supplies a time derivative, and \(\mathcal Q\) selects the part of that derivative missing from the reduced density. In the spin example, the two bath states can start with the same system coherence and immediately give it different phase slopes. The difference begins to correlate the system phase with the bath spin, even when the mean field cancels. \(G_Q(t-s)\) evolves the contribution in the eliminated space, and \(R\mathcal L\) reads its effect on the system at time \(t\). The memory integral adds such contributions from the whole history. The full coupling acts during the middle propagation, where higher orders in a coupling expansion can enter. <a href="open-quantum-systems-tcl2-nz2.html#derivation">Second-order reduction in Part IV</a></p>
+
+          <h4>The inhomogeneous term carries information present at preparation</h4>
+          <p>Let \(\rho_{S,0}\) and \(\rho_{B,0}\) be the actual marginals of \(W(0)\). Two pieces of the preparation lie outside the projection.</p>
+          <div class="math-block">\[
+          \begin{aligned}
+          \mathcal QW(0)
+            &amp;=\underbrace{W(0)-\rho_{S,0}\otimes\rho_{B,0}}
+                         _{\text{initial correlations}}\\
+            &amp;\quad+\underbrace{\rho_{S,0}\otimes
+                 (\rho_{B,0}-\rho_B^{\mathrm{ref}})}
+                 _{\text{bath-state mismatch}}.
+          \end{aligned}
+          \]</div>
+          <p>Either piece can feed back into the system through \(\mathcal I(t)\). A product preparation can therefore have a nonzero source when its bath differs from the reference. At \(t=0\), the memory integral is zero. Two preparations with the same system density and the same projection share the instantaneous term, so any difference in their initial derivative comes from \(\mathcal I(0)\). The two-spin check below gives an explicit example.</p>
+
+          <h3 id="factorized-initial-state">When a factorized preparation is justified</h3>
+          <p>The usual factorized initial condition takes \(W(0)=\rho_{S,0}\otimes\rho_B^{\mathrm{ref}}\). It sets both pieces above to zero and removes \(\mathcal I(t)\). The condition concerns the preparation. The interaction Hamiltonian can already be present at \(t=0\) and can generate correlations immediately afterward.</p>
+          <p><strong>A sudden optical preparation.</strong> Suppose the electron is initially fixed on a donor and the solvent has equilibrated around that state. In an idealized vertical excitation, the pulse is short on the solvent timescale and prepares the same new electronic state across the relevant solvent configurations. The solvent still has the distribution appropriate to the original donor. Taking that distribution as the reference bath gives an example of a factorized preparation even though the solvent is already subject to the force from the new electronic state. <a href="https://web.mit.edu/robertsilbey/research/papers/1991-2000/rsilbey_nonequilibrium_photoinduced_electron_transfer.pdf">Nonequilibrium photoinduced electron transfer</a></p>
+          <p><strong>Joint thermal equilibrium.</strong> In the canonical ensemble, the whole coupled system is prepared with weights set by the total Hamiltonian, \(W_\beta=e^{-\beta H}/\operatorname{Tr}(e^{-\beta H})\). For an illustration, choose a diagonal spin interaction that gives energy \(-J\) for aligned spins and \(+J\) for opposite spins. At \(\beta J=1\), the canonical probability of alignment is approximately 88%. Each spin still has a 50–50 marginal by symmetry. Multiplying those two exact marginals gives only 50% alignment. The factorized state has lost the joint preference for low-energy pairs. In a solvent the analogous information is which solvent configurations are favored conditional on the electronic state. Replacing a correlated equilibrium state by a product is an approximation to the preparation.</p>
 
           <h2 id="two-spin">5. Check the initial-state term with two spins</h2>
           <p>Take a system spin and a bath spin with \(H=g\,\sigma_z\otimes\sigma_z\). Use the reference bath \(I_B/2\), prepare the system in the \(+1\) eigenstate of \(\sigma_x\), and prepare the actual bath in \((I_B+m\sigma_z)/2\) with \(|m|\leq1\). All choices of \(m\) have the same initial system density, and satisfy \(q(0)=0\) precisely when \(m=0\).</p>
