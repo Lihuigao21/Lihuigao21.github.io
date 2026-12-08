@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="A derivation of Gaussian bosonic HEOM, its limits for Tully's simple avoided crossing, and two carefully distinguished DVR validation tests.">
+  <meta name="description" content="Derive Gaussian HEOM from bath memory, compare four models with exact Nakajima–Zwanzig dynamics, and examine harmonic-bath and nonadiabatic scattering DVR benchmarks.">
   <title>Open Quantum Systems III: HEOM | Lihui Gao</title>
   <link rel="canonical" href="https://lihuigao21.github.io/posts/heom-theory-sac-dvr.html">
   <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../assets/css/styles.css">
   <script>window.MathJax = { tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\\]"]] } };</script>
-  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+  <script defer src="../assets/vendor/mathjax-3.2.2/es5/tex-chtml.js"></script>
 </head>
 <body>
   <header class="site-header">
@@ -31,9 +31,18 @@
           <a href="heom-theory-sac-dvr.html" aria-current="page">III. HEOM</a>
           <a href="open-quantum-systems-tcl2-nz2.html">IV. TCL2 and NZ2</a>
         </nav>
-        <p><a href="open-quantum-systems-nakajima-zwanzig.html">Part II</a> derived the exact reduced equation by projecting out the bath. Here a converged Gaussian hierarchy retains bath contributions beyond weak coupling. <a href="open-quantum-systems-tcl2-nz2.html">Part IV</a> then tests what changes when a generator or memory kernel is truncated at second order.</p>
-        <p class="lead">Can the nuclear coordinate in a nonadiabatic scattering model be treated as a bath and solved with hierarchical equations of motion (HEOM)? The answer depends on the bath statistics and preparation, not on the name assigned to the coordinate. This note derives the standard Gaussian hierarchy, explains why the original simple avoided crossing (SAC) model lies outside that implementation, and separates two numerical tests: genuine HEOM against a harmonic-bath DVR reference, and explicit electron–nuclear propagation of SAC in two bases.</p>
+        <p><a href="open-quantum-systems-nakajima-zwanzig.html">Part II</a> derived the exact reduced equation by projecting out the bath. Here we retain bath memory in an auxiliary hierarchy and use exact NZ tests to distinguish errors in the bath model from errors due to truncating that hierarchy. <a href="open-quantum-systems-tcl2-nz2.html">Part IV</a> then tests what changes when a generator or memory kernel is truncated at second order.</p>
+        <p class="lead">Can the nuclear coordinate in a nonadiabatic scattering model be treated as a bath and solved with hierarchical equations of motion (HEOM)? The answer depends on the bath statistics and preparation, not on the name assigned to the coordinate. Four pure-dephasing examples let us first test bath assumptions and hierarchy depth against exact NZ. We then look at the original simple avoided crossing (SAC) and compare Gaussian HEOM with a harmonic-bath DVR reference, as well as two explicit propagations of SAC.</p>
         <p>The <a href="dvr-wavepacket-methods.html">DVR methods note</a> and <a href="dvr-wavepacket-dynamics.html">wavepacket propagation note</a> introduce the coordinate discretization and spectral propagator. Here the new issue is what information is retained when the nuclear degrees of freedom are eliminated. The tests below are implementation validations with stated initial conditions, rather than reproductions of a particular published figure.</p>
+
+        <nav aria-label="Article contents">
+          <ol>
+            <li><a href="#theory">HEOM and the connection to NZ</a></li>
+            <li><a href="#boundaries">Bath assumptions and their limits</a></li>
+            <li><a href="#heom-nz-comparison">Four comparisons with exact NZ dynamics</a></li>
+            <li><a href="#results">DVR benchmarks</a></li>
+          </ol>
+        </nav>
 
         <h2 id="theory">1. HEOM: equations, derivation, and physical picture</h2>
         <h3>From a joint Hamiltonian to a reduced state</h3>
@@ -88,7 +97,33 @@
 
         <h3>What the hierarchy means physically</h3>
         <p>The root receives feedback from first-tier ADOs; those ADOs carry bath memory and couple to higher tiers. This creates time-local equations in an enlarged space while the reduced state alone remains non-Markovian. An ADO is generally neither a normalized density matrix nor a probability for a particular phonon number. Its index labels memory factors, not explicit oscillator occupations.</p>
-        <p>Two independent limits matter: the number \(K\) of exponentials needed to represent the bath correlation, and the maximum tier \(L=\sum_k n_k\). The implementation uses a hard tier cutoff, with no automatic tail terminator or counterterm. A converged hierarchy can retain strong coupling and long memory within its bath assumptions. Increasing \(L\) cannot repair a physically incorrect correlation model.</p>
+        <p>Two independent limits matter: the number \(K\) of exponentials needed to represent the bath correlation, and the maximum tier \(L=\sum_k n_k\). The calculations here use a hard tier cutoff and vary the exponential expansion separately. A converged hierarchy can retain strong coupling and long memory within its bath assumptions. Increasing \(L\) cannot repair a physically incorrect correlation model.</p>
+
+        <h3 id="from-nz-to-heom">From the Nakajima–Zwanzig equation to HEOM</h3>
+        <p>An exponential history can be updated one time step at a time. For a forcing term \(u(t)\), define</p>
+        <div class="math-block">\[
+          \begin{aligned}
+          m(t)&amp;=\int_0^t e^{-\nu(t-s)}u(s)\,ds,\\
+          \dot m(t)&amp;=u(t)-\nu m(t).
+          \end{aligned}
+        \]</div>
+        <p>The second equation follows by differentiating the integral. The present input adds to the stored history, while the existing contribution evolves with rate \(-\nu\). The memory factors \(z_k\) above use this identity with the exponential components of the <em>bath correlation</em> \(C(t)\). The rate can be complex. For the discrete modes below it is purely imaginary, so the exponential oscillates. The projected NZ kernel already includes the system's response to that bath. The full influence functional contains products of the memory factors, so even one exponential in \(C(t)\) can give rise to many tiers.</p>
+        <p>To recover the equation in Part II, collect the auxiliary tiers in a vector \(a\) and use \(A,D\) for the two diagonal blocks of the HEOM generator and \(U,V\) for its couplings between the root and the auxiliary tiers:</p>
+        <div class="math-block">\[
+          \begin{aligned}
+          \dot\rho_{\mathbf0}&amp;=A\rho_{\mathbf0}+Ua,\\
+          \dot a&amp;=V\rho_{\mathbf0}+Da.
+          \end{aligned}
+        \]</div>
+        <p>Integrating the second line and substituting it into the first gives the same form as the projected equation in Part II:</p>
+        <div class="math-block">\[
+          \begin{aligned}
+          \dot\rho_{\mathbf0}(t)&amp;=A\rho_{\mathbf0}(t)\\
+          &amp;\quad+\int_0^t Ue^{D(t-s)}V\rho_{\mathbf0}(s)\,ds\\
+          &amp;\quad+Ue^{Dt}a(0).
+          \end{aligned}
+        \]</div>
+        <p>In the sign convention of Part II, the memory kernel is \(-Ue^{D\tau}V\). The last line carries information about the initial preparation. For the reference-matched product preparation, \(a(0)=0\). When the hierarchy retains the exact Gaussian influence and uses the same preparation, its zeroth tier and the exact NZ equation describe the same reduced dynamics. This is the untruncated Gaussian hierarchy. Numerical convergence with increasing \(L\) must still be checked over the time interval of interest. <a href="open-quantum-systems-nakajima-zwanzig.html#substitute">Part II projection and elimination</a> · <a href="https://arxiv.org/abs/1407.1811">Correlated initial states in HEOM</a></p>
 
         <h2 id="boundaries">2. Boundaries: Gaussian baths, harmonic motion, SAC, and DVR</h2>
         <h3>Three related assumptions that should not be conflated</h3>
@@ -102,6 +137,16 @@
         </table></div>
         <p>A thermal harmonic bath with linear coupling supplies the Gaussian statistics needed above. Harmonic motion alone is insufficient if the initial state is non-Gaussian or the coupled observable is nonlinear. Conversely, Gaussian statistics are a statement about an operator process, not a synonym for a harmonic potential. The system operator \(Q\) need not be linear in a system coordinate, and \(H_S\) need not be harmonic. The restriction discussed here concerns the bath side of the partition.</p>
         <p>The stationary thermal and factorized preparation is the scope of this implementation, not a universal prohibition on all HEOM variants. Correlated preparations and other bath classes require corresponding formulations and initialization procedures.</p>
+
+        <h3 id="hierarchy-versus-cumulants">Hierarchy depth and higher-order bath correlations</h3>
+        <p>For a centered bath operator \(B\), the equal-time fourth moment illustrates what a Gaussian construction retains:</p>
+        <div class="math-block">\[
+          \langle B^4\rangle
+          =\underbrace{3\langle B^2\rangle^2}_{\text{pair contractions}}
+           +\underbrace{\kappa_4}_{\text{connected part}} .
+        \]</div>
+        <p>Increasing the hierarchy depth \(L\) retains more contributions from repeated interactions built out of the pair contractions. They can produce fourth-, sixth-, and higher-order contributions in the coupling. Standard Gaussian HEOM sets \(\kappa_4=0\) at every depth. Adding higher connected correlations changes the influence functional itself. Quantum propagation needs the corresponding multi-time cumulants with the operator order fixed by the forward and backward evolutions. A single equal-time moment can diagnose the difference between baths.</p>
+        <p>A spin bath can have independent higher cumulants even with linear system–bath coupling. A harmonic bath coupled through a quadratic operator can give the same problem for a different reason. The underlying oscillator coordinates are Gaussian, so their Wick contractions can be used to compute higher correlations of the quadratic operator. The resulting correlations must enter the propagation through a formulation that retains them. Generalized hierarchies and quadratic-coupling dissipaton equations provide examples. <a href="https://arxiv.org/abs/1907.02671">Higher-order influence functionals</a> · <a href="https://arxiv.org/abs/1701.05709">Generalized HEOM</a> · <a href="https://arxiv.org/abs/1608.07774">Quadratic-coupling DEOM</a></p>
 
         <h3>Why the original SAC model is outside this standard HEOM</h3>
         <p>In the fixed diabatic basis, Tully's simple avoided crossing has</p>
@@ -119,7 +164,39 @@
         <p>DVR is a representation of coordinate operators. Here it discretizes the full electron–nuclear Hamiltonian and propagates its joint state. It does not assume a Gaussian bath or eliminate nuclei through a two-time correlation. Its main numerical controls are spatial resolution, box size, and propagation accuracy. HEOM instead eliminates a bath under specified statistical assumptions and controls the resulting correlation expansion and hierarchy truncation.</p>
         <p>They are therefore not mutually exclusive alternatives at the same conceptual level: a system coordinate can itself be represented by DVR and coupled to an external HEOM bath. For this note, coordinate DVR supplies an explicit reference against which the reduced electronic density is compared.</p>
 
-        <h2 id="results">3. Numerical tests and what they establish</h2>
+        <h2 id="heom-nz-comparison">3. Four comparisons with exact NZ dynamics</h2>
+        <p>To isolate errors in the bath model from errors due to a finite hierarchy, we keep the electronic system and its preparation fixed. The Hamiltonian is \(H=H_B+\sigma_z\otimes B\), with \(H_S=0\). The electron starts in \(\lvert+x\rangle\), independently of the bath in its ground state. This is a pure-dephasing test. We follow the normalized coherence \(f(t)=\rho_{01}(t)/\rho_{01}(0)\) on \(0\leq t\leq14\) in model time units. The discrete baths allow coherence revivals.</p>
+        <div class="table-scroll"><table>
+          <thead><tr><th>Panel</th><th>Physical bath</th><th>Bath input to HEOM</th></tr></thead>
+          <tbody>
+            <tr><td>A</td><td>One oscillator with linear coupling, \(\omega=1\), \(g=0.60\).</td><td>Complete Gaussian input.</td></tr>
+            <tr><td>B</td><td>One bath spin, \(H_B=\omega\sigma_z/2\), \(B=g\sigma_x\), with the same \(\omega\) and \(g\) as A.</td><td>Its exact two-time function, \(g^2e^{-i\omega t}\), is the same as in A. Standard HEOM treats it as Gaussian.</td></tr>
+            <tr><td>C</td><td>One oscillator with \(\omega=0.50\) and \(B=g(a^2+a^{\dagger2})/\sqrt2\), where \(g=0.30\).</td><td>A linearly coupled oscillator at \(2\omega\), which gives the same two-time function as the quadratic coupling.</td></tr>
+            <tr><td>D</td><td>Two independent linear modes with \((\omega,g)=(1,0.60)\) and \((0.62,0.24)\).</td><td>The input keeps only the first mode. A separate calculation restores the second mode.</td></tr>
+          </tbody>
+        </table></div>
+        <p>The coherence follows analytically from the overlap of the bath states evolved with \(H_B+B\) and \(H_B-B\). To verify the NZ propagation separately, we recover its scalar kernel from analytic time derivatives and then integrate the convolution equation. In this centered, factorized model, \(\dot f=-\mathcal K*f\) with \(f(0)=1\), so the inversion solves \(\mathcal K=-\ddot f-\mathcal K*\dot f\). Here \(*\) denotes causal time convolution. The black curves show the numerical NZ solutions. The error plot uses the analytic coherence as the continuum reference. At the finest NZ step, \(0.00125\), the largest propagation discrepancy across the four examples is \(1.44\times10^{-6}\). The quadratic analytic result was also checked by increasing the oscillator basis to 192 states, where it agrees within \(3.4\times10^{-10}\) at the sampled check times. <a href="https://arxiv.org/abs/1807.07206">Memory-kernel reconstruction from the reduced propagator</a></p>
+
+        <figure>
+          <a href="../assets/img/heom-nz-convergence/heom-nz-dynamics.png"><img src="../assets/img/heom-nz-convergence/heom-nz-dynamics.png" width="2015" height="1260" loading="lazy" alt="Four coherence comparisons against exact NZ. The linear Gaussian bath and the restored two-mode input converge to the reference. The spin-bath and quadratic-coupling cases converge to different coherence curves."></a>
+          <figcaption><strong>Coherence versus time.</strong> The thick black line is the numerical NZ reconstruction. Orange dashes, short green dashes and blue marks or curves show \(L=2,6,24\). Red squares in B show its \(L=1\) exception. Purple diamonds in D show \(L=24\) after restoring the second mode. <a href="../assets/img/heom-nz-convergence/heom-nz-dynamics.png">View full-size dynamics plot</a>.</figcaption>
+        </figure>
+        <figure>
+          <a href="../assets/img/heom-nz-convergence/heom-nz-convergence.png"><img src="../assets/img/heom-nz-convergence/heom-nz-convergence.png" width="2015" height="837" loading="lazy" alt="Maximum coherence error by hierarchy depth. Relative to the original model, B, C and incomplete D reach error plateaus at high depth. Relative to the Gaussian model supplied to HEOM, the errors fall with depth."></a>
+          <figcaption><strong>Two measures of error versus tier depth.</strong> Each error is the maximum absolute coherence difference on the sampled interval. The left reference is the original physical model. The right reference is the exact Gaussian model supplied to standard HEOM. A, B and incomplete D use the same HEOM input, so they share one curve on the right. <a href="../assets/img/heom-nz-convergence/heom-nz-convergence.png">View full-size error plot</a>.</figcaption>
+        </figure>
+
+        <p><strong>A · The hierarchy recovers exact NZ with the complete Gaussian bath.</strong> Low tiers follow the early decrease in coherence and misplace the subsequent revivals. At \(L=24\) the maximum difference from the exact coherence over the sampled interval is \(2.35\times10^{-9}\).</p>
+        <p><strong>B · The two-time function of the spin bath matches a Gaussian bath.</strong> The original spin bath changes the sign of the coherence and revives first at \(t\approx4.02\), while the Gaussian model revives first at \(t\approx6.28\). The spin bath's fourth moment is \(g^4\), versus \(3g^4\) under Gaussian pair contractions. There is a useful exception at \(L=1\). Eliminating that single auxiliary tier gives exactly \(4g^2\cos(\omega t)\), which is also the exact kernel of this particular spin bath. Higher tiers converge to the Gaussian result. The agreement at a single shallow tier is therefore a poor guide to the high-tier limit.</p>
+        <p><strong>C · A Gaussian bath with quadratic coupling has a non-Gaussian coupling operator.</strong> Acting with \(B\) on the vacuum creates two quanta. A second application can create four, with matrix elements different from those of the linear surrogate. Both models have the same initial coherence curvature, and their equal-time fourth moments are \(7g^4\) and \(3g^4\), respectively. Near \(t=6.28\) the linear surrogate predicts almost complete revival, while the quadratic model has coherence near \(0.40\).</p>
+        <p><strong>D · Adding tiers retains the incomplete bath input.</strong> Near \(t=6.28\) the first mode has fully revived, while the second still suppresses coherence. With one mode the deep hierarchy predicts a revival to \(1\), while the original model is near \(0.35\). Keeping \(L=24\) and restoring the second mode reduces the maximum absolute error from \(0.649\) to \(1.07\times10^{-8}\). Here the two-time correlation was sufficient. Its representation needed both components.</p>
+        <p>These tests resolve two questions independently. The right panel shows convergence of the hierarchy for the bath it receives. The left panel checks whether that bath describes the original system. The four tests follow the coherence of discrete pure-dephasing models. The next section tests the full electronic density matrix in models with population dynamics.</p>
+        <ul>
+          <li><a href="../assets/code/heom-nz-convergence/reproduction.zip">Download the comparison code, traces and convergence diagnostics</a>.</li>
+          <li><a href="../assets/code/heom-nz-convergence/compare_heom_nz.py">HEOM comparison and figure script</a> · <a href="../assets/code/heom-nz-convergence/nz_volterra.py">NZ Volterra solver</a> · <a href="../assets/code/heom-nz-convergence/README.md">Model and reproduction notes</a>.</li>
+        </ul>
+
+        <h2 id="results">4. DVR benchmarks and what they establish</h2>
         <p>Both comparisons use the complete complex electronic density matrix in one fixed diabatic basis. With grid weights absorbed into the discrete amplitudes, \(\rho_{ij}(t)=\sum_a\psi_{ia}(t)\psi_{ja}^*(t)\) for a pure joint state. The reported error is</p>
         <div class="math-block">\[
           \epsilon=\max_{t,i,j}|\rho_{ij}^{(1)}(t)-\rho_{ij}^{(2)}(t)|.

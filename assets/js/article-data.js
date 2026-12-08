@@ -357,7 +357,7 @@ window.SITE_ARTICLES = [
     path: "posts/heom-theory-sac-dvr.html",
     date: "2026-09-27",
     dateText: "2026.09.27",
-    description: "Derive Gaussian HEOM, identify its boundaries for original Tully SAC, and distinguish harmonic-bath validation from explicit nuclear-basis checks.",
+    description: "Connect Gaussian HEOM to exact NZ, separate hierarchy error from bath-model error in four tests, and revisit the harmonic-bath and Tully SAC DVR benchmarks.",
     tags: ["HEOM", "Open Quantum Systems", "DVR", "Nonadiabatic Dynamics"],
     series: "open-quantum-systems",
     part: 3,
