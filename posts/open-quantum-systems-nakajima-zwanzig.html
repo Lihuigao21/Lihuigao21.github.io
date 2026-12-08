@@ -165,7 +165,25 @@
           <p>Either piece can feed back into the system through \(\mathcal I(t)\). A product preparation can therefore have a nonzero source when its bath differs from the reference. At \(t=0\), the memory integral is zero. Two preparations with the same system density and the same projection share the instantaneous term, so any difference in their initial derivative comes from \(\mathcal I(0)\). The two-spin check below gives an explicit example.</p>
 
           <h3 id="factorized-initial-state">When a factorized preparation is justified</h3>
-          <p>The usual factorized initial condition takes \(W(0)=\rho_{S,0}\otimes\rho_B^{\mathrm{ref}}\). It sets both pieces above to zero and removes \(\mathcal I(t)\). The condition concerns the preparation. The interaction Hamiltonian can already be present at \(t=0\) and can generate correlations immediately afterward.</p>
+          <h4 id="why-initial-term-vanishes">Why the complementary projection vanishes</h4>
+          <p>The usual factorized initial condition takes \(W(0)=\rho_{S,0}\otimes\rho_B^{\mathrm{ref}}\). To see what \(\mathcal P=ER\) does to this state, first take the partial trace. The system factor comes out of the bath trace, and the reference bath density has unit trace.</p>
+          <div class="math-block">\[
+          \begin{aligned}
+          R W(0)
+            &amp;=\operatorname{Tr}_B
+                  (\rho_{S,0}\otimes\rho_B^{\mathrm{ref}})\\
+            &amp;=\rho_{S,0}\operatorname{Tr}_B(\rho_B^{\mathrm{ref}})\\
+            &amp;=\rho_{S,0}.
+          \end{aligned}
+          \]</div>
+          <p>The embedding \(E\) attaches the same reference bath to the system marginal. This reconstructs the state we started with.</p>
+          <div class="math-block">\[
+          \begin{aligned}
+          \mathcal P W(0)&amp;=E\rho_{S,0}=W(0),\\
+          \mathcal Q W(0)&amp;=W(0)-\mathcal P W(0)=0 .
+          \end{aligned}
+          \]</div>
+          <p>The initial state is therefore a fixed point of this projection, and the source \(\mathcal I(t)\) vanishes at every time. Conversely, \(\mathcal QW(0)=0\) implies \(W(0)=\mathcal PW(0)=\rho_{S,0}\otimes\rho_B^{\mathrm{ref}}\). For this projection the criterion requires both a product state and a bath that matches the reference. The condition concerns the preparation. The interaction Hamiltonian can already be present at \(t=0\) and can generate correlations immediately afterward.</p>
           <p><strong>A sudden optical preparation.</strong> Suppose the electron is initially fixed on a donor and the solvent has equilibrated around that state. In an idealized vertical excitation, the pulse is short on the solvent timescale and prepares the same new electronic state across the relevant solvent configurations. The solvent still has the distribution appropriate to the original donor. Taking that distribution as the reference bath gives an example of a factorized preparation even though the solvent is already subject to the force from the new electronic state. <a href="https://web.mit.edu/robertsilbey/research/papers/1991-2000/rsilbey_nonequilibrium_photoinduced_electron_transfer.pdf">Nonequilibrium photoinduced electron transfer</a></p>
           <p><strong>Joint thermal equilibrium.</strong> In the canonical ensemble, the whole coupled system is prepared with weights set by the total Hamiltonian, \(W_\beta=e^{-\beta H}/\operatorname{Tr}(e^{-\beta H})\). For an illustration, choose a diagonal spin interaction that gives energy \(-J\) for aligned spins and \(+J\) for opposite spins. At \(\beta J=1\), the canonical probability of alignment is approximately 88%. Each spin still has a 50–50 marginal by symmetry. Multiplying those two exact marginals gives only 50% alignment. The factorized state has lost the joint preference for low-energy pairs. In a solvent the analogous information is which solvent configurations are favored conditional on the electronic state. Replacing a correlated equilibrium state by a product is an approximation to the preparation.</p>
 
