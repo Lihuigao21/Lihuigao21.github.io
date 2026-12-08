@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Derive finite-time TCL2 and NZ2 from the same second-order bath kernel, predict their resonant behavior, and interpret twelve exact-reference population comparisons for harmonic and anharmonic baths.">
-  <title>Open Quantum Systems III: TCL2 and NZ2 | Lihui Gao</title>
+  <title>Open Quantum Systems IV: TCL2 and NZ2 | Lihui Gao</title>
   <link rel="canonical" href="https://lihuigao21.github.io/posts/open-quantum-systems-tcl2-nz2.html">
   <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../assets/css/styles.css">
@@ -20,18 +20,19 @@
   <main id="top">
     <article class="post">
       <header class="post-header">
-        <p class="section-label">Open Quantum Systems — Part III</p>
+        <p class="section-label">Open Quantum Systems — Part IV</p>
         <h1>TCL2 and NZ2</h1>
         <p class="post-meta">2026.10.17 · Master Equations / Bath Memory / Harmonic and Anharmonic Benchmarks</p>
       </header>
       <div class="post-content">
         <nav class="series-nav" aria-label="Open quantum systems series">
           <a href="open-quantum-systems-gqme.html">I. GQME</a>
-          <a href="heom-theory-sac-dvr.html">II. HEOM</a>
-          <a href="open-quantum-systems-tcl2-nz2.html" aria-current="page">III. TCL2 and NZ2</a>
+          <a href="open-quantum-systems-nakajima-zwanzig.html">II. Nakajima–Zwanzig</a>
+          <a href="heom-theory-sac-dvr.html">III. HEOM</a>
+          <a href="open-quantum-systems-tcl2-nz2.html" aria-current="page">IV. TCL2 and NZ2</a>
         </nav>
         <p class="lead">If a bath correlation is known, how should it drive an electronic density matrix? Two common answers are the second-order time-convolutionless equation (TCL2) and the second-order Nakajima–Zwanzig equation (NZ2). One evolves the current density; the other integrates its history. Twelve examples below show why that difference does not establish an accuracy ranking.</p>
-        <p><a href="open-quantum-systems-gqme.html">Part I</a> introduced the exact Nakajima&#8211;Zwanzig equation. <a href="heom-theory-sac-dvr.html">Part II</a> explained how Gaussian HEOM stores bath memory in auxiliary density operators. This part makes a controlled reduction in ambition: truncate a generator or a memory kernel at second order in the system–bath coupling. We derive both equations, use a resonance approximation to anticipate their behavior, and then read the numerical examples. The analytic interpretation is a consistency check against existing results, not an independent blind prediction.</p>
+        <p><a href="open-quantum-systems-nakajima-zwanzig.html">Part II</a> derived the exact Nakajima–Zwanzig equation. <a href="heom-theory-sac-dvr.html">Part III</a> explained how Gaussian HEOM stores bath memory in auxiliary density operators. This part makes a controlled reduction in ambition: truncate a generator or a memory kernel at second order in the system–bath coupling. We derive both equations, use a resonance approximation to anticipate their behavior, and then read the numerical examples. The analytic interpretation is a consistency check against existing results, not an independent blind prediction.</p>
         <nav aria-label="Article contents">
           <ol>
             <li><a href="#setup">What information enters the reduced equation?</a></li>
@@ -67,7 +68,7 @@
           \end{aligned}
         \]</div>
         <p>Its real and imaginary parts retain fluctuations and response. Both are used below. The <a href="ordered-kubo-sho-correlations.html#ordering">correlation-function note</a> explains the physical meaning and thermal weights. When comparing conventions, note that the reverse product \(\langle B(0)B(\tau)\rangle_B\) is the complex conjugate of the convention used here.</p>
-        <p>A two-point correlation completely specifies a Gaussian bath influence under the assumptions in Part II. It does not make every second-order electronic equation exact. For a non-Gaussian bath, higher bath correlations contain additional information even if this \(C(\tau)\) is known exactly.</p>
+        <p>A two-point correlation completely specifies a Gaussian bath influence under the assumptions in Part III. It does not make every second-order electronic equation exact. For a non-Gaussian bath, higher bath correlations contain additional information even if this \(C(\tau)\) is known exactly.</p>
 
         <h2 id="derivation">2. One second-order kernel, two equations</h2>
         <p>In the interaction picture of \(H_S+H_B\), let \(\mathcal L(t)X=-i[V_I(t),X]\). The full equation is \(\dot\rho_{SB,I}=g\mathcal L(t)\rho_{SB,I}\). Expanding its propagator and tracing the bath defines a reduced map:</p>
@@ -427,7 +428,7 @@
         </table></div>
         <p>Three lessons follow. First, retaining the density history is not a higher-order approximation: NZ2 is not systematically above TCL2. Second, exact two-point input cannot remove the neglected reduced-system orders, or the additional higher bath correlations of a non-Gaussian environment. Third, increasing anharmonicity does not universally increase the error: at \(g=0.05\), the TCL2 error decreases from 0.1360 through 0.1351 to 0.1283, while the NZ2 error first decreases and then increases.</p>
         <p>Changing \(\kappa\) also changes the spectrum, matrix elements and thermal occupations, and the gap is retuned to each bath's lowest transition. It is not an experiment that varies only “non-Gaussianity.” Nor can a large \(\kappa\) turn one undamped mode into a macroscopic short-memory reservoir.</p>
-        <p>The special exactness of TCL2 for Gaussian pure dephasing is useful as a control, not a population-transfer theorem; see <a href="https://arxiv.org/pdf/1709.04075">Fetherolf and Berkelbach, Section II</a>. Conversely, an auxiliary representation of NZ2 remains NZ2. For Gaussian baths, converging the higher HEOM tiers from Part II can recover contributions absent from either second-order equation. Feeding only \(C(t)\) from a genuinely non-Gaussian bath into a Gaussian hierarchy does not recover that bath's missing higher correlations.</p>
+        <p>The special exactness of TCL2 for Gaussian pure dephasing is useful as a control, not a population-transfer theorem; see <a href="https://arxiv.org/pdf/1709.04075">Fetherolf and Berkelbach, Section II</a>. Conversely, an auxiliary representation of NZ2 remains NZ2. For Gaussian baths, converging the higher HEOM tiers from Part III can recover contributions absent from either second-order equation. Feeding only \(C(t)\) from a genuinely non-Gaussian bath into a Gaussian hierarchy does not recover that bath's missing higher correlations.</p>
         <h3>How to read the limitations</h3>
         <p>The shared limitation is a perturbative treatment of the coupling, not the presence or absence of an explicit history integral. At a fixed finite time, the parity-symmetric models have a leading generic omitted order of \(g^4\). Its coefficient can grow with time or accumulate near resonance. Consequently, small \(g\) alone does not control the error over an arbitrarily long window.</p>
         <p>For the harmonic bath, exact \(C(t)\) contains all Gaussian bath information, but either second-order closure can still miss repeated electronic–bath exchanges. For an anharmonic, non-Gaussian bath, there is an additional loss: the connected four-point and higher bath correlations are not fixed by \(C(t)\). A strongly quartic potential does not by itself make either loss larger, nor does it imply short memory.</p>
@@ -452,11 +453,12 @@
         <h2 id="series-map">Open Quantum Systems series</h2>
         <ol>
           <li><a href="open-quantum-systems-gqme.html">I. GQME: projection, memory, and a two-level benchmark</a>.</li>
-          <li><a href="heom-theory-sac-dvr.html">II. HEOM: Gaussian bath influence, hierarchy, and quantum-reference tests</a>.</li>
-          <li><a href="open-quantum-systems-tcl2-nz2.html" aria-current="page">III. TCL2 and NZ2: second-order closures and twelve population examples</a>.</li>
+          <li><a href="open-quantum-systems-nakajima-zwanzig.html">II. Nakajima–Zwanzig: exact projection and elimination</a>.</li>
+          <li><a href="heom-theory-sac-dvr.html">III. HEOM: Gaussian bath influence, hierarchy, and quantum-reference tests</a>.</li>
+          <li><a href="open-quantum-systems-tcl2-nz2.html" aria-current="page">IV. TCL2 and NZ2: second-order closures and twelve population examples</a>.</li>
         </ol>
       </div>
-      <nav class="post-nav" aria-label="Article navigation"><a href="heom-theory-sac-dvr.html">&larr; II. HEOM</a><a href="../series.html?series=open-quantum-systems">Open Quantum Systems series &rarr;</a></nav>
+      <nav class="post-nav" aria-label="Article navigation"><a href="heom-theory-sac-dvr.html">&larr; III. HEOM</a><a href="../series.html?series=open-quantum-systems">Open Quantum Systems series &rarr;</a></nav>
     </article>
   </main>
   <footer class="site-footer"><p>&copy; <span id="year"></span> Lihui Gao. Built with GitHub Pages.</p><a href="#top">Back to top</a></footer>

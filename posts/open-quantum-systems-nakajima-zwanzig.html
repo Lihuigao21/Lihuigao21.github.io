@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Derive the exact Nakajima–Zwanzig equation in four steps from joint Liouville dynamics, and check the memory and initial-state terms in an analytically solvable two-spin model.">
+    <title>Open Quantum Systems II: Deriving the Nakajima–Zwanzig Equation | Lihui Gao</title>
+    <link rel="canonical" href="https://lihuigao21.github.io/posts/open-quantum-systems-nakajima-zwanzig.html">
+    <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../assets/css/styles.css">
+    <script>window.MathJax = { tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\\]"]] } };</script>
+    <script defer src="../assets/vendor/mathjax-3.2.2/es5/tex-chtml.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="../index.html" aria-label="Back to home"><span class="brand-mark">LG</span><span class="brand-name">Lihui Gao</span></a>
+      <button class="nav-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="site-nav"><span></span><span></span><span></span></button>
+      <nav class="site-nav" id="site-nav" aria-label="Main navigation"><a href="../index.html#articles">Articles</a><a href="../tags.html">Tags</a><a href="../series.html">Series</a><a href="../life.html">生活记录</a><a href="../index.html#archive">Archive</a><a href="https://github.com/Lihuigao21" target="_blank" rel="noreferrer">GitHub</a></nav>
+    </header>
+    <main id="top">
+      <article class="post">
+        <header class="post-header">
+          <p class="section-label">Open Quantum Systems — Part II</p>
+          <h1>Open Quantum Systems II: Deriving the Nakajima–Zwanzig Equation</h1>
+          <p class="post-meta"><time datetime="2026-12-08">2026.12.08</time> · Open Quantum Systems / GQME / Master Equations / Projection Operators</p>
+        </header>
+        <div class="post-content">
+          <nav class="series-nav" aria-label="Open quantum systems series">
+            <a href="open-quantum-systems-gqme.html">I. GQME</a>
+            <a href="open-quantum-systems-nakajima-zwanzig.html" aria-current="page">II. Nakajima–Zwanzig</a>
+            <a href="heom-theory-sac-dvr.html">III. HEOM</a>
+            <a href="open-quantum-systems-tcl2-nz2.html">IV. TCL2 and NZ2</a>
+          </nav>
+          <p class="lead">In the first chapter, eliminating one coherence turned two coupled differential equations into a single equation with memory. What has to be eliminated when the starting point is the quantum dynamics of an entire system and its environment? The Nakajima–Zwanzig derivation answers that question by splitting the joint density operator, solving for one piece, and substituting it back. <a href="open-quantum-systems-gqme.html">Part I</a></p>
+          <p>The first three steps work for any fixed idempotent projection on the space of operators. In the fourth step we choose the projection that retains the system density matrix. A two-spin example at the end checks what happens when the actual preparation and the reference bath are different.</p>
+          <nav aria-label="Article contents">
+            <ol>
+              <li><a href="#split">Split the joint Liouville equation</a></li>
+              <li><a href="#solve">Solve the eliminated equation</a></li>
+              <li><a href="#substitute">Substitute the solution and identify memory</a></li>
+              <li><a href="#trace">Choose a reference bath and take the partial trace</a></li>
+              <li><a href="#two-spin">Check the initial-state term with two spins</a></li>
+            </ol>
+          </nav>
+
+          <h2 id="split">1. Split the joint Liouville equation</h2>
+          <p>Let \(W(t)\) be the density operator of system \(S\) and bath \(B\). Use a time-independent total Hamiltonian \(H\), set \(\hbar=1\), and define the Liouvillian by \(\mathcal L X=[H,X]\). Then \(\dot W=-i\mathcal LW\). Take a fixed linear projection \(\mathcal P\) with \(\mathcal P^2=\mathcal P\) and set \(\mathcal Q=1-\mathcal P\). The two projections sum to the identity and satisfy \(\mathcal P\mathcal Q=\mathcal Q\mathcal P=0\).</p>
+          <p>Write \(p(t)=\mathcal PW(t)\) and \(q(t)=\mathcal QW(t)\), so \(W=p+q\). Apply \(\mathcal P\) and \(\mathcal Q\) to the full equation. Inserting \(p+q\) on the right gives</p>
+          <div class="math-block">\[
+          \begin{aligned}
+          \dot p(t)&=-i\mathcal P\mathcal Lp(t)-i\mathcal P\mathcal Lq(t),\\
+          \dot q(t)&=-i\mathcal Q\mathcal Lp(t)-i\mathcal Q\mathcal Lq(t).
+          \end{aligned}
+          \]</div>
+          <p>The first line shows why knowing \(p(t)\) alone generally leaves its derivative undetermined. The missing term is \(-i\mathcal P\mathcal Lq(t)\). The second line tells us how to obtain \(q(t)\) from its initial value and the history of \(p\).</p>
+
+          <h2 id="solve">2. Solve the eliminated equation</h2>
+          <p>Because \(\mathcal Qq=q\), the homogeneous generator for \(q\) is \(-i\mathcal Q\mathcal L\mathcal Q\). Write \(G_Q(\tau)=\exp(-i\tau\mathcal Q\mathcal L\mathcal Q)\) for its propagator on the range of \(\mathcal Q\). Multiplying the equation for \(q\) by \(G_Q(-t)\) gives a total derivative:</p>
+          <div class="math-block">\[
+          \frac{d}{dt}\big[G_Q(-t)q(t)\big]
+          =-iG_Q(-t)\mathcal Q\mathcal Lp(t).
+          \]</div>
+          <p>Integrate from \(0\) to \(t\) and multiply by \(G_Q(t)\). The solution has two terms.</p>
+          <div class="math-block">\[
+          \begin{aligned}
+          q(t)&=G_Q(t)q(0)\\
+              &\quad-i\int_0^t ds\,G_Q(t-s)\mathcal Q\mathcal Lp(s).
+          \end{aligned}
+          \]</div>
+          <p>The first term evolves the part of the preparation outside the projection. The second accounts for new contributions generated by \(p(s)\) at every earlier time \(s\). Each contribution evolves for \(t-s\) inside the \(\mathcal Q\) space.</p>
+          <details>
+            <summary>Why the projected propagator has two common forms</summary>
+            <p>On the full operator space, the \(\mathcal Q\) range is invariant under \(\mathcal Q\mathcal L\), and the restriction of that generator to the range is \(\mathcal Q\mathcal L\mathcal Q\). For every integer \(n\geq 0\), \((\mathcal Q\mathcal L)^n\mathcal Q=(\mathcal Q\mathcal L\mathcal Q)^n\mathcal Q\). Expanding the exponentials therefore gives</p>
+            <div class="math-block">\[
+            \begin{aligned}
+            e^{-i\tau\mathcal Q\mathcal L}\mathcal Q
+              &amp;=e^{-i\tau\mathcal Q\mathcal L\mathcal Q}\mathcal Q\\
+              &amp;=\mathcal Qe^{-i\tau\mathcal Q\mathcal L\mathcal Q}.
+            \end{aligned}
+            \]</div>
+            <p>Both inputs to \(G_Q\) in the formal solution already lie in the \(\mathcal Q\) range. This is why either exponential can be used there. The rightmost \(\mathcal Q\) matters when comparing the exponentials on unrestricted inputs.</p>
+          </details>
+
+          <h2 id="substitute">3. Substitute the solution and identify memory</h2>
+          <p>Insert the solution for \(q(t)\) into \(-i\mathcal P\mathcal Lq(t)\) and change variables to the time lag \(\tau=t-s\). The two factors of \(-i\) in the integral multiply to \(-1\). Reversing the integration limits cancels the minus sign from \(ds=-d\tau\). Thus</p>
+          <div class="math-block">\[
+          \begin{aligned}
+          \dot p(t)&amp;=-i\mathcal P\mathcal Lp(t)\\
+          &amp;\quad-\int_0^t d\tau\,\mathcal K_P(\tau)p(t-\tau)\\
+          &amp;\quad-i\mathcal P\mathcal L G_Q(t)q(0),
+          \end{aligned}
+          \]</div>
+          <div class="math-block">\[
+          \mathcal K_P(\tau)=\mathcal P\mathcal L\,G_Q(\tau)\,
+                              \mathcal Q\mathcal L\mathcal P.
+          \]</div>
+          <p>Read the kernel from right to left. First \(\mathcal Q\mathcal L\mathcal P\) tells us what the retained state generates outside its own space. Then \(G_Q(\tau)\) follows that contribution for a time \(\tau\) in the eliminated space. Finally \(\mathcal P\mathcal L\) asks which part of its effect changes the retained state at the present time. For an electronic density, the eliminated part can contain both differences in the bath state and electron–bath correlations. The integral sums the effects of all earlier times.</p>
+          <p>This is the exact Nakajima–Zwanzig equation on the range of \(\mathcal P\). The full Hamiltonian is present in \(G_Q\), and the integral extends back to the preparation. <a href="https://academic.oup.com/ptp/article/20/6/948/1930693">Nakajima (1958)</a> · <a href="https://doi.org/10.1063/1.1731409">Zwanzig (1960)</a> · <a href="https://doi.org/10.1063/1.1624830">Shi and Geva (2003)</a></p>
+
+          <h2 id="trace">4. Choose a reference bath and take the partial trace</h2>
+          <p>Choose a fixed bath density operator \(\rho_B^{\mathrm{ref}}\) with unit trace. With the system tensor factor first, define the trace \(R\) and embedding \(E\) by</p>
+          <div class="math-block">\[
+          R X=\operatorname{Tr}_B X,\qquad
+          E a=a\otimes\rho_B^{\mathrm{ref}}.
+          \]</div>
+          <p>The Argyres–Kelley projection is \(\mathcal P=ER\). Taking the trace after embedding gives \(RE=1_S\) on system operators, so \(\mathcal P^2=\mathcal P\) and \(R\mathcal P=R\). Thus \(p(t)=E\rho_S(t)\), where \(\rho_S(t)=RW(t)\), and \(Rq(t)=0\). These identities let us take the bath trace of every term in the projected equation. <a href="https://doi.org/10.1103/PhysRev.134.A98">Argyres and Kelley (1964)</a></p>
+          <div class="math-block">\[
+          \begin{aligned}
+          \dot\rho_S(t)&amp;=-i\langle\mathcal L\rangle_B\rho_S(t)\\
+          &amp;\quad-\int_0^t d\tau\,\mathcal K(\tau)\rho_S(t-\tau)
+               +\mathcal I(t).
+          \end{aligned}
+          \]</div>
+          <div class="math-block">\[
+          \begin{aligned}
+          \langle\mathcal L\rangle_B&amp;=R\mathcal L E,\\
+          \mathcal K(\tau)&amp;=R\mathcal L G_Q(\tau)\mathcal Q\mathcal L E,\\
+          \mathcal I(t)&amp;=-iR\mathcal L G_Q(t)\mathcal QW(0).
+          \end{aligned}
+          \]</div>
+          <p>The instantaneous term comes from propagating the embedded system state and tracing immediately. The memory term comes from the history-driven part of \(q\). The inhomogeneous term comes from the initial \(q(0)\). If \(W(0)=\rho_S(0)\otimes\rho_B^{\mathrm{ref}}\), then \(q(0)=0\) and \(\mathcal I(t)\) vanishes. A factorized preparation with a different bath state can have \(q(0)\ne 0\), as the check below shows.</p>
+          <p>The minus sign in front of the integral follows from defining the Liouvillian as \([H,\cdot]\). In Part I the factor \(-i\) was absorbed into the generator, and the corresponding kernel was written with a plus sign in the equation. The kernel definitions differ by a minus sign. <a href="open-quantum-systems-gqme.html#exact-equation">Part I notation</a></p>
+
+          <h2 id="two-spin">5. Check the initial-state term with two spins</h2>
+          <p>Take a system spin and a bath spin with \(H=g\,\sigma_z\otimes\sigma_z\). Use the reference bath \(I_B/2\), prepare the system in the \(+1\) eigenstate of \(\sigma_x\), and prepare the actual bath in \((I_B+m\sigma_z)/2\) with \(|m|\leq1\). All choices of \(m\) have the same initial system density, and satisfy \(q(0)=0\) precisely when \(m=0\).</p>
+          <p>In the system's \(\sigma_z\) basis, let \(W_{01}=\langle0|W|1\rangle\) be the off-diagonal bath operator. Define \(c=2\operatorname{Tr}_B W_{01}\) and \(b=2\operatorname{Tr}_B(\sigma_z W_{01})\). The joint commutator gives \(\dot W_{01}=-ig(\sigma_z W_{01}+W_{01}\sigma_z)\), hence</p>
+          <div class="math-block">\[
+          \begin{gathered}
+          \dot c=-2ig\,b,\qquad \dot b=-2ig\,c,\\
+          c(0)=1,\qquad b(0)=m.
+          \end{gathered}
+          \]</div>
+          <p>Integrate the equation for \(b\) and substitute into \(\dot c\). The memory kernel in this component is \(4g^2\) and the initial-state term is \(-2ig\,m\):</p>
+          <div class="math-block">\[
+          \dot c(t)=-4g^2\int_0^t c(s)\,ds-2ig\,m.
+          \]</div>
+          <p>From the full unitary, the two bath eigenvalues give electronic coherence phases \(e^{-2igt}\) and \(e^{2igt}\), weighted by \((1+m)/2\) and \((1-m)/2\). This gives \(c(t)=\cos(2gt)-im\sin(2gt)\), which also solves the memory equation. In particular, the same initial system density can have different initial slopes, \(\dot c(0)=-2ig\,m\). The memory integral at \(t=0\) is zero. The initial-state term supplies the entire difference.</p>
+          <p>The constant kernel in this example also shows that the exact projection alone supplies no finite memory time. To obtain a practical closure, we still need a way to represent the bath response or to approximate the kernel. The next chapters examine a Gaussian hierarchy and the lowest nonzero terms in a coupling expansion. <a href="heom-theory-sac-dvr.html">HEOM</a> · <a href="open-quantum-systems-tcl2-nz2.html#derivation">TCL2 and NZ2</a></p>
+
+          <h2 id="series-map">Open Quantum Systems series</h2>
+          <ol>
+            <li><a href="open-quantum-systems-gqme.html">I. GQME: reduction and memory in a two-level model</a>.</li>
+            <li><a href="open-quantum-systems-nakajima-zwanzig.html" aria-current="page">II. Nakajima–Zwanzig: exact projection and elimination</a>.</li>
+            <li><a href="heom-theory-sac-dvr.html">III. HEOM: Gaussian bath influence, hierarchy, and quantum-reference tests</a>.</li>
+            <li><a href="open-quantum-systems-tcl2-nz2.html">IV. TCL2 and NZ2: second-order closures and twelve population examples</a>.</li>
+          </ol>
+        </div>
+        <nav class="post-nav" aria-label="Article navigation"><a href="open-quantum-systems-gqme.html">&larr; I. GQME</a><a href="heom-theory-sac-dvr.html">III. HEOM &rarr;</a></nav>
+      </article>
+    </main>
+    <footer class="site-footer"><p>&copy; <span id="year"></span> Lihui Gao. Built with GitHub Pages.</p><a href="#top">Back to top</a></footer>
+    <script src="../assets/js/article-data.js"></script>
+    <script src="../assets/js/main.js"></script>
+  </body>
+</html>
