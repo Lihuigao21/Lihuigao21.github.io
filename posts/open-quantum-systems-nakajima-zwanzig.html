@@ -41,6 +41,7 @@
               <li><a href="#trace">Choose a reference bath and take the partial trace</a>
                 <ul>
                   <li><a href="#physical-terms">What the three terms mean</a></li>
+                  <li><a href="#centered-coupling">Why the interaction can be taken to have zero bath mean</a></li>
                   <li><a href="#factorized-initial-state">When a factorized preparation is justified</a></li>
                 </ul>
               </li>
@@ -138,6 +139,38 @@
           \end{aligned}
           \]</div>
           <p>Here \(\langle B_\alpha\rangle_{\mathrm{ref}}=\operatorname{Tr}_B(B_\alpha\rho_B^{\mathrm{ref}})\). The trace of the bath's own commutator vanishes. For each coupling term, cyclicity of the bath trace gives the same bath average on both sides of the system commutator. In a donor–acceptor complex, a solvent polarization can shift the electronic energy gap. The shift in this term is the one due to the reference mean polarization. For a spin in a bath field that shifts its precession by \(+2g\) or \(-2g\), equal reference weights make the field shifts cancel in the instantaneous derivative. By itself, this effective Hamiltonian generates coherent evolution.</p>
+
+          <h4 id="centered-coupling">Why the interaction can be taken to have zero bath mean</h4>
+          <p>Fix the reference bath and write \(H_{SB}=\sum_\alpha S_\alpha\otimes B_\alpha\). Its reference average is a system operator \(M=\sum_\alpha\langle B_\alpha\rangle_{\mathrm{ref}}S_\alpha\). Each bath operator can be written as its mean plus a fluctuation.</p>
+          <div class="math-block">\[
+          \begin{aligned}
+          \delta B_\alpha
+            &amp;=B_\alpha-\langle B_\alpha\rangle_{\mathrm{ref}}I_B,\\
+          \langle\delta B_\alpha\rangle_{\mathrm{ref}}&amp;=0,\\
+          H_{SB}&amp;=M\otimes I_B+
+                       \sum_\alpha S_\alpha\otimes\delta B_\alpha.
+          \end{aligned}
+          \]</div>
+          <p>The term \(M\otimes I_B\) acts on the system alone. Put it into \(H'_S=H_S+M\), and use \(H'_{SB}=\sum_\alpha S_\alpha\otimes\delta B_\alpha\) as the interaction. The total Hamiltonian and the projection are unchanged. The static reference mean now appears in the system Hamiltonian, and the remaining interaction has zero reference mean. This regrouping works for any fixed reference bath.</p>
+          <p>To see why the projected interaction vanishes, take any joint operator \(X\), with \(X_S=RX\). Acting on \(\mathcal PX=EX_S\), the commutator with \(S_\alpha\otimes B_\alpha\) gives \(S_\alpha X_S\) paired with \(B_\alpha\rho_B^{\mathrm{ref}}\) and \(-X_SS_\alpha\) paired with \(\rho_B^{\mathrm{ref}}B_\alpha\). Their bath traces have the same scalar weight by cyclicity. With \(\mathcal L_{SB}=[H_{SB},\cdot]\), this gives</p>
+          <div class="math-block">\[
+          \begin{aligned}
+          R\mathcal L_{SB}EX_S
+            &amp;=\sum_\alpha\langle B_\alpha\rangle_{\mathrm{ref}}
+                          [S_\alpha,X_S]\\
+            &amp;=[M,X_S],\\
+          \mathcal P\mathcal L_{SB}\mathcal PX
+            &amp;=E[M,X_S].
+          \end{aligned}
+          \]</div>
+          <p>For the centered interaction the right-hand side is zero. The condition on the full average is \(M=0\). Making every bath operator zero-mean is one way to enforce it, and contributions from different terms can also cancel. For the projection onto all system operators, the commutator vanishes on every input exactly when \(M\) is a scalar multiple of the identity.</p>
+          <p>The bath-only commutator has zero bath trace by cyclicity. The system commutator acts on the retained system factor. With the centered decomposition, the projected generator is therefore</p>
+          <div class="math-block">\[
+          \mathcal P\mathcal L\mathcal P
+            =\mathcal L'_S\mathcal P,\qquad
+          \mathcal L'_S=[H'_S,\cdot].
+          \]</div>
+          <p>There are two separate facts behind the second-order equations. Centering absorbs the first-order coherent mean into \(H'_S\). For a stationary reference bath, the uncoupled Liouvillian satisfies \(\mathcal Q\mathcal L_0E=0\) and \(R\mathcal L_0\mathcal Q=0\). The former uses \([H_B,\rho_B^{\mathrm{ref}}]=0\), and the latter uses the bath trace and \(R\mathcal Q=0\). The memory kernel therefore needs one interaction at each end, so it starts at order \(g^2\) when the interaction strength is \(g\), even in an uncentered decomposition. The middle propagator still carries the full interaction. For a matching factorized preparation the initial-state term vanishes too. Part IV uses these conditions to derive the leading corrections beyond the coherent motion. <a href="open-quantum-systems-tcl2-nz2.html#derivation">TCL2 and NZ2</a></p>
 
           <h4>The memory term is feedback generated during the evolution</h4>
           <p>At an earlier time \(s\), the embedded state \(p(s)=E\rho_S(s)\) has \(\mathcal Qp(s)=0\). The kernel first asks which omitted information <em>starts to form</em> from this retained state. An infinitesimal step of the full dynamics gives</p>
