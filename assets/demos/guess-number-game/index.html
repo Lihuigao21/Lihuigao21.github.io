@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>猜数博弈</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f2f2f9;
+      --white: #fffdf8;
+      --ink: #20234a;
+      --muted: #555873;
+      --rule: #d5d2ca;
+      --blue: #293da3;
+      --blue-dark: #202e7c;
+      --blue-light: #e4e8ff;
+      --yellow: #ffdc83;
+      font-family: "Microsoft YaHei UI", "PingFang SC", "Noto Sans CJK SC", system-ui, sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; font-size: 1rem; line-height: 1.6; }
+    ::selection { color: var(--ink); background: var(--yellow); }
+    :focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
+    .stage :focus-visible { outline-color: var(--yellow); }
+    h1, h2, p { margin: 0; }
+    h1, h2 { line-height: 1.25; }
+    button { font: inherit; color: inherit; cursor: pointer; }
+    button:disabled { cursor: default; }
+    main { max-width: 70rem; margin: 0 auto; padding: clamp(1.25rem, 4vw, 3rem); }
+    .intro { padding: clamp(.6rem, 2vw, 1.2rem) 0 1.6rem; border-bottom: 1px solid var(--rule); }
+    h1 { font-size: clamp(2.45rem, 6vw, 4.3rem); letter-spacing: -.035em; }
+    .intro p { color: var(--muted); margin-top: .55rem; }
+    .board { display: grid; grid-template-columns: minmax(0, 2.25fr) minmax(0, 1fr); gap: 1.3rem; margin-top: 1.45rem; }
+    .stage { min-width: 0; min-height: 25rem; padding: 2rem; border-radius: 1rem; color: var(--white); background: var(--blue); }
+    .stage-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem; padding-bottom: .9rem; border-bottom: 1px solid #8591ce; }
+    .round { font-variant-numeric: tabular-nums; font-weight: 700; overflow-wrap: anywhere; }
+    .steps { list-style: none; display: flex; align-items: center; gap: .35rem; padding: 0; margin: 0; color: var(--blue-light); font-size: .83rem; }
+    .steps li { display: flex; align-items: center; gap: .35rem; }
+    .steps li + li::before { content: ""; width: .5rem; border-top: 1px solid #adb7ec; }
+    .steps span { padding: .1rem .5rem; border-radius: .25rem; white-space: nowrap; }
+    .steps li[aria-current="step"] span { background: var(--yellow); color: var(--ink); font-weight: 700; }
+    .turn { padding-top: 1.4rem; }
+    .turn h2 { font-size: clamp(1.55rem, 3.8vw, 2.4rem); letter-spacing: -.025em; text-wrap: balance; }
+    .turn h2:focus { outline: none; }
+    .hint { color: var(--blue-light); margin-top: .5rem; }
+    .setup { margin-top: 1.15rem; }
+    .setup label { display: block; font-weight: 700; }
+    .setup-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; margin-top: 1rem; }
+    .setup input[type="number"], .setup select { width: 9rem; max-width: 100%; min-height: 3rem; padding: .5rem .65rem; border: 1px solid var(--white); border-radius: .5rem; background: var(--white); color: var(--ink); font: inherit; font-variant-numeric: tabular-nums; }
+    .setup select { width: auto; }
+    .settings { display: flex; flex-wrap: wrap; gap: .7rem 1rem; margin-top: .9rem; }
+    .settings > div { min-width: 0; }
+    .settings input, .settings select { margin-top: .3rem; }
+    .mode-field, .strategy-row { min-width: 0; margin: 0; padding: 0; border: 0; }
+    .mode-field legend, .strategy-row legend { padding: 0; font-weight: 700; }
+    .mode-options { display: flex; flex-wrap: wrap; gap: .25rem 1rem; }
+    .mode-options label { display: flex; align-items: center; gap: .4rem; min-height: 2.5rem; font-weight: 400; }
+    .mode-options input { width: 1.15rem; height: 1.15rem; margin: 0; accent-color: var(--yellow); }
+    .strategy { margin-top: .8rem; padding: .85rem 0 .2rem; border-top: 1px solid #8591ce; }
+    .strategy > p { color: var(--blue-light); font-size: .92rem; margin-bottom: .7rem; }
+    .strategy-row + .strategy-row { margin-top: .75rem; }
+    .probabilities { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem .7rem; max-width: 24rem; }
+    .probabilities label { font-size: .87rem; color: var(--blue-light); font-weight: 400; }
+    .probabilities input[type="number"] { width: 100%; min-height: 2.65rem; padding-inline: .45rem; margin-top: .15rem; }
+    .setup [aria-invalid="true"] { border-color: var(--yellow); outline: 2px solid var(--yellow); outline-offset: 2px; }
+    .setup .primary { margin-top: 0; }
+    .setup-error { margin-top: .45rem; color: var(--yellow); }
+    .final { margin-top: .55rem; font-size: 1.14rem; font-weight: 700; color: var(--yellow); overflow-wrap: anywhere; text-wrap: balance; }
+    .eve-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; margin: 1.15rem 0 0; }
+    .eve-summary div { border-top: 1px solid #8591ce; padding-top: .55rem; }
+    .eve-summary dt { color: var(--blue-light); font-size: .87rem; }
+    .eve-summary dd { margin: .15rem 0 0; font-size: clamp(1.2rem, 4vw, 1.65rem); font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    .number-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(.45rem, 1.5vw, .9rem); margin-top: 1.35rem; }
+    .number { display: grid; place-items: center; height: clamp(5.4rem, 14vw, 8.3rem); border: 1px solid var(--white); border-radius: .65rem; background: var(--white); color: var(--ink); font: 700 clamp(3.2rem, 9vw, 6rem)/1 Georgia, serif; font-variant-numeric: lining-nums tabular-nums; transition: background-color .16s ease-out, border-color .16s ease-out; }
+    .number:hover, .number:active { background: var(--yellow); border-color: var(--yellow); }
+    .primary { min-height: 3rem; margin-top: 1.35rem; padding: .5rem 1rem; border: 1px solid var(--yellow); border-radius: .5rem; background: var(--yellow); color: var(--ink); font-weight: 700; }
+    .primary:hover { background: var(--white); border-color: var(--white); }
+    .result-details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; margin: 1.15rem 0 0; }
+    .result-details div { border-top: 1px solid #8591ce; padding-top: .48rem; }
+    .result-details dt { color: var(--blue-light); font-size: .87rem; }
+    .result-details dd { margin: 0; font: 700 2.6rem/1.1 Georgia, serif; }
+    .side { min-width: 0; display: flex; flex-direction: column; gap: 1rem; }
+    .scoreboard { padding: 1.15rem 1.2rem; border: 1px solid var(--rule); border-radius: 1rem; background: var(--white); }
+    .scoreboard h2, .rules h2, .history h2 { font-size: 1.12rem; }
+    .player { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .6rem; align-items: center; padding: .65rem 0; }
+    .player:first-of-type { margin-top: .35rem; }
+    .player + .player { border-top: 1px solid var(--rule); }
+    .player:last-child { padding-bottom: .15rem; }
+    .player strong, .player span { display: block; }
+    .player .role { font-size: .83rem; color: var(--muted); }
+    .score { font-size: 1.55rem; font-weight: 700; line-height: 1.25; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    .rules { padding: .15rem .2rem; }
+    .rules ul { margin: .45rem 0 0; padding-inline-start: 1.25rem; color: var(--muted); font-size: .91rem; }
+    .rules li + li { margin-top: .3rem; }
+    .history { border-top: 1px solid var(--rule); margin-top: 1.5rem; padding-top: 1rem; }
+    .history-heading { display: flex; flex-wrap: wrap; gap: .8rem; justify-content: space-between; align-items: center; }
+    .history-tools { display: flex; flex-wrap: wrap; gap: .45rem; }
+    .secondary { min-height: 2.75rem; padding: .38rem .7rem; border: 1px solid var(--muted); border-radius: .45rem; font-size: .875rem; color: var(--blue-dark); background: transparent; }
+    .secondary:hover:not(:disabled) { background: var(--blue-light); }
+    .secondary:disabled { border-color: var(--rule); color: var(--muted); }
+    .empty { color: var(--muted); font-size: .91rem; margin-top: .5rem; }
+    .table-scroll { margin-top: .5rem; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; white-space: nowrap; text-align: left; font-variant-numeric: tabular-nums; font-size: .875rem; }
+    th, td { padding: .55rem .65rem; border-bottom: 1px solid var(--rule); }
+    thead { color: var(--muted); }
+    dialog { max-width: min(25rem, calc(100% - 2rem)); padding: 1.5rem; border: 1px solid var(--rule); border-radius: 1rem; color: var(--ink); background: var(--white); }
+    dialog::backdrop { background: rgb(32 35 74 / .55); }
+    dialog h2 { font-size: 1.3rem; }
+    dialog p { margin: .6rem 0 1.15rem; color: var(--muted); }
+    dialog form { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .45rem; }
+    dialog .confirm { background: var(--blue); border-color: var(--blue); color: var(--white); }
+    dialog .secondary.confirm:hover { background: var(--blue-dark); }
+    @media (max-width: 47rem) {
+      .board { grid-template-columns: 1fr; }
+      .stage { min-height: auto; padding: 1.1rem; }
+      .side { gap: .8rem; }
+    }
+    @media (max-width: 24rem) {
+      .round { font-size: .9rem; }
+      .steps, .steps li { gap: .15rem; }
+      .steps span { padding-inline: .3rem; }
+      th, td { padding-inline: .45rem; }
+    }
+    @media (prefers-reduced-motion: reduce) { .number { transition: none; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="intro">
+      <h1>猜数博弈</h1>
+      <p>亲自挑战电脑，或测试你的策略。</p>
+    </header>
+
+    <div class="board">
+      <section class="stage" aria-labelledby="turn-title">
+        <header class="stage-top">
+          <p class="round" id="round">局前设置</p>
+          <ol class="steps" id="steps" aria-label="本轮进度" hidden>
+            <li><span>选数</span></li>
+            <li><span>猜数</span></li>
+            <li><span>结算</span></li>
+          </ol>
+        </header>
+        <div class="turn">
+          <h2 id="turn-title" tabindex="-1">开始对局</h2>
+          <p class="final" id="final" hidden></p>
+          <p class="hint" id="hint">第一轮由你选数，之后双方轮流选数。</p>
+          <form class="setup" id="setup" novalidate>
+            <fieldset class="mode-field">
+              <legend>对战模式</legend>
+              <div class="mode-options">
+                <label><input type="radio" name="mode" id="mode-pve" value="pve" checked>人机对战（PvE）</label>
+                <label><input type="radio" name="mode" id="mode-eve" value="eve">策略对战（EvE）</label>
+              </div>
+            </fieldset>
+            <div class="settings">
+              <div>
+                <label for="round-count">总轮数（偶数）</label>
+                <input id="round-count" type="number" inputmode="numeric" min="2" step="2" value="20" required aria-describedby="setup-error">
+              </div>
+              <div>
+                <label for="scoring">猜错时如何计分</label>
+                <select id="scoring">
+                  <option value="transfer">A 加分，B 同额扣分</option>
+                  <option value="award">A 加分，B 不扣分</option>
+                </select>
+              </div>
+            </div>
+            <div class="strategy" id="strategy" hidden>
+              <p id="strategy-instructions">填写概率百分比，两种角色分别合计 100%。</p>
+              <fieldset class="strategy-row" aria-describedby="strategy-instructions">
+                <legend>当 A 时如何选数</legend>
+                <div class="probabilities">
+                  <label>1（%）<input id="a1" type="number" min="0" max="100" step="any" inputmode="decimal" value="0" required></label>
+                  <label>2（%）<input id="a2" type="number" min="0" max="100" step="any" inputmode="decimal" value="50" required></label>
+                  <label>3（%）<input id="a3" type="number" min="0" max="100" step="any" inputmode="decimal" value="50" required></label>
+                </div>
+              </fieldset>
+              <fieldset class="strategy-row" aria-describedby="strategy-instructions">
+                <legend>当 B 时如何猜数</legend>
+                <div class="probabilities">
+                  <label>1（%）<input id="b1" type="number" min="0" max="100" step="any" inputmode="decimal" value="0" required></label>
+                  <label>2（%）<input id="b2" type="number" min="0" max="100" step="any" inputmode="decimal" value="50" required></label>
+                  <label>3（%）<input id="b3" type="number" min="0" max="100" step="any" inputmode="decimal" value="50" required></label>
+                </div>
+              </fieldset>
+            </div>
+            <div class="setup-controls">
+              <button class="primary" id="start" type="submit">开始游戏</button>
+            </div>
+            <p class="setup-error" id="setup-error" role="alert" hidden>请输入至少为 2 的偶数。</p>
+          </form>
+          <div class="number-grid" id="numbers" role="group" aria-labelledby="turn-title" hidden>
+            <button class="number" type="button" data-number="1">1</button>
+            <button class="number" type="button" data-number="2">2</button>
+            <button class="number" type="button" data-number="3">3</button>
+          </div>
+          <dl class="result-details" id="result" hidden>
+            <div><dt>A 选的数</dt><dd id="answer"></dd></div>
+            <div><dt>B 猜的数</dt><dd id="guess"></dd></div>
+          </dl>
+          <dl class="eve-summary" id="eve-summary" hidden>
+            <div><dt>实测每轮平均分差</dt><dd id="observed-margin"></dd></div>
+            <div><dt>理论每轮期望分差</dt><dd id="expected-margin"></dd></div>
+          </dl>
+          <button class="primary" id="advance" type="button" hidden></button>
+          <button class="primary" id="play-again" type="button" hidden>再玩一局</button>
+        </div>
+      </section>
+
+      <aside class="side" aria-label="比分和规则">
+        <section class="scoreboard" aria-labelledby="score-title">
+          <h2 id="score-title">累计积分</h2>
+          <div class="player">
+            <div><strong id="player-1">你</strong><span class="role" id="role-1" hidden></span></div>
+            <span class="score" id="score-1">0</span>
+          </div>
+          <div class="player">
+            <div><strong id="player-2">电脑</strong><span class="role" id="role-2" hidden></span></div>
+            <span class="score" id="score-2">0</span>
+          </div>
+        </section>
+        <section class="rules" aria-labelledby="rules-title">
+          <h2 id="rules-title">游戏规则</h2>
+          <ul>
+            <li>A 从 1、2、3 中秘密选一个数，B 猜一次。</li>
+            <li id="score-rule">猜对时双方得 0 分。猜错时，B 把等于 A 所选数字的积分转给 A。</li>
+            <li>每轮结算后交换角色。</li>
+          </ul>
+        </section>
+        <section class="rules" id="optimal-rules" aria-labelledby="optimal-title" hidden>
+          <h2 id="optimal-title">最优策略</h2>
+          <ul>
+            <li>当 A 时，60% 选 2，40% 选 3。</li>
+            <li>当 B 时，40% 猜 2，60% 猜 3。</li>
+          </ul>
+        </section>
+      </aside>
+    </div>
+
+    <section class="history" aria-labelledby="history-title">
+      <div class="history-heading">
+        <h2 id="history-title">对局记录</h2>
+        <div class="history-tools">
+          <button class="secondary" type="button" id="export" disabled>导出 CSV</button>
+          <button class="secondary" type="button" id="restart" disabled>重新开始</button>
+        </div>
+      </div>
+      <p class="empty" id="empty">完成第一轮后，这里会显示结果。</p>
+      <p class="empty" id="history-preview" hidden></p>
+      <div class="table-scroll" id="history-table" role="region" aria-label="已结算的轮次" tabindex="0" hidden>
+        <table aria-labelledby="history-title">
+          <thead><tr>
+            <th scope="col">轮次</th><th scope="col">选数方 A</th><th scope="col">猜数方 B</th>
+            <th scope="col">选数</th><th scope="col">猜数</th><th scope="col">结果</th>
+            <th scope="col" id="points-1">你的得分</th><th scope="col" id="points-2">电脑得分</th>
+          </tr></thead>
+          <tbody id="records"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="reset-dialog" aria-labelledby="reset-title" aria-describedby="reset-description">
+    <h2 id="reset-title">重新开始？</h2>
+    <p id="reset-description">当前这一局的积分和记录会被清空。</p>
+    <form method="dialog">
+      <button class="secondary" value="cancel" autofocus>继续本局</button>
+      <button class="secondary confirm" value="reset">清空并重开</button>
+    </form>
+  </dialog>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const get = (id) => document.getElementById(id);
+      const heading = get('turn-title');
+      const hint = get('hint');
+      const numbers = get('numbers');
+      const result = get('result');
+      const advance = get('advance');
+      const exportButton = get('export');
+      const restart = get('restart');
+      const resetDialog = get('reset-dialog');
+      const setup = get('setup');
+      const roundInput = get('round-count');
+      const setupError = get('setup-error');
+      const final = get('final');
+      const playAgain = get('play-again');
+      const stepList = get('steps');
+      const steps = stepList.querySelectorAll('li');
+      const strategy = get('strategy');
+      const scoring = get('scoring');
+      const start = get('start');
+      const history = get('records');
+      const historyPreview = get('history-preview');
+      const probabilityFields = ['a', 'b'].map((role) => [1, 2, 3].map((number) => get(`${role}${number}`)));
+      const optimal = { a: [0, 3 / 5, 2 / 5], b: [0, 2 / 5, 3 / 5] };
+      const roundSettings = { pve: '20', eve: '1000' };
+      const maxEveRounds = 100_000;
+      const previewLimit = 50;
+      const records = [];
+      const scores = [0, 0];
+      let totalRounds = 0;
+      let phase = 'setup';
+      let mode = 'pve';
+      let transfer = true;
+      let computerNumber = null;
+      let customPolicy = null;
+
+      const player = (index) => (mode === 'eve' ? ['自定义策略', '最优策略'] : ['你', '电脑'])[index];
+      const points = (value) => value > 0 ? `+${value}` : String(value);
+      const marginText = (value) => `${points(Number(value.toFixed(4)))} 分`;
+
+      function sample(probabilities) {
+        let remaining = Math.random();
+        let last = 1;
+        for (let index = 0; index < probabilities.length; index++) {
+          const probability = probabilities[index];
+          if (probability === 0) continue;
+          last = index + 1;
+          if (remaining < probability) return last;
+          remaining -= probability;
+        }
+        return last;
+      }
+
+      function expectedAward(selection, guesses) {
+        return selection.reduce((total, probability, index) =>
+          total + (index + 1) * probability * (1 - guesses[index]), 0);
+      }
+
+      function startRound() {
+        const humanChooses = records.length % 2 === 0;
+        phase = humanChooses ? 'select' : 'guess';
+        computerNumber = sample(humanChooses ? optimal.b : optimal.a);
+        render();
+      }
+
+      function simulateMatch() {
+        for (let index = 0; index < totalRounds; index++) {
+          const customChooses = index % 2 === 0;
+          const answer = sample(customChooses ? customPolicy.a : optimal.a);
+          const guess = sample(customChooses ? optimal.b : customPolicy.b);
+          settle(answer, guess);
+        }
+        for (const item of records.slice(-previewLimit)) insertHistoryRow(item);
+        phase = 'finished';
+        render();
+      }
+
+      function render(focusHeading = true) {
+        const configuring = phase === 'setup';
+        const eve = mode === 'eve';
+        const finished = phase === 'finished';
+        const settled = phase === 'result' || finished;
+        const latest = records.at(-1);
+        const round = records.length + (settled ? 0 : 1);
+        const chooser = (round - 1) % 2;
+        const guesser = 1 - chooser;
+        const step = { select: 0, guess: 1, result: 2, finished: 2 }[phase];
+        const margin = scores[0] - scores[1];
+
+        get('round').textContent = configuring ? '局前设置' : `第 ${round} / ${totalRounds} 轮`;
+        stepList.hidden = configuring || eve;
+        steps.forEach((item, index) => {
+          if (index === step) item.setAttribute('aria-current', 'step');
+          else item.removeAttribute('aria-current');
+        });
+        get('score-title').textContent = finished ? '最终总分' : '累计积分';
+        for (let index = 0; index < 2; index++) {
+          get(`player-${index + 1}`).textContent = player(index);
+          get(`score-${index + 1}`).textContent = points(scores[index]);
+          const role = get(`role-${index + 1}`);
+          role.hidden = configuring || finished;
+          role.textContent = index === chooser ? 'A · 选数' : 'B · 猜数';
+        }
+        setup.hidden = !configuring;
+        strategy.hidden = !eve;
+        get('optimal-rules').hidden = !eve;
+        get('score-rule').textContent = transfer
+          ? '猜对时双方得 0 分。猜错时，B 把等于 A 所选数字的积分转给 A。'
+          : '猜对时双方得 0 分。猜错时，A 加上所选数字，B 得 0 分。';
+        start.textContent = eve ? '运行策略对战' : '开始游戏';
+        numbers.hidden = phase !== 'select' && phase !== 'guess';
+        result.hidden = !settled || eve;
+        advance.hidden = phase !== 'result';
+        playAgain.hidden = !finished;
+        final.hidden = !finished;
+        final.textContent = finished ? `总分　${player(0)} ${points(scores[0])} 分，${player(1)} ${points(scores[1])} 分` : '';
+        get('eve-summary').hidden = !eve || !finished;
+        if (eve && finished) {
+          const customAward = expectedAward(customPolicy.a, optimal.b);
+          const optimalAward = expectedAward(optimal.a, customPolicy.b);
+          // Half the rounds use each role. A transfer doubles the score difference.
+          const expectedMargin = (customAward - optimalAward) * (transfer ? 1 : 0.5);
+          get('observed-margin').textContent = marginText(margin / totalRounds);
+          get('expected-margin').textContent = marginText(expectedMargin);
+        }
+        exportButton.disabled = records.length === 0;
+        restart.disabled = configuring;
+        get('empty').hidden = records.length > 0;
+        get('history-table').hidden = records.length === 0;
+        get('points-1').textContent = eve ? '自定义策略得分' : '你的得分';
+        get('points-2').textContent = eve ? '最优策略得分' : '电脑得分';
+        historyPreview.hidden = !eve || records.length <= previewLimit;
+        historyPreview.textContent = historyPreview.hidden ? '' : `页面显示最近 ${previewLimit} 轮。CSV 包含全部 ${records.length} 轮。`;
+        get('answer').textContent = settled && !eve ? latest.answer : '';
+        get('guess').textContent = settled && !eve ? latest.guess : '';
+
+        switch (phase) {
+          case 'setup':
+            heading.textContent = eve ? '配置自定义策略' : '开始对局';
+            hint.textContent = eve ? '你的策略先当 A，两种策略每轮交换角色。' : '第一轮由你选数，之后双方轮流选数。';
+            break;
+          case 'select':
+            heading.textContent = '你是 A，选一个数';
+            hint.textContent = '电脑已做出猜测。点选一个数，立即结算本轮。';
+            break;
+          case 'guess':
+            heading.textContent = '你是 B，猜一个数';
+            hint.textContent = '电脑已选好。点选你猜的数，立即结算本轮。';
+            break;
+          case 'result':
+          case 'finished': {
+            if (eve) {
+              heading.textContent = margin === 0 ? '策略对战结束，平局' : `策略对战结束，${player(margin > 0 ? 0 : 1)}获胜`;
+              hint.textContent = `共 ${totalRounds} 轮，自定义策略以 A、B 身份各打 ${totalRounds / 2} 轮。分差按自定义策略减最优策略计算。`;
+              break;
+            }
+            const whoGuessed = `${player(guesser)}猜${latest.correct ? '对' : '错'}了`;
+            const guesserScore = transfer ? `扣 ${latest.answer} 分` : '得 0 分';
+            const roundScore = latest.correct ? '双方各得 0 分。'
+              : `${player(chooser)}加 ${latest.answer} 分，${player(guesser)}${guesserScore}。`;
+            if (finished) {
+              heading.textContent = margin === 0 ? '对局结束，平局' : margin > 0 ? '对局结束，你赢了' : '对局结束，电脑获胜';
+              hint.textContent = `最后一轮${whoGuessed}，${roundScore}`;
+            } else {
+              heading.textContent = whoGuessed;
+              hint.textContent = `本轮${roundScore}`;
+              advance.textContent = `交换角色，开始第 ${round + 1} 轮`;
+            }
+            break;
+          }
+        }
+
+        if (focusHeading) heading.focus();
+      }
+
+      function settle(answer, guess) {
+        const round = records.length + 1;
+        const chooser = (round - 1) % 2;
+        const guesser = 1 - chooser;
+        const correct = answer === guess;
+        const reward = correct ? 0 : answer;
+        const delta = [0, 0];
+        if (reward > 0) {
+          delta[chooser] = reward;
+          if (transfer) delta[guesser] = -reward;
+        }
+        scores[0] += delta[0];
+        scores[1] += delta[1];
+        const item = { round, chooser, guesser, answer, guess, correct, delta, totals: [...scores] };
+        records.push(item);
+        return item;
+      }
+
+      function insertHistoryRow({ round, chooser, guesser, answer, guess, correct, delta }) {
+        const row = history.insertRow(0);
+        const values = [round, player(chooser), player(guesser), answer, guess,
+          correct ? '猜对' : '猜错', ...delta.map(points)];
+        for (const value of values) row.insertCell().textContent = value;
+      }
+
+      function clearError() {
+        setupError.hidden = true;
+        setup.querySelector('[aria-invalid="true"]')?.removeAttribute('aria-invalid');
+      }
+
+      function showError(field, message) {
+        clearError();
+        field.setAttribute('aria-invalid', 'true');
+        setupError.textContent = message;
+        setupError.hidden = false;
+        field.focus();
+      }
+
+      function readProbabilities(fields, role) {
+        const percentages = fields.map((field) => field.valueAsNumber);
+        const invalid = percentages.findIndex((value) => !Number.isFinite(value) || value < 0 || value > 100);
+        if (invalid >= 0) {
+          showError(fields[invalid], `当 ${role} 时，每个概率都须在 0% 到 100% 之间。`);
+          return null;
+        }
+        const sum = percentages.reduce((total, value) => total + value, 0);
+        if (Math.abs(sum - 100) > 1e-8) {
+          showError(fields[0], `当 ${role} 时，三个概率须合计 100%。`);
+          return null;
+        }
+        return percentages.map((value) => value / sum);
+      }
+
+      setup.addEventListener('submit', (event) => {
+        event.preventDefault();
+        if (phase !== 'setup') return;
+        const count = roundInput.valueAsNumber;
+        if (!Number.isSafeInteger(count) || count < 2 || count % 2 !== 0) {
+          showError(roundInput, '请输入至少为 2 的偶数。');
+          return;
+        }
+        if (mode === 'eve') {
+          if (count > maxEveRounds) {
+            showError(roundInput, `策略对战单次最多运行 ${maxEveRounds.toLocaleString('zh-CN')} 轮。`);
+            return;
+          }
+          const a = readProbabilities(probabilityFields[0], 'A');
+          if (!a) return;
+          const b = readProbabilities(probabilityFields[1], 'B');
+          if (!b) return;
+          const percentages = probabilityFields.map((fields) => fields.map((field) => field.valueAsNumber).join('/'));
+          customPolicy = { a, b, percentages };
+        }
+        clearError();
+        totalRounds = count;
+        transfer = scoring.value === 'transfer';
+        if (mode === 'eve') simulateMatch();
+        else startRound();
+      });
+
+      setup.addEventListener('input', clearError);
+      setup.addEventListener('change', (event) => {
+        if (phase !== 'setup') return;
+        if (event.target.name === 'mode') {
+          roundSettings[mode] = roundInput.value;
+          mode = event.target.value;
+          roundInput.value = roundSettings[mode];
+        }
+        transfer = scoring.value === 'transfer';
+        render(false);
+      });
+
+      numbers.addEventListener('click', (event) => {
+        const button = event.target.closest('button[data-number]');
+        if (!button || (phase !== 'select' && phase !== 'guess')) return;
+        const number = Number(button.dataset.number);
+        const item = phase === 'select' ? settle(number, computerNumber) : settle(computerNumber, number);
+        insertHistoryRow(item);
+        computerNumber = null;
+        phase = records.length === totalRounds ? 'finished' : 'result';
+        render();
+      });
+
+      advance.addEventListener('click', () => {
+        if (phase === 'result') startRound();
+      });
+
+      exportButton.addEventListener('click', () => {
+        const rule = transfer ? '同额扣分' : '猜错不扣分';
+        const metadataHeader = mode === 'eve' ? ',计分规则,自定义A概率%(1/2/3),自定义B概率%(1/2/3)' : '';
+        const metadata = mode === 'eve' ? [rule, ...customPolicy.percentages] : [];
+        const header = `轮次,选数方A,猜数方B,A选数,B猜数,结果,${player(0)}本轮得分,${player(1)}本轮得分,${player(0)}累计积分,${player(1)}累计积分${metadataHeader}`;
+        const rows = records.map(({ round, chooser, guesser, answer, guess, correct, delta, totals }) =>
+          [round, player(chooser), player(guesser), answer, guess, correct ? '猜对' : '猜错', ...delta, ...totals, ...metadata].join(','));
+        const csv = `\uFEFF${[header, ...rows].join('\r\n')}\r\n`;
+        const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'guess-123-rounds.csv';
+        document.body.append(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      });
+
+      function confirmRestart() {
+        resetDialog.returnValue = '';
+        resetDialog.showModal();
+      }
+
+      restart.addEventListener('click', confirmRestart);
+      playAgain.addEventListener('click', confirmRestart);
+
+      resetDialog.addEventListener('close', () => {
+        if (resetDialog.returnValue !== 'reset') return;
+        records.length = 0;
+        scores.fill(0);
+        computerNumber = null;
+        customPolicy = null;
+        totalRounds = 0;
+        phase = 'setup';
+        history.replaceChildren();
+        render();
+      });
+
+      render(false);
+    })();
+  </script>
+</body>
+</html>

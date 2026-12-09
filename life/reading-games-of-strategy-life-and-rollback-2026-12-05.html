@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="2026.12.05 博弈策略：生活中的博弈与逆推 阅读记录。">
+    <title>2026.12.05 博弈策略：生活中的博弈与逆推 | 阅读 | Lihui Gao</title>
+    <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../assets/css/styles.css">
+    <link rel="stylesheet" href="../assets/css/art-reviews.css?v=20261129">
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="../index.html" aria-label="返回首页">
+        <span class="brand-mark">LG</span>
+        <span class="brand-name">Lihui Gao</span>
+      </a>
+
+      <button class="nav-toggle" type="button" aria-label="打开导航" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav class="site-nav" id="site-nav" aria-label="主导航">
+        <a href="../index.html#articles">文章</a>
+        <a href="../tags.html">标签</a>
+        <a href="../series.html">系列</a>
+        <a href="../life.html" aria-current="page">生活记录</a>
+        <a href="../index.html#archive">归档</a>
+        <span class="contact-text">联系方式：23110190022@m.fudan.edu.cn</span>
+        <a href="https://github.com/Lihuigao21" target="_blank" rel="noreferrer">GitHub</a>
+      </nav>
+    </header>
+
+    <main id="top"><article class="post life-post">
+<header class="post-header"><h1>2026.12.05 博弈策略：生活中的博弈与逆推</h1><p class="post-meta">2026.12.05 - 生活记录 / 阅读</p></header>
+<nav class="series-nav reading-series-nav" aria-label="博弈策略系列导航"><span class="reading-series-position">第1 / 4篇 · 第1—3章</span> <a href="reading.html#games-of-strategy">系列目录</a> <a rel="next" href="reading-games-of-strategy-simultaneous-games-2026-12-06.html">下一篇</a></nav>
+<div class="post-content"><div data-source-note>
+<p>《博弈策略》第1章：生活中的博弈</p>
+<p>好吧其实这本书的第一章不叫这个，但反正举了一堆例子证明博弈的普遍性与重要性，我也想一想自己生活中的例子吧。博弈是两个或两个以上拥有自主决策能力的参与者，其最终收益不仅取决于自己的选择，还取决于其他参与者的选择。</p>
+<p>桌游中普遍的博弈，这都不用说，全是博弈。</p>
+<p>感情中的博弈，也到处都是，比如冷战的时候，都怀疑对方不爱自己了，于是自己也不愿意主动，哪怕自己还爱对方。</p>
+<p>交易中的博弈，哪怕只有一个买家和一个卖家，都要互相猜测对方的底线价格。</p>
+<p>其实只要有两个人以及以上的地方，就有博弈。</p>
+<p>《博弈策略》第2章：如何思考策略博弈</p>
+<p>给了名词的进一步说明</p>
+<p>博弈：两个人及以上基于交叉效应的行为互动<br>决策：无须考虑他人的选择行为</p>
+<p>存在博弈的时候，人越少越激烈。相反，当人数足够多的时候，个人的决策对于总系统相当于是个微扰，这时整个系统就更像决策一点，因为个体就不用管其它每个具体个体的决策行为了，而是针对宏观环境进行决策。</p>
+<p>博弈的分类：<br>1.序贯行动/同时行动。序贯行动更偏游戏化博弈，同时行动偏向真实。<br>2.零（常）和博弈/多赢/多输<br>3.单次/多次博弈<br>4.完美信息博弈/不完美信息博弈（围棋/军棋）<br>5.对称信息/不对称信息博弈<br>6.合作博弈/非合作博弈（合作协议是否有强制力）</p>
+<p>一些定义：<br>1.策略：参与者可选择的行为<br>2.支付：即利益<br>3.理性：一个人对自己的利益完全了解，并且能完美计算出何种行动可以最大化利益<br>4.规则：参与者名单，每个人可行策略，每个人的利益函数，完美理性假设<br>5.均衡：每个人的策略都是对其他人策略的最优反应<br>6博弈的进化：描述新手改变策略的非平衡过程</p>
+<p>《博弈策略》第3章：序贯博弈<br>特色单位：博弈树，根据行动序列，按照每个人的可选行动分裂树。节点是当前决策人，枝是行动；最后一层节点是利益节点，即结算每个人的支付</p>
+<p>在一个规则下（最重要的是完美理性假设），理论上可以使用逆推（rollback）求得逆推均衡。从末尾节点开始，每一个行动者都可以找到自己的最优行动，最后产生最优策略。</p>
+<p>先动优势：可以某种程度绑架后续行动者的“完美理性”<br>后动优势：获得从前的信息（竞标）</p>
+<p>随着可行动空间，结算时间的延长，完整的逆推不现实，我们不能使用逆推求得棋类运动的解。一种启发式的方式是定义中间评估函数</p>
+<p>在现实的实验中，完美理性不存在，每个人的利益函数也不太一样：<br>1.自尊，道德，利他等在规则之外被加入自身利益函数。比如分硬币博弈，分硬币者倾向于给对方多分，接收者很有可能不会接受某种过分的方案选择双输。<br>2.现实中基本都是多次博弈，这次的博弈结果会影响未来。哪怕是实验要求是单次博弈，现实的人也会留足面子<br>3.一些额外的行动被创造，超越了实验范围。比如事后分钱，哪怕实验者没有提前商量。</p>
+<p>对于一些简化的情形，rollback还是很有用的方法。</p>
+</div>
+
+</div>
+<aside class="series-footer reading-series-footer"><h2>《博弈策略》阅读系列</h2><div class="archive-list"><a aria-current="page" href="reading-games-of-strategy-life-and-rollback-2026-12-05.html"><time datetime="2026-12-05">2026.12.05</time><span>博弈策略：生活中的博弈与逆推</span></a>
+<a href="reading-games-of-strategy-simultaneous-games-2026-12-06.html"><time datetime="2026-12-06">2026.12.06</time><span>博弈策略：同时行动与纳什均衡</span></a>
+<a href="reading-games-of-strategy-simultaneous-and-sequential-2026-12-07.html"><time datetime="2026-12-07">2026.12.07</time><span>博弈策略：同时行动与序贯行动</span></a>
+<a href="reading-games-of-strategy-mixed-strategies-2026-12-08.html"><time datetime="2026-12-08">2026.12.08</time><span>博弈策略：混合策略与猜数博弈</span></a></div></aside>
+<nav class="post-nav" aria-label="生活记录导航"><a href="reading.html">&lt;- 返回阅读</a></nav>
+</article></main>
+    <footer class="site-footer">
+      <p>(c) <span id="year"></span> Lihui Gao. 使用 GitHub Pages 构建。</p>
+      <a href="#top">返回顶部</a>
+    </footer>
+
+    <script src="../assets/js/main.js?v=20261129-reading"></script>
+  </body>
+</html>
