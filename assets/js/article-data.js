@@ -75,6 +75,17 @@ window.SITE_SERIES = [
 
 window.SITE_ARTICLES = [
   {
+    slug: "open-quantum-systems-tcl2-exactness",
+    title: "Open Quantum Systems VI: When Is TCL2 Exact?",
+    path: "posts/open-quantum-systems-tcl2-exactness.html",
+    date: "2026-12-14",
+    dateText: "2026.12.14",
+    description: "Compare TCL2 and NZ2 across fourteen cases, follow a vibrational revival, and see how a bath of independent spins approaches Gaussian dephasing.",
+    tags: ["Open Quantum Systems", "TCL2", "NZ2", "Master Equations", "Model Calculation"],
+    series: "open-quantum-systems",
+    part: 6,
+  },
+  {
     slug: "open-quantum-systems-nz2-exactness",
     title: "Open Quantum Systems V: When Is NZ2 Exact?",
     path: "posts/open-quantum-systems-nz2-exactness.html",

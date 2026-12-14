@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Compare TCL2 and NZ2 across fourteen cases, follow a vibrational revival, and see how a bath of independent spins approaches Gaussian dephasing.">
+  <title>Open Quantum Systems VI: When Is TCL2 Exact? | Lihui Gao</title>
+  <link rel="canonical" href="https://lihuigao21.github.io/posts/open-quantum-systems-tcl2-exactness.html">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/css/styles.css">
+  <script>window.MathJax = { tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\\]"]] } };</script>
+  <script defer src="../assets/vendor/mathjax-3.2.2/es5/tex-chtml.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="../index.html" aria-label="Back to home"><span class="brand-mark">LG</span><span class="brand-name">Lihui Gao</span></a>
+    <button class="nav-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="site-nav"><span></span><span></span><span></span></button>
+    <nav class="site-nav" id="site-nav" aria-label="Main navigation"><a href="../index.html#articles">Articles</a><a href="../tags.html">Tags</a><a href="../series.html">Series</a><a href="../life.html">生活记录</a><a href="../index.html#archive">Archive</a><span class="contact-text">Contact: 23110190022@m.fudan.edu.cn</span><a href="https://github.com/Lihuigao21" target="_blank" rel="noreferrer">GitHub</a></nav>
+  </header>
+  <main id="top">
+    <article class="post">
+      <header class="post-header">
+        <p class="section-label">Open Quantum Systems — Part VI</p>
+        <h1>When Is TCL2 Exact?</h1>
+        <p class="post-meta"><time datetime="2026-12-14">2026.12.14</time> · Time-Local Generators / Dephasing / Model Calculations</p>
+      </header>
+      <div class="post-content">
+        <nav class="series-nav" aria-label="Open quantum systems series">
+          <a href="open-quantum-systems-gqme.html">I. GQME</a>
+          <a href="open-quantum-systems-nakajima-zwanzig.html">II. Nakajima–Zwanzig</a>
+          <a href="heom-theory-sac-dvr.html">III. HEOM</a>
+          <a href="open-quantum-systems-tcl2-nz2.html">IV. TCL2 and NZ2</a>
+          <a href="open-quantum-systems-nz2-exactness.html">V. When Is NZ2 Exact?</a>
+          <a href="open-quantum-systems-tcl2-exactness.html" aria-current="page">VI. When Is TCL2 Exact?</a>
+        </nav>
+        <p class="lead">At one vibrational period, two nuclear wave packets meet again. The electron recovers all its initial coherence. For the oscillator in Part V, TCL2 predicts exactly that return. NZ2 predicts a coherence of about \(-0.136\). Replace the oscillator with a single spin that has the same two-point correlation and the two methods exchange roles. What can a second-order equation know about repeated interactions?</p>
+        <p><a href="open-quantum-systems-tcl2-nz2.html#derivation">Part IV</a> compared population dynamics under the two approximations. <a href="open-quantum-systems-nz2-exactness.html#comparison">Part V</a> asked when a memory kernel closes at second order. Here we follow the coherence itself. Its logarithmic derivative tells us when the second-order time-convolutionless equation (TCL2) is exact. We can then compare it with the second-order Nakajima–Zwanzig equation (NZ2) one physical process at a time.</p>
+        <nav aria-label="Article contents"><ol>
+          <li><a href="#phase">How can a variance determine an entire trajectory?</a></li>
+          <li><a href="#generator">From the exact time-local generator to TCL2</a></li>
+          <li><a href="#oscillator">Two wave packets and a revival</a></li>
+          <li><a href="#eight">The eight tests from Part V</a></li>
+          <li><a href="#spins">From one bath spin to a thousand</a></li>
+          <li><a href="#pairs">Two more ways to exchange the roles of NZ2 and TCL2</a></li>
+          <li><a href="#test">What must agree at fourth order?</a></li>
+          <li><a href="#reproduce">Numerical methods, code and data</a></li>
+        </ol></nav>
+
+        <h2 id="phase">1. How can a variance determine an entire trajectory?</h2>
+        <p>Prepare an electron in \((|0\rangle+|1\rangle)/\sqrt{2}\). Imagine that a fluctuating energy gap adds a little relative phase during each time interval. Along one realization the phases add. Across realizations the complex amplitudes average. With \(\hbar=1\), a classical field \(H(t)=\xi(t)\sigma_z\) gives</p>
+        <div class="math-block">\[
+          \phi(t)=2\int_0^t\xi(s)\,ds,\qquad
+          f(t)=\frac{\rho_{01}(t)}{\rho_{01}(0)}
+              =\left\langle e^{-i\phi(t)}\right\rangle .
+        \]</div>
+        <p>The factor of two is the difference between the two eigenvalues of \(\sigma_z\). The populations stay fixed. The electron loses coherence as the phases spread out. Throughout this article we plot the signed coherence in models where it is real. A negative value means a phase reversal.</p>
+        <p>Consider two possible phase distributions at one time. A phase of \(+1\) or \(-1\) radian with equal probability gives \(f=\cos 1\simeq0.5403\). A zero-mean Gaussian phase of unit variance gives \(f=e^{-1/2}\simeq0.6065\). They have the same variance. The first difference in their moment expansions appears in the fourth moment, which is 1 for the two signs and 3 for the Gaussian.</p>
+        <p>For a zero-mean Gaussian phase with variance \(v(t)\), the fourth and sixth moments are \(3v^2\) and \(15v^3\). Insert them into the average of the exponential:</p>
+        <div class="math-block">\[
+          \begin{aligned}
+          f(t)&amp;=1-\frac{v}{2!}+\frac{3v^2}{4!}-\frac{15v^3}{6!}+\cdots\\
+              &amp;=e^{-v(t)/2},\qquad
+          \frac{\dot f(t)}{f(t)}=-\frac{\dot v(t)}{2}.
+          \end{aligned}
+        \]</div>
+        <p><strong>The fourth moment is large enough to matter and already fixed by the variance.</strong> If the field amplitude scales as \(g\), the variance scales as \(g^2\). The coherence contains every even power of \(g\), yet its fractional rate of change is exactly quadratic. This is the quantity a time-local equation propagates.</p>
+        <details>
+          <summary>Where do the three fourth-order contributions come from?</summary>
+          <p>Write \(\xi_i=\xi(t_i)\) with \(t_1\gt t_2\gt t_3\gt t_4\), and \(C_{ij}=\langle\xi_i\xi_j\rangle\). For a centered Gaussian field, Wick's rule gives</p>
+          <div class="math-block">\[
+            \langle\xi_1\xi_2\xi_3\xi_4\rangle
+            =\underbrace{C_{12}C_{34}}_{\text{successive}}
+             +\underbrace{C_{13}C_{24}}_{\text{crossed}}
+             +\underbrace{C_{14}C_{23}}_{\text{nested}} .
+          \]</div>
+          <p>Iterating the second-order convolution once produces the successive pair on this ordered domain. Expanding the Gaussian phase exponential gives \(v^2/8\). Splitting its four time integrations into ordered regions gives all three pairings with their correct weights. This counting works because each field realization only changes a scalar phase. With electronic transitions the order of the system operators matters as well.</p>
+        </details>
+
+        <p>Here is a way to approach the Gaussian result one weak interaction at a time. Let each of \(N\) independent sources add \(+1/\sqrt N\) or \(-1/\sqrt N\) radians with equal probability. The total phase has unit variance for every \(N\). Each source multiplies the mean coherence by a cosine, so</p>
+        <div class="math-block">\[
+          f_N=\left[\cos(1/\sqrt N)\right]^N
+          =\left[1-\frac{1}{2N}+O(N^{-2})\right]^N
+          \longrightarrow e^{-1/2}.
+        \]</div>
+        <p>The variance of one source shrinks as \(1/N\). Its fourth cumulant, the excess \(\langle\phi^4\rangle-3\langle\phi^2\rangle^2\) for a centered variable, shrinks as \(1/N^2\). Adding \(N\) independent sources leaves the total variance equal to one while the total fourth cumulant falls to \(-2/N\). Section 5 tests this mechanism with quantum spins.</p>
+
+        <h2 id="generator">2. From the exact time-local generator to TCL2</h2>
+        <p>For a density matrix, replace the scalar \(f\) by the reduced dynamical map \(\Lambda\). Take \(H=H_S+H_B+\lambda V\), work in the interaction picture of \(H_S+H_B\), and write \(\mathcal L(t)X=-i[V_I(t),X]\). The parameter \(\lambda\) counts powers of the interaction. Below we set it to one and include the physical coupling in each model. The bath starts in a fixed stationary state \(\rho_B\), independent of the electron. With a correlated preparation the projection equation can have an additional <a href="open-quantum-systems-nakajima-zwanzig.html#trace">initial-state term</a>.</p>
+        <div class="math-block">\[
+          \begin{aligned}
+          \rho_I(t)&amp;=\Lambda(t)\rho_I(0),\\
+          \dot\rho_I(t)&amp;=\mathcal G(t)\rho_I(t),\\
+          \mathcal G(t)&amp;=\dot\Lambda(t)\Lambda^{-1}(t).
+          \end{aligned}
+        \]</div>
+        <p>Eliminating the initial state is exact wherever the map is invertible. When two distinguishable initial states evolve to the same state, that inverse fails. A subsequent revival can then require a singular time-local generator. We use the logarithmic derivative only for a scalar channel with \(f\ne0\).</p>
+        <p>Write \(\Lambda=I+\lambda M_1+\lambda^2M_2+\cdots\). Multiplication by its inverse gives</p>
+        <div class="math-block">\[
+          \begin{aligned}
+          \Lambda^{-1}&amp;=I-\lambda M_1+O(\lambda^2),\\
+          \mathcal G&amp;=\lambda\dot M_1+
+          \lambda^2(\dot M_2-\dot M_1 M_1)+O(\lambda^3).
+          \end{aligned}
+        \]</div>
+        <p>The subtraction removes the part already generated by the first-order evolution. Absorb the mean field \(\operatorname{Tr}_B(V\rho_B)\) into \(H_S\). For the remaining centered coupling, \(M_1=0\). Truncating \(\mathcal G\) at second order now gives</p>
+        <div class="math-block">\[
+          \boxed{\dot\rho_I(t)=-\lambda^2\int_0^t ds\
+          \operatorname{Tr}_B[V_I(t),[V_I(s),\rho_I(t)\otimes\rho_B]] .}
+        \]</div>
+        <details>
+          <summary>Why does the complementary projector appear before centering?</summary>
+          <p>Let \(EX=X\otimes\rho_B\), \(R=\operatorname{Tr}_B\), and \(\mathcal Q=I-ER\). The Dyson expansion gives</p>
+          <div class="math-block">\[
+            \begin{aligned}
+            M_1(t)&amp;=\int_0^t R\mathcal L(s)E\,ds,\\
+            M_2(t)&amp;=\int_0^t du\int_0^u ds\,
+                    R\mathcal L(u)\mathcal L(s)E,\\
+            \dot M_2-\dot M_1M_1
+              &amp;=\int_0^t R\mathcal L(t)\mathcal Q\mathcal L(s)E\,ds.
+            \end{aligned}
+          \]</div>
+          <p>Centering gives \(R\mathcal L(s)E=0\), hence \(\mathcal Q\mathcal L(s)E=\mathcal L(s)E\). The two factors of \(-i\) supply the minus sign in the double commutator.</p>
+        </details>
+        <p>For a stationary scalar coherence with second-order input \(k_2\) including the coupling strength, the two equations reduce to</p>
+        <div class="math-block">\[
+          \begin{aligned}
+          \mathrm{NZ2}:\quad \dot f(t)&amp;=-\int_0^t k_2(u)f(t-u)\,du,\\
+          \mathrm{TCL2}:\quad \dot f(t)&amp;=-f(t)\int_0^t k_2(u)\,du.
+          \end{aligned}
+        \]</div>
+        <p>Both retain the full interval. In the centered interaction picture, the state changes by \(O(\lambda^2)\) at fixed time. Multiplying that change by the second-order kernel makes the two prescriptions differ at fourth order. Both can miss a third-order term in a bath without the relevant symmetry. TCL2 follows directly from expanding the generator, with no additional mean-field or short-memory assumption.</p>
+
+        <h2 id="oscillator">3. Two wave packets and a revival</h2>
+        <p>In panel H of Part V the bath is one vibration, initially in its ground state. The electron has \(H_S=0\) and couples through \(g\sigma_z(a+a^\dagger)\). Its two components exert opposite forces on the same mode. Completing the square gives the two conditional Hamiltonians</p>
+        <div class="math-block">\[
+          H_\pm=\omega\left(a^\dagger\pm\frac{g}{\omega}\right)
+                         \left(a\pm\frac{g}{\omega}\right)-\frac{g^2}{\omega}.
+        \]</div>
+        <p>The force shifts each equilibrium position. Both potentials retain curvature fixed by \(\omega\). Starting from the same vacuum, the conditional packets remain coherent states centered at opposite points in phase space. Up to a common phase, the joint state and its electronic coherence are</p>
+        <div class="math-block">\[
+          \begin{aligned}
+          |\Psi(t)\rangle&amp;=\frac{|0\rangle|\alpha(t)\rangle+
+                            |1\rangle|-\alpha(t)\rangle}{\sqrt{2}},\\
+          \alpha(t)&amp;=\frac{g}{\omega}(e^{-i\omega t}-1),\\
+          f(t)&amp;=\langle-\alpha(t)|\alpha(t)\rangle=e^{-2|\alpha(t)|^2}.
+          \end{aligned}
+        \]</div>
+        <figure id="packets" hidden>
+          <canvas style="width:100%;max-width:540px;aspect-ratio:25/16;display:block;margin:auto" role="img" aria-label="Opposite centers of the two conditional oscillator packets in phase space"></canvas>
+          <label for="phase-slider">Time within one vibrational period</label>
+          <input id="phase-slider" type="range" min="0" max="2" step="0.01" value="1" style="display:block;width:98%;accent-color:#00768a">
+          <output for="phase-slider" style="font-variant-numeric:tabular-nums"></output>
+          <figcaption>Move the slider from zero to one period. The teal and orange dots mark the centers for electronic states 0 and 1. Dashed circles trace their orbits in dimensionless position and momentum coordinates, the real and imaginary parts of the coherent amplitude. The dots coincide at both ends. Here \(g=0.60\) and \(\omega=1\).</figcaption>
+        </figure>
+        <p>The separation is linear in \(g\). The logarithm of the overlap is quadratic in the separation. Consequently,</p>
+        <div class="math-block">\[
+          \begin{aligned}
+          f_H(t)&amp;=\exp\!\left[-\frac{4g^2}{\omega^2}(1-\cos\omega t)\right],\\
+          \frac{\dot f_H}{f_H}&amp;=-\frac{4g^2}{\omega}\sin\omega t.
+          \end{aligned}
+        \]</div>
+        <p>The vacuum correlation \(C(u)=g^2e^{-i\omega u}\) gives \(k_2(u)=4\operatorname{Re}C(u)\). Its negative integral is precisely the exact logarithmic derivative. During the second half of the orbit that derivative becomes positive. TCL2 recovers coherence as the packets come back together. Time-local evolution can retain a full oscillation of bath memory. <a href="https://arxiv.org/pdf/0707.3938">Doll et al., Sections 3–5</a></p>
+        <p>For comparison, differentiate the NZ2 equation twice and use the initial conditions to obtain \(f''+(\omega^2+4g^2)f=\omega^2\), with \(f(0)=1\) and \(f'(0)=0\). Its solution is</p>
+        <div class="math-block">\[
+          f_{\rm NZ2}(t)=
+          \frac{\omega^2+4g^2\cos(\sqrt{\omega^2+4g^2}\,t)}
+               {\omega^2+4g^2}.
+        \]</div>
+        <p>The predicted revival period moves from \(2\pi\) to about \(4.02\) in our units. At \(t=\pi\), the exact overlap is \(0.0561\) and NZ2 gives \(0.5242\). At \(2\pi\), the exact overlap is 1 and NZ2 gives \(-0.1360\). The shifted frequency has a physical home. It is exactly the precession frequency of the <em>spin</em> in panel C.</p>
+
+        <h2 id="eight">4. The eight tests from Part V</h2>
+        <p>Here are the same <a href="open-quantum-systems-nz2-exactness.html#models">eight preparations and observables</a> with TCL2 added. The horizontal axis runs from 0 to 14 in model units at intervals of 0.01. We compare normalized coherence \(f\) from an equal superposition, or a population from the specified occupied state. Every quantum bath starts in product with the electron. The classical fields evolve independently of it.</p>
+        <div class="table-scroll" role="region" aria-label="Eight models and observables" tabindex="0"><table>
+          <thead><tr><th scope="col">Panel</th><th scope="col">Model and initial bath</th><th scope="col">Readout</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">A</th><td>\(H_S=0.55\sigma_x\). An unbiased telegraph field \(\pm0.60\sigma_z\) switches at 0.40 each way.</td><td>Initially occupied \(p_0\) in the \(z\) basis</td></tr>
+            <tr><th scope="row">B</th><td>Same \(H_S\). A maximally mixed spin with \(H_B=0.50\tau_z\) couples through \(0.60\sigma_z\tau_z\).</td><td>Same \(p_0\)</td></tr>
+            <tr><th scope="row">C</th><td>\(H_S=0\). A ground-state spin with \(H_B=0.50\tau_z\) couples through \(0.60\sigma_z\tau_x\).</td><td>\(f\)</td></tr>
+            <tr><th scope="row">D, E</th><td>Longitudinal Gaussian white noise or Poisson kicks of area \(\pm1.20\) at rate 0.40. Both have covariance \(0.576\delta(u)\) on the full time axis. \(H_S=0\).</td><td>\(f\)</td></tr>
+            <tr><th scope="row">F, G</th><td>Resonant Jaynes–Cummings coupling \(0.60(\sigma_+a+\sigma_-a^\dagger)\) in the interaction picture. The mode starts in vacuum.</td><td>F measures \(f\). G starts excited and measures \(p_e\).</td></tr>
+            <tr><th scope="row">H</th><td>The conditional oscillator above with \(g=0.60\), \(\omega=1\) and a vacuum bath.</td><td>\(f\)</td></tr>
+          </tbody>
+        </table></div>
+        <figure>
+          <a href="../assets/img/tcl2-exactness/eight-ad.png"><img src="../assets/img/tcl2-exactness/eight-ad.png" width="2000" height="1320" alt="NZ2 follows A through D. TCL2 misses population oscillations in A and B and returns late in C. All agree in D." loading="lazy"></a>
+          <figcaption>Figure 1. Population \(p_0\) or coherence \(f\) versus time in model units. Dark open circles on a thin line show the exact NZ reference, orange dashes show NZ2 and solid teal shows TCL2. Compare the first return in C with H below.</figcaption>
+        </figure>
+        <p>In A and B the electron rotates about \(x\) while the environment shifts its energy along \(z\). The two conditional electronic states close the exact memory equation at second order. A switching field damps oscillations in A. The conserved bath spin in B leaves two static fields, so errors in the TCL2 oscillation phase persist. Their maximum population errors under TCL2 are 0.161 and 0.823. In C the conditional spin precesses about a tilted axis. NZ2 gives its exact frequency, whereas TCL2 predicts the oscillator period.</p>
+        <figure>
+          <a href="../assets/img/tcl2-exactness/eight-eh.png"><img src="../assets/img/tcl2-exactness/eight-eh.png" width="2000" height="1320" alt="Both approximations decay too fast in E. NZ2 is exact in F but gives negative population in G. TCL2 captures every revival in H." loading="lazy"></a>
+          <figcaption>Figure 2. Coherence \(f\) or excited population \(p_e\) versus time in model units. The thin dark line with open circles is exact NZ, orange dashes are NZ2 and solid teal is TCL2. H shows the full return of the two displaced packets. In G the negative NZ2 population lies outside the physical range.</figcaption>
+        </figure>
+        <p><strong>White noise, D and E.</strong> Both second-order theories give \(e^{-2r\theta^2t}\). That is exact in D. In E the exact factor is \(\exp[r t(\cos 2\theta-1)]\). A short interval has probability \(r\,dt\) of containing a whole kick. Every power of its area can therefore affect the decay rate at order \(dt\). Both approximations miss the same amount, up to 0.184 in \(f\).</p>
+        <p><strong>One excitation, F and G.</strong> The exact coherence is \(\cos(gt)\) and the exact population is \(\cos^2(gt)\). The coherence equation has a constant NZ kernel \(g^2\). Its exact local rate is \(-g\tan(gt)\), singular at the zeros of the coherence. TCL2 keeps \(-g^2t\), giving \(e^{-g^2t^2/2}\) for coherence and \(e^{-g^2t^2}\) for population. Both miss the returns. NZ2 gets F exactly but gives \(\cos(\sqrt{2}gt)\) in G. Here TCL2 reduces the maximum population error from 1.928 to 1.000 while missing a complete revival. <a href="https://arxiv.org/pdf/1002.2172">Vacchini and Breuer, exact amplitude and population equations</a></p>
+        <p><strong>Same correlation, C and H.</strong> Both baths give \(C(u)=0.36e^{-iu}\). Each approximation therefore draws the same curve in the two panels. The exact curves select opposite predictions. Can we move continuously toward the oscillator answer by changing how many spins carry the fluctuations?</p>
+
+        <h2 id="spins">5. From one bath spin to a thousand</h2>
+        <p>Replace the spin in C by \(N\) independent ground-state spins. Each spin feels a weaker conditional field as the number of spins grows. Choose the strength so the variance of their sum stays fixed:</p>
+        <div class="math-block">\[
+          H_S=0,\quad H_B=\frac{\omega}{2}\sum_{j=1}^{N}\tau_z^{(j)},\quad
+          H_{SB}=\sigma_z B_N,\quad
+          B_N=\frac{g}{\sqrt N}\sum_{j=1}^N \tau_x^{(j)}.
+        \]</div>
+        <p>Different spins have vanishing cross correlations. The \(N\) diagonal terms each carry \(g^2/N\), so the entire free correlation stays equal to \(g^2e^{-i\omega u}\). Both second-order predictions stay fixed as \(N\) varies. The exact solution changes because different spins can now respond during the same interval. <a href="https://arxiv.org/pdf/1012.5509">Rao and Kurizki on spin and oscillator dephasing</a></p>
+        <p>For a given electronic branch each spin evolves under \(h_\pm=(\omega/2)\tau_z\pm(g/\sqrt N)\tau_x\). Its precession frequency is \(\Omega_N=\sqrt{\omega^2+4g^2/N}\). The electron keeps coherence to the extent that the two resulting bath states overlap. Independent spins multiply their overlaps:</p>
+        <div class="math-block">\[
+          \boxed{f_N(t)=\left[1-\frac{4g^2}{N\Omega_N^2}
+                       (1-\cos\Omega_Nt)\right]^N .}
+        \]</div>
+        <details>
+          <summary>Calculate a single overlap and the large-bath error</summary>
+          <p>Since \(h_\pm^2=\Omega_N^2 I/4\), the propagator is \(I\cos(\Omega_N t/2)-2i h_\pm\sin(\Omega_N t/2)/\Omega_N\). The two evolved ground states have the same unflipped amplitude and opposite flipped amplitudes. Their overlap equals one minus twice the flip probability, giving the bracket above.</p>
+          <p>On \(0\le t\le T\) for fixed \(T\) and \(\omega\gt0\), \(\Omega_N=\omega+O(1/N)\). Put \(A(t)=4g^2(1-\cos\omega t)/\omega^2\). The bracket is \(1-A(t)/N+O_T(N^{-2})\). For sufficiently large \(N\) it is positive throughout the window. Taking its logarithm and multiplying by \(N\) gives \(\log f_N=-A(t)+O_T(1/N)\). Exponentiating proves uniform absolute error \(O_T(1/N)\) on that window. Over times of order \(N\), the small frequency shift can accumulate a finite phase.</p>
+        </details>
+        <div class="math-block">\[
+          f_1(t)=f_{\rm NZ2}(t),\qquad
+          \lim_{N\to\infty}f_N(t)=e^{-A(t)}=f_{\rm TCL2}(t),
+          \quad A(t)=\frac{4g^2}{\omega^2}(1-\cos\omega t).
+        \]</div>
+        <figure>
+          <a href="../assets/img/tcl2-exactness/spin.png"><img src="../assets/img/tcl2-exactness/spin.png" width="1911" height="1491" loading="lazy" alt="Exact revivals approach TCL2 as N grows from 3 to 64. The error scan reaches 1024 spins and approaches inverse N scaling."></a>
+          <figcaption>Figure 3. Top, coherence against time in model units for \(g=0.60\), \(\omega=1\). Open dark circles and thin lines show exact overlaps, orange dashes NZ2 and solid teal TCL2. Bottom, filled points show the maximum absolute error on the same time grid against bath size on logarithmic axes. The dotted \(2/N\) line guides the eye. The exact zero for NZ2 at \(N=1\) is omitted from the logarithmic plot.</figcaption>
+        </figure>
+        <p>Increasing the bath from 64 to 1,024 spins reduces the TCL2 maximum error from 0.0934 to 0.00593. The total fluctuation strength stays fixed. For independent spins each connected \(m\)-point contribution scales as \(N(g/\sqrt N)^m\), since all its operators must belong to the same spin. The fourth connected contribution thus falls as \(1/N\), while products of two pairs survive.</p>
+        <p>At finite \(N\), which method is closer can depend on when we look. For three spins at \(t=2\pi\), the exact coherence is 0.411. NZ2 gives \(-0.136\) and TCL2 gives 1, so NZ2 is slightly closer at that instant. Over the full grid TCL2 has the smaller maximum error. The convergence argument fixes the observation window before increasing \(N\).</p>
+
+        <h2 id="pairs">6. Two more ways to exchange the roles of NZ2 and TCL2</h2>
+        <h3>A switching field and a continuous Gaussian field</h3>
+        <p>Turn off the transverse Hamiltonian used in A. Let \(H(t)=\xi(t)\sigma_z\), with the stationary covariance \(C(u)=g^2 e^{-\gamma|u|}\), \(g=0.60\), \(\gamma=0.80\). One field switches between \(\pm g\) at rate \(\gamma/2\) each way. The other is a stationary Gaussian Ornstein–Uhlenbeck process. Both remember the past over the same time scale \(1/\gamma\).</p>
+        <p>For the switch, let \(f\) be the sum of the probability-weighted coherences in the two branches and \(d\) their difference. Starting from \(f(0)=1\), \(d(0)=0\),</p>
+        <div class="math-block">\[
+          \dot f=-2ig d,\qquad \dot d=-\gamma d-2ig f.
+        \]</div>
+        <p>Eliminating \(d\) gives exactly the NZ2 convolution with \(k_2(u)=4g^2e^{-\gamma u}\) for \(u\ge0\). Multiplication by the sign takes a difference back into a sum. The stochastic switch continues to flip independently of the electron. <a href="https://arxiv.org/pdf/0707.3857">Cheng, Wang and Joynt on telegraph noise</a></p>
+        <p>For the Gaussian field the accumulated phase is Gaussian. Integrating the covariance over both phase times gives \(v(t)=8\int_0^t(t-u)C(u)\,du\). Section 1 then gives</p>
+        <div class="math-block">\[
+          f(t)=\exp\!\left[-\frac{4g^2}{\gamma^2}
+                    (\gamma t-1+e^{-\gamma t})\right].
+        \]</div>
+        <p>Its logarithmic derivative is exactly the TCL2 rate. Gaussian phase accumulation works even when successive phase increments are correlated.</p>
+        <figure>
+          <a href="../assets/img/tcl2-exactness/noise.png"><img src="../assets/img/tcl2-exactness/noise.png" width="1911" height="819" loading="lazy" alt="The telegraph coherence crosses zero. Gaussian coherence decays monotonically at the same covariance."></a>
+          <figcaption>Figure 4. Normalized coherence versus model time for fields with identical covariance. The exact solution (dark open circles and thin line) follows orange dashed NZ2 for the telegraph process and solid teal TCL2 for the Gaussian process. Only the first field produces the sign reversal.</figcaption>
+        </figure>
+
+        <h3>Two vacuum baths with different couplings</h3>
+        <p>Both baths now start in Gaussian vacuum states. We choose different interactions that lead to the same <em>scalar second-order input</em> for coherence. Let \((\nu_1,\nu_2)=(0.8,1.7)\) and \((g_1,g_2)=(0.50,0.33)\).</p>
+        <p><strong>Exchange.</strong> An emitter with gap 3 couples to four modes, with frequencies \(3\pm\nu_j\) and couplings \(\sqrt{2}g_j\) for each pair. The interaction is \(\sum_k v_k(\sigma_+a_k+\sigma_-a_k^\dagger)\). In the rotating frame let \(c\) denote the excited amplitude and \(b_k\) the amplitude of an excitation in mode \(k\). With detunings \(\delta_k\),</p>
+        <div class="math-block">\[
+          \dot c=-i\sum_k v_k b_k,\qquad
+          \dot b_k=-i\delta_k b_k-iv_kc,\qquad b_k(0)=0.
+        \]</div>
+        <p>Eliminating the \(b_k\) gives the exact convolution for \(c\), which also governs the normalized coherence because the ground–vacuum branch is stationary. The two opposite detunings in each pair combine into a cosine:</p>
+        <div class="math-block">\[
+          k_2(u)=\sum_k v_k^2 e^{-i\delta_k u}
+          =4\sum_{j=1}^2 g_j^2\cos(\nu_j u).
+        \]</div>
+        <p><strong>Dephasing.</strong> Take \(H_S=0\) and two oscillators of frequencies \(\nu_j\), coupled by \(\sigma_z\sum_j g_j(a_j+a_j^\dagger)\). Each conditional pair of oscillator states contributes its own overlap. Multiplication gives</p>
+        <div class="math-block">\[
+          f(t)=\exp\!\left[-4\sum_{j=1}^2\frac{g_j^2}{\nu_j^2}(1-\cos\nu_jt)\right].
+        \]</div>
+        <p>The logarithmic derivative is the negative integral of precisely the same \(k_2\). In exchange, an emitted excitation can return through any one of four modes. In dephasing, both modes can store displacements simultaneously. This difference survives even with vacuum fluctuations in every mode.</p>
+        <figure>
+          <a href="../assets/img/tcl2-exactness/modes.png"><img src="../assets/img/tcl2-exactness/modes.png" width="1911" height="819" loading="lazy" alt="With identical scalar second-order input, exact exchange follows NZ2 and exact dephasing follows TCL2."></a>
+          <figcaption>Figure 5. Interaction-picture coherence against time in model units. Dark open circles on thin lines show the exact dynamics. Orange dashed NZ2 describes the exchange amplitude on the left. Solid teal TCL2 describes the product of packet overlaps on the right. The two approximate curves repeat across panels.</figcaption>
+        </figure>
+
+        <h2 id="test">7. What must agree at fourth order?</h2>
+        <p>In a single closed scalar channel with \(f(0)=1\), suppose the dynamics is analytic and even in a coupling parameter \(\lambda\), so \(f=1+\lambda^2 f_2+\lambda^4 f_4+\cdots\). We want agreement order by order near zero coupling. Time locality and convolution impose different conditions on the very same fourth-order coefficient.</p>
+        <div class="math-block">\[
+          \begin{aligned}
+          \log f&amp;=\lambda^2 f_2+\lambda^4(f_4-f_2^2/2)+\cdots,\\
+          \widehat K_{\rm NZ}(z)&amp;=1/\widehat f(z)-z,\qquad
+          \widehat f(z)=\int_0^\infty e^{-zt}f(t)\,dt .
+          \end{aligned}
+        \]</div>
+        <p>With the convention \(\dot f=-K_{\rm NZ}*f\), a purely quadratic kernel gives \(\widehat f=1/(z+\lambda^2\widehat k)\). Expanding this fraction and the time-local exponential yields two tests:</p>
+        <div class="math-block">\[
+          \begin{aligned}
+          \mathrm{TCL2}:\quad f_4(t)&amp;=\tfrac12 f_2(t)^2,
+          &amp; f_{2n}(t)&amp;=\frac{f_2(t)^n}{n!},\\
+          \mathrm{NZ2}:\quad \widehat f_4(z)&amp;=z\widehat f_2(z)^2,
+          &amp; \widehat f_{2n}(z)&amp;=z^{n-1}\widehat f_2(z)^n .
+          \end{aligned}
+        \]</div>
+        <p>One failed identity rules out order-by-order exactness. Agreement at fourth order alone leaves higher orders open. The full identities suffice where the expansions converge and the indicated transforms exist. A matrix generator with noncommuting operators requires time ordering.</p>
+        <p>The cleanest diagnostic comes from the first return of coherence. Ask what the environment carries back. In the exchange model the returning object is a single excitation amplitude, and eliminating its possible locations gives an exact quadratic memory kernel. In the displaced oscillator it is the overlap of two packets. The displacement is linear in the force and the logarithm of the overlap is quadratic. That is why the two methods can exchange roles while every second-order input stays fixed.</p>
+
+        <h2 id="reproduce">8. Numerical methods, code and data</h2>
+        <p>All plotted errors are maximum absolute differences from the indicated reference on 1,401 equally spaced samples from 0 to 14. The eight original NZ and NZ2 traces come from the <a href="../assets/code/nz2-exactness/reproduction.zip">Part V solver and data</a>. In H, the difference of \(1.73\times10^{-7}\) between the saved NZ trace and analytic TCL2 is consistent with the quadrature error of the reconstructed Volterra solution.</p>
+        <details>
+          <summary>How the population equations in A and B were integrated</summary>
+          <p>Write \(H_S=\Delta\sigma_x/2\), with \(\Delta=1.1\). The free backward rotation of the coupling is \(Z(-u)=Z\cos(\Delta u)-Y\sin(\Delta u)\), where \(Y,Z\) are Pauli matrices. Define</p>
+          <div class="math-block">\[
+            c(t)+i s(t)=4g^2\int_0^t e^{(-\gamma+i\Delta)u}\,du .
+          \]</div>
+          <p>Use \(\gamma=0.80\) in A and zero in B. For \(y=\langle Y\rangle\), \(z=\langle Z\rangle\), the Schrödinger-picture TCL2 equations are</p>
+          <div class="math-block">\[
+            \dot y=-c(t)y-[\Delta+s(t)]z,\quad
+            \dot z=\Delta y,\quad (y(0),z(0))=(0,1).
+          \]</div>
+          <p>The plotted population is \((1+z)/2\). The time grid sets the reporting interval. The DOP853 integrator chooses its internal step adaptively.</p>
+        </details>
+        <p>For the six additional tests we use \(k_2(u)=\sum_j a_j e^{b_j u}\). NZ2 propagates one auxiliary \(q_j\) per exponential, with \(\dot q_j=f+b_j q_j\) and \(q_j(0)=0\). TCL2 uses the analytic integral of each exponential. We use DOP853 with relative and absolute tolerances \(2\times10^{-12}\) and \(2\times10^{-14}\). The independent references are conditional spin overlaps, a two-branch stochastic evolution, Gaussian phase variance, diagonalization of the five-dimensional one-excitation Hamiltonian and the product of vacuum overlaps. All predicted equalities in these six tests agree within \(10^{-9}\) on the grid.</p>
+        <ul>
+          <li><a href="../assets/code/tcl2-exactness/reproduction.zip">Download the reproduction bundle</a> with the original input, three output tables, scripts and <a href="../assets/code/tcl2-exactness/README.md">instructions</a>.</li>
+          <li><a href="../assets/code/tcl2-exactness/eight.py">Eight-channel comparison</a> · <a href="../assets/code/tcl2-exactness/matched.py">Matched models and spin scan</a> · <a href="../assets/code/tcl2-exactness/packets.js">Interactive packet centers</a>.</li>
+        </ul>
+
+        <h2 id="series-map">Open Quantum Systems series</h2>
+        <ol>
+          <li><a href="open-quantum-systems-gqme.html">I. GQME: projection, memory, and a two-level benchmark</a>.</li>
+          <li><a href="open-quantum-systems-nakajima-zwanzig.html">II. Nakajima–Zwanzig: exact projection and elimination</a>.</li>
+          <li><a href="heom-theory-sac-dvr.html">III. HEOM: Gaussian bath influence, hierarchy, and quantum-reference tests</a>.</li>
+          <li><a href="open-quantum-systems-tcl2-nz2.html">IV. TCL2 and NZ2: second-order closures and twelve population examples</a>.</li>
+          <li><a href="open-quantum-systems-nz2-exactness.html">V. When Is NZ2 Exact?</a></li>
+          <li><a href="open-quantum-systems-tcl2-exactness.html" aria-current="page">VI. When Is TCL2 Exact?</a></li>
+        </ol>
+      </div>
+      <nav class="post-nav" aria-label="Article navigation"><a href="open-quantum-systems-nz2-exactness.html">&larr; V. When Is NZ2 Exact?</a><a href="../series.html?series=open-quantum-systems">Open Quantum Systems series &rarr;</a></nav>
+    </article>
+  </main>
+  <footer class="site-footer"><p>&copy; <span id="year"></span> Lihui Gao. Built with GitHub Pages.</p><a href="#top">Back to top</a></footer>
+  <script src="../assets/code/tcl2-exactness/packets.js"></script>
+  <script src="../assets/js/main.js"></script>
+</body>
+</html>
