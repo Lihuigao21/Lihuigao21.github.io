@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="How Richardson and Thoss prepared a thermal ring, propagated its electronic states, and tested the result against a two-state oscillator.">
+  <title>Mapping–RPMD I: One MMST Copy per Bead | Lihui Gao</title>
+  <link rel="canonical" href="https://lihuigao21.github.io/posts/mapping-rpmd-richardson-thoss.html">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/css/styles.css">
+  <script>window.MathJax = { tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\\]"]] } };</script>
+  <script defer src="../assets/vendor/mathjax-3.2.2/es5/tex-chtml.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="../index.html" aria-label="Back to home"><span class="brand-mark">LG</span><span class="brand-name">Lihui Gao</span></a>
+    <button class="nav-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="site-nav"><span></span><span></span><span></span></button>
+    <nav class="site-nav" id="site-nav" aria-label="Main navigation"><a href="../index.html#articles">Articles</a><a href="../tags.html">Tags</a><a href="../series.html">Series</a><a href="../life.html">生活记录</a><a href="../index.html#archive">Archive</a><span class="contact-text">Contact: 23110190022@m.fudan.edu.cn</span><a href="https://github.com/Lihuigao21" target="_blank" rel="noreferrer">GitHub</a></nav>
+  </header>
+  <main id="top">
+    <article class="post">
+      <header class="post-header">
+        <p class="section-label">Mapping–RPMD Literature Review · Part I</p>
+        <h1>One MMST Copy per Bead</h1>
+        <p class="post-meta"><time datetime="2026-12-14">2026.12.14</time> · Reading Richardson and Thoss (2013)</p>
+      </header>
+      <div class="post-content">
+        <nav class="series-nav" aria-label="Mapping–RPMD series"><a href="../series.html?series=mapping-rpmd">Series index</a><a href="mapping-rpmd-richardson-thoss.html" aria-current="page">I. Richardson and Thoss (2013)</a></nav>
+        <p class="lead">A ring polymer has several copies of a nuclear coordinate. How many copies of the electron should accompany it? Richardson and Thoss gave every nuclear bead its own electronic mapping variables. The copies evolve under their local electronic Hamiltonians, yet their initial conditions are correlated: together they represent the thermal trace of a single electronic system.</p>
+        <p>Published on 19 July 2013, <em>Communication: Nonadiabatic ring-polymer molecular dynamics</em> introduced the method usually abbreviated NRPMD. It combines Meyer–Miller–Stock–Thoss (MMST) mapping with ring-polymer molecular dynamics (RPMD) to estimate equilibrium Kubo-transformed time correlations. Ananth's September 2013 paper introduced a separate construction called MV-RPMD. The equation numbers below refer to Richardson and Thoss.</p>
+        <h2 id="propagation">Which nuclear geometry does the electron see?</h2>
+        <p>Consider an electronic potential matrix \(V(R)\) in a fixed diabatic basis. A centroid approximation (CA) propagates one electronic copy with \(V(\bar R)\). A bead-averaged Hamiltonian (BA) propagates one copy with \(N^{-1}\sum_i V(R_i)\). The independent-bead choice (IB) gives each bead its own electronic copy and propagates it with \(V(R_i)\). These labels describe how we compare the choices here. The 2013 paper implements the third one.</p>
+        <p>For bead \(i\), let \(R_i,p_i\) be the nuclear variables and \(X_i,P_i\) the vectors of dimensionless electronic mapping coordinates and momenta. Equations (3) and (11) give</p>
+        <div class="math-block">\[h_i=\tfrac12\big[X_i^T V(R_i)X_i+P_i^T V(R_i)P_i-\mathrm{tr}\,V(R_i)\big],\qquad H_N=H_{\rm RP}^{(0)}+\sum_i h_i.\]</div>
+        <p>The first term in \(H_N\) contains the nuclear kinetic energy, the ring springs and the state-independent potential \(V_0\). The electronic force on bead \(i\) is \(-\partial_{R_i}h_i\). An electronic copy therefore responds to its own nuclear bead and exerts a force back on it. During real-time propagation, the springs between the nuclei provide the only coupling between different beads' electronic variables.</p>
+        <h2 id="initialization">Why draw the initial conditions together?</h2>
+        <p>Take two degenerate electronic states, A and B, with zero coupling and two imaginary-time slices. Set their common energy to zero. The electronic Boltzmann factor for each slice is then the identity. In the electronic trace, AA and BB each have probability one half; AB and BA have zero weight. Independent fair draws would assign one quarter to each pair. Both procedures give the correct single-bead population of A, but they disagree on the probability that both slices carry A. This example uses discrete states to expose the correlation; it does not require continuous mapping coordinates to coincide.</p>
+        <p>In MMST variables the link follows from projecting onto the singly excited oscillator subspace when constructing the thermal trace. With \(\beta_N=\beta/N\), define \(M_i=\exp[-\beta_N V(R_i)/2]\). Equations (7)–(8) give the electronic factor</p>
+        <div class="math-block">\[W=\prod_{i=1}^{N}(P_{i-1}^{T}M_i X_i)(X_i^{T}M_iP_i),\qquad P_0=P_N.\]</div>
+        <p>The first factor joins bead \(i\) to its predecessor. A Metropolis step proposes local electronic variables from a Gaussian; its acceptance accounts for the joint weight. The full sampling density contains the nuclear ring weight, the electronic Gaussians and \(|W|\). An observable is reweighted by \(s=\mathrm{sgn}\,W\). Independent proposals with full importance weights would target the same integral. Independent, equally weighted electronic initial states would give a different preparation. Cancellation between positive and negative weights reduces statistical precision when the mean sign is small.</p>
+        <h2 id="population">What is measured at the end of a trajectory?</h2>
+        <p>For diabatic state \(n\), Eq. (14) reads an ordinary MMST population on each bead, then averages the results. Squaring before averaging matters:</p>
+        <div class="math-block">\[\bar B_n(t)=\frac{1}{N}\sum_{i=1}^{N}\frac{X_{i,n}(t)^2+P_{i,n}(t)^2-1}{2}.\]</div>
+        <p>Figure 1 measures how much memory remains of an equilibrium population fluctuation. Its initial insertion, Eq. (10), comes from the thermal trace. The two ends of the correlation use different estimators:</p>
+        <div class="math-block">\[\bar A_n(0)=\frac1N\sum_i\frac{[P_{i-1}]_n[M_iX_i]_n}{P_{i-1}^{T}M_i X_i}\bigg|_{t=0},\qquad
+          \widetilde C_{nn}(t)\simeq\frac{\langle s\,\bar A_n(0)\bar B_n(t)\rangle}{\langle s\rangle}.\]</div>
+        <p>The corresponding position correlation uses the nuclear centroid at both ends. There is a revealing limit: for a geometry-independent \(V\), all beads see exactly the same electronic Hamiltonian. Even one bead gives the correct Rabi frequency. Recovering the exact amplitude of the thermal population autocorrelation generally requires the many-bead limit. Here an amplitude improvement can arise even when local and centroid electronic Hamiltonians coincide.</p>
+        <h2 id="benchmark">One oscillator, three electronic regimes</h2>
+        <p>In Eq. (15), two electronic states prefer opposite positions of one bound oscillator. In the paper's reduced units \(m=\omega=\hbar=\kappa=1\) and \(\beta=1\). The diabatic minima are at \(R=-1\) and \(+1\); their energies differ by \(2\alpha\). The constant \(\Delta\) mixes the states.</p>
+        <div class="math-block">\[\hat H=\frac{\hat p^2}{2}+\frac{\hat R^2}{2}I+\begin{pmatrix}\alpha+\hat R &amp; \Delta \\ \Delta &amp; -\alpha-\hat R\end{pmatrix}.\]</div>
+        <p>Figure 1 compares one, four and eight beads with a numerically exact discrete variable representation (DVR) calculation. Its upper row shows nuclear position autocorrelations and its lower row shows electronic population autocorrelations.</p>
+        <dl>
+          <dt><strong>(a) Fast electronic oscillations · \(\alpha=0,\ \Delta=4\)</strong></dt><dd>Close to the adiabatic limit, the lower surface is nearly harmonic and the nuclear correlation lies close to the exact result. Four beads improve the electronic correlation markedly over one bead; a small discrepancy develops after several oscillations.</dd>
+          <dt><strong>(b) Strong bias · \(\alpha=2,\ \Delta=1\)</strong></dt><dd>The higher-energy diabatic state has little equilibrium population. The authors identify inverted Marcus parameters here. Four or more beads capture the anharmonicity visible in the position correlation. Figure 1 reports correlations; it gives no transfer-rate estimate.</dd>
+          <dt><strong>(c) Comparable electronic and nuclear timescales · \(\alpha=0,\ \Delta=1\)</strong></dt><dd>Four beads agree with the short-time reference to graphical accuracy. After the first electronic oscillation the population correlation departs from DVR. Increasing to eight beads helps only slightly.</dd>
+        </dl>
+        <p>Panels (a) and (c) change only the electronic coupling. Their different outcomes show where adding beads helps and where real-time error persists. Changing the bead count also changes both the nuclear path and the number of electronic copies. This comparison cannot assign the entire improvement to either change or rank CA, BA and IB at matched initialization.</p>
+        <h2 id="forces">Can rewriting a common potential change the nuclear force?</h2>
+        <p>In exact quantum mechanics \(V_0 I+V\) is unchanged by moving \(f(R)I\) from the electronic matrix into the scalar potential. On a mapped trajectory let \(S_i=\sum_n(X_{i,n}^2+P_{i,n}^2-1)/2\), the mapped value of the electronic identity. The change in the bead Hamiltonian and nuclear force follows directly from Eq. (11):</p>
+        <div class="math-block">\[\delta H_i=f(R_i)(1-S_i),\qquad \delta F_i=-f'(R_i)(1-S_i).\]</div>
+        <p>The dynamics conserves each \(S_i\), but the thermal initialization allows values different from one. Even a single bead can therefore feel a different force under an equivalent partition. The MMST operator mapping itself remains exact within the physical oscillator subspace.</p>
+        <p>Richardson and Thoss absorb the lowest adiabatic energy \(E_-(R)\) into the scalar nuclear potential. Its full gradient then acts on every bead, and the residual electronic matrix has lowest eigenvalue zero. The authors report improved sampling and recover ordinary lower-surface RPMD for nuclear motion in the adiabatic limit. Another useful choice is a traceless residual matrix: for their displaced harmonic model with \(\Delta=0\), both reported correlations are exact at any bead count with that partition.</p>
+        <p>A later test isolates the force issue directly. In Fig. 5 of Bossion <em>et al.</em> (2021), moving the common harmonic potential into the electronic matrix changes MMST–NRPMD curves and destabilizes some trajectories. The spin-mapping version gives identical trajectories under both partitions. A normalized constrained phase-space (CPS) kernel has the same algebraic protection: if its mapped identity is one on every bead, the extra force above vanishes for any allowed mapping parameter \(\gamma\). This check can validate a CPS implementation. It cannot select a preferred \(\gamma\) or establish the accuracy of the resulting time correlations.</p>
+        <h2 id="sources">Papers</h2>
+        <ol><li>J. O. Richardson and M. Thoss, “Communication: Nonadiabatic ring-polymer molecular dynamics,” <em>J. Chem. Phys.</em> <strong>139</strong>, 031102 (2013). <a href="https://doi.org/10.1063/1.4816124">Original paper, Eqs. (4)–(15) and Fig. 1</a>.</li>
+        <li>N. Ananth, “Mapping variable ring polymer molecular dynamics: A path-integral based method for nonadiabatic processes,” <em>J. Chem. Phys.</em> <strong>139</strong>, 124102 (2013). <a href="https://doi.org/10.1063/1.4821590">MV-RPMD paper</a>.</li>
+        <li>D. Bossion, S. N. Chowdhury and P. Huo, “Non-adiabatic ring polymer molecular dynamics with spin mapping variables” (2021). <a href="https://arxiv.org/abs/2103.14119">Author manuscript, Fig. 5</a>.</li></ol>
+      </div>
+      <nav class="post-nav" aria-label="Article navigation"><a href="../series.html?series=mapping-rpmd">Mapping–RPMD literature review</a><a href="#top">Back to top</a></nav>
+    </article>
+  </main>
+  <footer class="site-footer"><p>&copy; <span id="year"></span> Lihui Gao. Built with GitHub Pages.</p><a href="#top">Back to top</a></footer>
+  <script src="../assets/js/main.js"></script>
+</body>
+</html>

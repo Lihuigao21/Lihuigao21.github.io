@@ -1,5 +1,11 @@
 window.SITE_SERIES = [
   {
+    id: "mapping-rpmd",
+    title: "Mapping–RPMD 文献调研",
+    label: "Mapping–RPMD Literature Review",
+    description: "按发表时间阅读电子映射与环聚合物动力学的原始论文，比较热初态、核力、布居读出和模型结果。",
+  },
+  {
     id: "agent",
     title: "Agent 系列",
     label: "Agent Architecture",
@@ -74,6 +80,17 @@ window.SITE_SERIES = [
 ];
 
 window.SITE_ARTICLES = [
+  {
+    slug: "mapping-rpmd-richardson-thoss",
+    title: "Mapping–RPMD I: One MMST Copy per Bead",
+    path: "posts/mapping-rpmd-richardson-thoss.html",
+    date: "2026-12-14",
+    dateText: "2026.12.14",
+    description: "How Richardson and Thoss prepared a thermal ring, propagated its electronic states, and tested the result against a two-state oscillator.",
+    tags: ["Mapping–RPMD", "MMST", "Kubo Correlation", "Nonadiabatic Dynamics"],
+    series: "mapping-rpmd",
+    part: 1,
+  },
   {
     slug: "open-quantum-systems-tcl2-exactness",
     title: "Open Quantum Systems VI: When Is TCL2 Exact?",
