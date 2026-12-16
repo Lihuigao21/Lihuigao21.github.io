@@ -39,7 +39,7 @@ window.SITE_SERIES = [
     id: "cmd",
     title: "CMD Series",
     label: "Centroid Molecular Dynamics",
-    description: "Centroid molecular dynamics, constrained PIMC mean forces, effective PMFs, curvature artifacts, and benchmark diagnostics.",
+    description: "Centroid molecular dynamics, constrained PIMC mean forces, effective PMFs, curvature artifacts, and vibrational relaxation.",
   },
   {
     id: "mqc",
@@ -80,6 +80,17 @@ window.SITE_SERIES = [
 ];
 
 window.SITE_ARTICLES = [
+  {
+    slug: "cmd-multiphonon-relaxation",
+    title: "CMD IV: Multiphonon Weights in Vibrational Relaxation",
+    path: "posts/cmd-multiphonon-relaxation.html",
+    date: "2026-12-16",
+    dateText: "2026.12.16",
+    description: "Recalculate the force spectrum of Shi and Geva’s harmonic bath and trace a 126-fold error in the high-frequency relaxation rate to the weights of multiphonon processes.",
+    tags: ["CMD", "Kubo", "Vibrational Relaxation", "Model Calculation", "Reproduction"],
+    series: "cmd",
+    part: 4,
+  },
   {
     slug: "mapping-rpmd-richardson-thoss",
     title: "Mapping–RPMD I: One MMST Copy per Bead",
@@ -389,6 +400,7 @@ window.SITE_ARTICLES = [
     description: "Derive the centroid mean-force identity, compare direct and delta learning in a quartic well, and construct PIMD training data for molecular systems.",
     tags: ["CMD", "Machine Learning", "PIMC", "PIMD", "Kubo", "Model Calculation"],
     series: "cmd",
+    part: 3,
   },
   {
     slug: "heom-theory-sac-dvr",

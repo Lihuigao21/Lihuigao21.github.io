@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Recalculate the force spectrum of Shi and Geva’s harmonic bath and trace a 126-fold error in the high-frequency relaxation rate to the weights of multiphonon processes.">
+    <title>CMD IV: Multiphonon Weights in Vibrational Relaxation | Lihui Gao</title>
+    <link rel="canonical" href="https://lihuigao21.github.io/posts/cmd-multiphonon-relaxation.html">
+    <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../assets/css/styles.css">
+    <link rel="stylesheet" href="../assets/css/cmd-phonon.css">
+    <script>window.MathJax = { tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\\]"]] } };</script>
+    <script defer src="../assets/vendor/mathjax-3.2.2/es5/tex-chtml.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="../index.html" aria-label="Back to home"><span class="brand-mark">LG</span><span class="brand-name">Lihui Gao</span></a>
+      <button class="nav-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="site-nav"><span></span><span></span><span></span></button>
+      <nav class="site-nav" id="site-nav"><a href="../index.html#articles">Articles</a><a href="../tags.html">Tags</a><a href="../series.html">Series</a><a href="../life.html">生活记录</a><a href="../index.html#archive">Archive</a><a href="https://github.com/Lihuigao21" target="_blank" rel="noreferrer">GitHub</a></nav>
+    </header>
+    <main id="top">
+      <article class="post">
+        <header class="post-header">
+          <p class="section-label">Quantum Dynamics</p>
+          <h1>CMD IV: Multiphonon Weights in Vibrational Relaxation</h1>
+          <p class="post-meta">2026.12.16 - CMD / Kubo Correlations / Vibrational Relaxation</p>
+        </header>
+        <div class="post-content">
+          <nav class="series-nav" aria-label="CMD series navigation">
+            <a href="cmd-effective-surfaces-tully-sac.html">Part I: Effective Surfaces for Tully SAC</a>
+            <a href="cmd-curvature-redshift-champagne-bottle.html">Part II: Curvature Red Shift</a>
+            <a href="mlcmd-centroid-forces.html">Part III: Learning Centroid Forces</a>
+            <a href="cmd-multiphonon-relaxation.html" aria-current="page">Part IV: Multiphonon Weights</a>
+          </nav>
+          <p class="lead">I can give centroid molecular dynamics (CMD) the exact mean force for every mode in a harmonic bath and still get a vibrational lifetime wrong by a factor of 126. To see how, keep the bath fixed and change only the frequency of the vibration that exchanges energy with it.</p>
+
+          <p>In <a href="mlcmd-centroid-forces.html#mean-force">Part III</a> I asked how accurately we can learn a centroid force. Here I want to remove the fitting error entirely. The example comes from <a href="#paper">Shi and Geva (2003)</a>. A harmonic bath acts on a vibrating bond through an exponential function of the bath coordinates. The bath motion is simple. The force that the bond feels can contain sums and differences of many bath frequencies.</p>
+
+          <p>I recalculated the quantum and CMD curves for the exponential model in Sec. IV A of the paper. The first comparison looks encouraging. Both parts of the force correlation reach their first minimum at nearly the same time and return toward zero together.</p>
+          <figure id="time-traces">
+            <div class="cmd-pair">
+              <img src="../assets/img/cmd-multiphonon-relaxation/real.png" width="1045" height="847" alt="The real force correlations start near 0.28 and reach similar negative minima around dimensionless time 2.">
+              <img src="../assets/img/cmd-multiphonon-relaxation/imaginary.png" width="1045" height="847" alt="The imaginary parts show a deep negative lobe followed by a much smaller positive one.">
+            </div>
+            <figcaption>Figure 1. Real and imaginary parts of the connected, ordered force correlation in the dimensionless force units of the model. Time is measured in units of \(1/\omega_c\). Solid blue shows the quantum result. Dashed orange shows the ordered estimate reconstructed from CMD. The imaginary part comes from the spectral conversion below. The underlying centroid correlation is real.</figcaption>
+          </figure>
+
+          <h2 id="rate">Which part of the curve sets the lifetime?</h2>
+          <p>Let a harmonic vibration of mass \(m\), frequency \(\Omega\) and coordinate \(q\) exchange energy with a bath through a weak interaction \(gq\,\delta F\). Here \(F\) is the bath observable, \(\delta F=F-\langle F\rangle_b\), and \(g\) carries the coupling scale. All bath averages and time evolution below refer to the uncoupled thermal bath. We ask how fast the excess vibrational energy returns to equilibrium.</p>
+          <div class="math-block">\[
+          \begin{aligned}
+          C^{&gt;}(t)&amp;=\langle\delta F(t)\,\delta F(0)\rangle_b,\\
+          S^{&gt;}(\omega)&amp;=\int_{-\infty}^{\infty}e^{i\omega t} C^{&gt;}(t)\,dt .
+          \end{aligned}
+          \]</div>
+          <p>Positive frequencies describe energy absorbed by the bath. The <a href="ordered-kubo-sho-correlations.html#spectra">note on ordered and Kubo correlations</a> places the later operator on the right and uses the opposite Fourier sign. Reversing both conventions leaves this autocorrelation spectrum unchanged.</p>
+          <p>At inverse temperature \(\beta=1/(k_BT)\), use the thermal factor</p>
+          <div class="math-block">\[
+          L(x)=\int_0^1 e^{-ux}\,du
+          =\frac{1-e^{-x}}{x},\qquad L(0)=1.
+          \]</div>
+          <p>The Kubo correlation averages over imaginary time, \(C_K(t)=\int_0^1 C^{&gt;}(t-i\beta\hbar u)\,du\). Its spectrum is \(S_K(\omega)=L(\beta\hbar\omega) S^{&gt;}(\omega)\). In the Landau–Teller limit, the energy relaxation rate depends on this spectrum at just one frequency.</p>
+          <div class="math-block">\[
+          \begin{aligned}
+          k_{\rm LT}&amp;=\frac{g^2\beta}{2m}\,S_K(\Omega),\\
+          k_{\rm CMD}&amp;=\frac{g^2\beta}{2m}\,S_{\rm CMD}(\Omega).
+          \end{aligned}
+          \]</div>
+          <details class="cmd-steps">
+            <summary>From upward and downward transitions to the two rate formulas</summary>
+            <p>The matrix element squared for a downward step is \(n\hbar/(2m\Omega)\). Define \(A=g^2/(2m\hbar\Omega)\). The golden-rule rates for a level \(n\) are</p>
+            <div class="math-block">\[
+            W_{n\to n-1}=n A S^{&gt;}(\Omega),\qquad
+            W_{n\to n+1}=(n+1)A S^{&gt;}(-\Omega).
+            \]</div>
+            <p>Each event changes the occupation by one. Thus \(\dot{\bar n}=-A S^{&gt;}(\Omega)\bar n+A S^{&gt;}(-\Omega)(\bar n+1)\). Subtract the stationary occupation and use \(S^{&gt;}(-\Omega)=e^{-\beta\hbar\Omega}S^{&gt;}(\Omega)\). The decay coefficient of the excess occupation, and hence of the excess energy, is</p>
+            <div class="math-block">\[
+            A[S^{&gt;}(\Omega)-S^{&gt;}(-\Omega)]
+            =\frac{g^2\beta}{2m}\,S_K(\Omega).
+            \]</div>
+            <p>Shi and Geva took a different route to the second formula. They chose an initial perturbation containing two imaginary-time insertions of the vibrational displacement. The normalized response in Eq. (34) relates this pair to the energy flux, \(\dot H_s=-gp\,\delta F/m\). The pair has a centroid representation involving the square of the displaced centroid. In Eq. (11) they approximate the time-dependent centroid symbol of the flux by its static symbol evaluated along a trajectory on the centroid potential.</p>
+            <p>Appendices A and B retain second order in \(g\), take the bath memory time to be short compared with the lifetime, and average away fast rotating terms. On the quantum side this gives the first formula. On the centroid side the surviving term is</p>
+            <div class="math-block">\[
+            \frac{g^2\beta}{m}\int_0^\infty
+               \cos(\Omega t)\,C_{\rm CMD}(t)\,dt .
+            \]</div>
+            <p>The centroid autocorrelation is real and even, so this integral gives the second boxed expression. This argument targets a rate. The original double Kubo response in Eq. (34) and the free-bath force autocorrelation in Eq. (42) are different functions.</p>
+          </details>
+          <p>The ordinate in the paper’s Fig. 2 is the ordered spectrum. To compare like with like, I divide the CMD spectrum by \(L\) and invert the result with the factor \(1/(2\pi)\) for Figure 1. This conversion leaves the quantum-to-CMD ratio unchanged at each frequency. Both rates use the same weak-coupling, short-memory and rotating-wave assumptions. “Quantum” refers to the exact free-bath correlation within that rate theory.</p>
+          <figure id="force-spectra">
+            <div class="cmd-pair">
+              <img src="../assets/img/cmd-multiphonon-relaxation/linear.png" width="1045" height="847" loading="lazy" alt="On a linear scale the two ordered spectra nearly coincide at their main peak.">
+              <img src="../assets/img/cmd-multiphonon-relaxation/log.png" width="1045" height="847" loading="lazy" alt="On a logarithmic scale the high-frequency tail from CMD falls increasingly below the quantum curve, reaching a factor of 126 at frequency 8.">
+            </div>
+            <figcaption>Figure 2. The same two spectra on linear and logarithmic scales. Frequency is divided by the bath scale \(\omega_c\). The ordinate is the dimensionless ordered spectrum \(\omega_c S^{&gt;}\). Solid blue gives the quantum reference and dashed orange the CMD reconstruction. The vertical segment at 8 marks their ratio. All positive values on the plotted interval are inside the logarithmic limits.</figcaption>
+          </figure>
+          <p>At \(\Omega=\omega_c\), CMD overestimates the rate by 0.65%. At \(8\omega_c\), it gives only 0.79% of the quantum-bath rate. The time trace barely registers the tiny amount of spectral weight at that frequency. A fast vibrating bond samples precisely that weight.</p>
+
+          <h2 id="averaging">What survives the centroid average?</h2>
+          <p>Two imaginary-time paths can have the same centroid and different widths. For example, a force proportional to the square of one coordinate gives</p>
+          <div class="math-block">\[
+          \frac1P\sum_{s=1}^P Q_s^2
+          =Q_c^2+\frac1P\sum_{s=1}^P(Q_s-Q_c)^2,
+          \qquad Q_c=\frac1P\sum_s Q_s.
+          \]</div>
+          <p>The first term stays fixed when we hold the centroid still. The second fluctuates. For a general position-dependent force, distinguish the average on a single path from the average over all paths with that centroid.</p>
+          <div class="math-block">\[
+          \bar F=\frac1P\sum_s F(Q_s),
+          \qquad F_c(Q_c)=\mathbb E[\bar F\mid Q_c].
+          \]</div>
+          <p>The second quantity is the force symbol in the centroid rate formula. It generally differs from evaluating \(F\) at \(Q_c\). Here it measures how the bath couples to the bond. The mean force that propagates the free bath is a separate quantity. The spectrum \(S_{\rm CMD}\) is the Fourier transform of</p>
+          <div class="math-block">\[
+          C_{\rm CMD}(t)=
+          \langle\delta F_c(Q_c(t))\,\delta F_c(Q_c(0))\rangle_c .
+          \]</div>
+          <p>We can measure one loss before any propagation. In the continuous path limit the zero-time Kubo correlation is \(\mathrm{Var}(\bar F)\). To see this, average the two bead indices in \(\bar F^2\). Cyclic symmetry lets us fix the first bead and average the imaginary-time separation of the second, exactly the Kubo integral. The law of total variance then gives</p>
+          <div class="math-block">\[
+          C_K(0)-C_{\rm CMD}(0)
+          =\mathbb E[\mathrm{Var}(\bar F\mid Q_c)]\geq 0 .
+          \]</div>
+          <p>This identity accounts for the missing <em>integrated</em> spectral weight. It leaves open which frequencies lose weight and which can gain it. The exponential coupling lets us answer that question.</p>
+
+          <h2 id="exponential">An exactly harmonic bath with an exponential force</h2>
+          <p>In the model of Eqs. (45)–(51), the bath consists of independent oscillators. The operator \(R\) is a dimensionless linear combination of their positions. The bath couples through \(F=e^R\).</p>
+          <div class="math-block">\[
+          \begin{aligned}
+          H_b&amp;=\sum_j\hbar\omega_j(a_j^\dagger a_j+\tfrac12),\\
+          R&amp;=\sum_j c_j(a_j+a_j^\dagger).
+          \end{aligned}
+          \]</div>
+          <p>Throughout this calculation \(F\) is a perturbative probe of the free bath. We need only equilibrium correlations of \(H_b\). Write \(x_j=\beta\hbar\omega_j\), \(n_j=(e^{x_j}-1)^{-1}\), and</p>
+          <div class="math-block">\[
+          \begin{aligned}
+          B(t)&amp;=\langle R(t)R(0)\rangle_b\\
+              &amp;=\sum_j c_j^2\left[(n_j+1)e^{-i\omega_jt}
+                            +n_j e^{i\omega_jt}\right],\\
+          V&amp;=B(0),\quad B_u(t)=B(t-i\beta\hbar u).
+          \end{aligned}
+          \]</div>
+          <h3>The quantum calculation</h3>
+          <p>Since \(R\) is linear, its commutator at two times is a number. Combining the two exponentials gives a factor from half the commutator. Gaussian averaging of the remaining exponential supplies the symmetric covariance. Together these produce the ordered \(B(t)\).</p>
+          <div class="math-block">\[
+          \begin{aligned}
+          \langle e^{R(t)}e^{R(0)}\rangle_b
+          &amp;=e^{[R(t),R(0)]/2}
+             e^{\langle (R(t)+R(0))^2\rangle_b/2}\\
+          &amp;=e^{V+B(t)} .
+          \end{aligned}
+          \]</div>
+          <p>Subtracting \(\langle F\rangle_b^2=e^V\) gives Eq. (48). The Kubo transform shifts the time argument of the entire force correlation by one common imaginary time.</p>
+          <div class="math-block">\[
+          \boxed{C_K(t)=e^V\left[\int_0^1 e^{B_u(t)}\,du-1\right].}
+          \]</div>
+          <h3>The centroid calculation</h3>
+          <p>The free harmonic centroid potential has exactly the physical curvature. Each centroid oscillates at \(\omega_j\). Its linear correlation agrees with the quantum Kubo result because \((n_j+1)L(x_j)=n_j L(-x_j)=1/x_j\). Thus</p>
+          <div class="math-block">\[
+          D(t)=\langle R_c(t)R_c(0)\rangle_c
+              =\int_0^1 B_u(t)\,du
+              =\sum_j\frac{2c_j^2}{x_j}\cos(\omega_jt).
+          \]</div>
+          <p>At a fixed centroid, write the linear coordinate of one bead as \(R_s=R_c+\eta_s\). In this harmonic path distribution, \(\eta_s\) is a Gaussian independent of \(R_c\), with variance \(V-D(0)\). Its exponential average is a constant.</p>
+          <div class="math-block">\[
+          F_c=\zeta e^{R_c},\qquad
+          \zeta=e^{[V-D(0)]/2}.
+          \]</div>
+          <p>A second Gaussian average, now over the two correlated centroid positions, gives \(\langle F_c(t) F_c(0)\rangle_c=\zeta^2 e^{D(0)+D(t)}\). Subtracting the same mean squared yields</p>
+          <div class="math-block">\[
+          \boxed{C_{\rm CMD}(t)=e^V\left[\exp\!\left(\int_0^1 B_u(t)\,du\right)-1\right].}
+          \]</div>
+          <p>The two boxed expressions locate the error. The quantum expression averages the exponential. The centroid expression exponentiates the average. A better fit to the centroid potential cannot repair this difference. In fact, Eq. (54) gives \(C_{\rm CMD}=\zeta^2 C_{\rm cl}\) for this particular bath. The centroid correction to the classical force spectrum is a constant multiplier.</p>
+
+          <h2 id="weights">How much does each frequency combination weigh?</h2>
+          <p>The paper gives the exact correlation and the constant centroid multiplier. To see what happens between those results, I expand both exponentials. Use an overbar here for the integral over \(u\). The common term is \(e^V\overline B\), and the difference starts at the next order.</p>
+          <div class="math-block">\[
+          \frac{C_K(t)-C_{\rm CMD}(t)}{e^V}
+          =\frac{\overline{B^2}-\overline B^{\,2}}{2!}
+           +\frac{\overline{B^3}-\overline B^{\,3}}{3!}+\cdots .
+          \]</div>
+          <p>In a product of \(r\) factors of \(B\), choose one signed frequency \(\nu_\ell\) from each factor. A positive sign selects the term with \(n_j+1\), a negative sign the term with \(n_j\). Their sum sets the observed frequency. I call \(r\) the phonon order of this contribution. It counts factors in a correlation expansion. All of these orders enter the same \(g^2\) relaxation rate.</p>
+          <p>Write \(y_\ell=\beta\hbar\nu_\ell\). Shifting the time argument by \(-i\beta\hbar u\) gives a factor of \(e^{-u y_\ell}\) for this frequency. The exact integral uses a common shift for the entire product. CMD averages each factor separately. The coefficients of the selected terms cancel in the ratio.</p>
+          <div class="math-block">\[
+          \frac{W_K}{W_{\rm CMD}}
+          =\frac{\int_0^1 \prod_\ell e^{-u y_\ell}\,du}
+                 {\prod_\ell\int_0^1 e^{-u y_\ell}\,du}
+          =\frac{L(\sum_\ell y_\ell)}{\prod_\ell L(y_\ell)} .
+          \]</div>
+          <p>For a single frequency the ratio is one. For two positive frequencies both exponential factors decrease with \(u\), so their average product exceeds the product of their averages. For a positive and a negative frequency the inequality reverses. With \(x=\beta\hbar\omega&gt;0\), two examples give</p>
+          <div class="math-block">\[
+          \begin{aligned}
+          (+\omega,+\omega):\quad
+          \frac{L(2x)}{L(x)^2}&amp;=\frac{x}{2}\coth\frac{x}{2}&gt;1,\\
+          (+\omega,-\omega):\quad
+          \frac{1}{L(x)L(-x)}&amp;=\left[\frac{x/2}{\sinh(x/2)}\right]^2\lt 1 .
+          \end{aligned}
+          \]</div>
+          <p>This sign change matters. One cannot use the lost variance to claim that CMD is low at every frequency. Even at a single frequency, many different combinations contribute. We have to sum their weights before taking the rate ratio.</p>
+
+          <h2 id="orders">Which terms carry the high-frequency tail?</h2>
+          <p>Start at \(\Omega/\omega_c=1\) and follow the largest contribution as the vibration gets faster. The bars show how the <em>quantum</em> spectrum divides among orders. A rate ratio above one means CMD predicts too long a lifetime.</p>
+          <figure id="phonon-probe" data-source="../assets/code/cmd-multiphonon-relaxation/spectra.csv">
+            <div class="cmd-reader">
+              <div class="cmd-head">
+                <span>Frequency <span aria-hidden="true">Ω / ω<sub>c</sub></span> <strong id="probe-z">8.0</strong></span>
+                <span>Rate ratio <em>k</em><sub>LT</sub> / <em>k</em><sub>CMD</sub> <strong id="probe-ratio">126.3</strong></span>
+              </div>
+              <div class="cmd-controls" hidden>
+                <input type="range" aria-label="Vibrational frequency in bath units" min="0.1" max="8" step="0.1" value="8" id="probe-range">
+                <div class="cmd-presets" aria-label="Frequency presets">
+                  <button type="button" data-z="1">1</button><button type="button" data-z="4">4</button><button type="button" data-z="6">6</button><button type="button" data-z="8">8</button>
+                </div>
+              </div>
+              <div class="cmd-shares">
+                <div><span>1 phonon</span><span class="cmd-track"><i style="width:0%"></i></span><span>&lt;0.01%</span></div>
+                <div><span>2 phonons</span><span class="cmd-track"><i style="width:0.0004%"></i></span><span>&lt;0.01%</span></div>
+                <div><span>3 phonons</span><span class="cmd-track"><i style="width:4.3055%"></i></span><span>4.31%</span></div>
+                <div><span>4 phonons</span><span class="cmd-track"><i style="width:60.2505%"></i></span><span>60.25%</span></div>
+                <div><span>5 phonons</span><span class="cmd-track"><i style="width:32.8604%"></i></span><span>32.86%</span></div>
+                <div><span>6 or more</span><span class="cmd-track"><i style="width:2.5833%"></i></span><span>2.58%</span></div>
+              </div>
+              <div class="cmd-values" aria-live="polite">Scaled Kubo spectra at 8.0<span>Quantum 3.295e−7</span><span>CMD 2.608e−9</span></div>
+            </div>
+            <figcaption>Figure 3. Each blue bar spans its order’s fraction of the quantum spectrum on a 0–100% scale. The last bar groups orders 6–20. The readout shows both spectra multiplied by \(\omega_c\). Frequency samples are spaced by \(0.1\omega_c\). The fractions are identical for the ordered and Kubo spectra because the conversion factor is common at a given frequency.</figcaption>
+          </figure>
+
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th scope="col">\(\Omega/\omega_c\)</th><th scope="col">\(\omega_c S_K\)</th><th scope="col">\(\omega_c S_{\rm CMD}\)</th><th scope="col">Rate ratio</th><th scope="col">Largest quantum term</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">1</th><td>2.870 × 10<sup>−1</sup></td><td>2.889 × 10<sup>−1</sup></td><td>0.994</td><td>1 phonon (99.3%)</td></tr>
+                <tr><th scope="row">4</th><td>1.212 × 10<sup>−3</sup></td><td>2.718 × 10<sup>−4</sup></td><td>4.46</td><td>2 phonons (72.8%)</td></tr>
+                <tr><th scope="row">6</th><td>2.150 × 10<sup>−5</sup></td><td>9.341 × 10<sup>−7</sup></td><td>23.0</td><td>3 phonons (65.1%)</td></tr>
+                <tr><th scope="row">8</th><td>3.295 × 10<sup>−7</sup></td><td>2.608 × 10<sup>−9</sup></td><td>126.3</td><td>4 phonons (60.3%)</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>At \(8\omega_c\), the four- and five-phonon terms together carry 93.1% of the exact spectral weight. The one-phonon term, which CMD gets exactly right, has become negligible. A check near the main peak would have tested almost exclusively the part of the calculation we already knew was exact.</p>
+          <p>There is a useful control in the paper. For a Gaussian bath we can reconstruct the ordered <em>linear</em> \(B(t)\) from its exact Kubo transform, then evaluate \(e^V[e^{B(t)}-1]\). This recovers the full quantum result here. It explains the success of the cumulant approach discussed in Sec. IV A. The same shortcut would need a separate justification for a non-Gaussian bath.</p>
+
+          <h2 id="reproduce">Reproducing the calculation</h2>
+          <p>Download the <a href="../assets/code/cmd-multiphonon-relaxation/reproduce.py" download>Python calculation and plotting script</a> and run it in an empty working directory. The script uses NumPy and Matplotlib. It creates four plot panels and a <a href="../assets/code/cmd-multiphonon-relaxation/spectra.csv" download>CSV of spectra and order fractions</a>. The <a href="../assets/js/cmd-phonon-probe.js">frequency control</a> reads the CSV directly.</p>
+          <pre><code>python -m pip install numpy matplotlib
+python reproduce.py --out cmd-results</code></pre>
+          <p>I used the continuous bath in Eq. (51) with \(\lambda=0.20\), spectral exponent 3 and \(\beta\hbar\omega_c=4\). For \(z=\omega/\omega_c\), the positive-frequency density is</p>
+          <div class="math-block">\[
+          \gamma(z)=\omega_c\Gamma(\omega_c z)=0.4z^3 e^{-z^2},\qquad z&gt;0.
+          \]</div>
+          <p>The signed frequency densities \(b\) and \(d\) generate \(B\) and \(D\) by integration against \(e^{-iz\omega_c t}\), with no \(2\pi\) in the integration measure. For positive \(z\),</p>
+          <div class="math-block">\[
+          \begin{aligned}
+          b(z)&amp;=\frac{\gamma(z)}{1-e^{-4z}},&amp; b(-z)&amp;=e^{-4z}b(z),\\
+          d(z)&amp;=\frac{\gamma(z)}{4z},&amp;d(-z)&amp;=d(z).
+          \end{aligned}
+          \]</div>
+          <p>Both densities vanish at zero by continuity. On a uniform grid I start with \(f_1=b\) or \(d\), then convolve \(f_r=(f_{r-1}*f_1)/r\), including the grid spacing once per convolution. Multiplying the sum by \(2\pi e^V\) gives \(\omega_c S^{&gt;}\) for \(b\) and \(\omega_c S_{\rm CMD}\) for \(d\). Only the first needs multiplication by \(L(4z)\) to compare Kubo spectra. The constant term is absent because the force is centered.</p>
+          <details class="cmd-steps">
+            <summary>Convergence checks and the normalization in Eq. (53)</summary>
+            <p>The three triples of grid spacing, half-width and maximum order were \((0.02,12,12)\), \((0.01,16,16)\) and \((0.005,18,20)\). On the common nodes from 0 through 8, the largest relative change in either Kubo spectrum was below \(10^{-10}\). On the finest grid I also summed the exponential by periodic Fourier transformation. The maximum relative difference from direct convolution over the plotted interval was below \(10^{-7}\). In the time domain the inverse quantum spectrum agreed with Eq. (48) to within \(10^{-12}\) in absolute value. These are numerical checks with the same input densities.</p>
+            <p>There is a normalization detail that matters if you compare absolute heights. With the coordinate convention in Eq. (47), \(V=\sum_j c_j^2\coth(x_j/2)\) and \(D(0)=\sum_j 2c_j^2/x_j\). The ratio of means that defines \(\zeta\) in Eq. (53) gives</p>
+            <div class="math-block">\[
+            \zeta=\frac{\langle e^R\rangle_b}{\langle e^R\rangle_{\rm cl}}
+            =\frac{e^{V/2}}{e^{D(0)/2}}=1.06227635 .
+            \]</div>
+            <p>The printed exponential in the same equation appears to give \(\zeta^2\) under these conventions. I use the ratio of means. Substituting the printed exponential for \(\zeta\) in Eq. (54) changes the rate ratio at \(8\omega_c\) from 126.3 to 111.9. It rescales the CMD curve uniformly. The CSV includes both ratios. I cannot infer which expression was used to draw the original figure.</p>
+          </details>
+
+          <h2 id="scope">What to test before using a centroid spectrum</h2>
+          <p>If the observable is an energy relaxation rate, I would check the spectrum of the actual coupling operator near the energy gap. A position correlation can agree perfectly while a nonlinear function of the same position gives an inaccurate rate. Even the sign of the discrepancy can depend on the frequency combination.</p>
+          <p>In <a href="cmd-curvature-redshift-champagne-bottle.html">Part II</a>, averaging over paths changed the effective stiffness. Here the stiffness is exact and the weights change. The <a href="trpmd-spurious-spectral-lines.html#rpmd">extra lines generated by propagating ring-polymer internal modes</a> are a third issue. The present example isolates the weight error in a harmonic bath. It does not establish a general direction of error for anharmonic baths, RPMD or electronic transitions.</p>
+          <h2 id="paper">Source and scope of the reproduction</h2>
+          <p>Qiang Shi and Eitan Geva, <a href="https://doi.org/10.1063/1.1613636">On the calculation of vibrational energy relaxation rate constants from centroid molecular dynamics simulations</a>, <em>J. Chem. Phys.</em> <strong>119</strong>, 9030–9046 (2003). See Sec. III and Appendices A–B for the rate derivation, and Sec. IV A and Appendix C for the exponential model.</p>
+          <p>Figures 1 and 2 above are new calculations of the two principal curves in the corresponding figures of that paper. The variance argument, the signed-frequency weight comparison and the order decomposition above are my analysis of the model. I have omitted the paper’s other approximation curves, helium chain and liquid simulations.</p>
+
+          <section class="series-footer" aria-labelledby="cmd-series-map">
+            <h2 id="cmd-series-map">CMD series map</h2>
+            <ol class="series-list">
+              <li><a href="cmd-effective-surfaces-tully-sac.html">Part I: CMD Effective Surfaces for Tully SAC</a> — constrained mean forces and effective surfaces.</li>
+              <li><a href="cmd-curvature-redshift-champagne-bottle.html">Part II: Curvature Red Shift in a 2D Morse Bottle</a> — a geometrically induced CMD approximation error.</li>
+              <li><a href="mlcmd-centroid-forces.html">Part III: Learning Centroid Forces</a> — mean-force derivation, direct/delta learning, and molecular dataset construction.</li>
+              <li><a href="cmd-multiphonon-relaxation.html">Part IV: Multiphonon Weights in Vibrational Relaxation</a> — force spectra and energy relaxation in a harmonic bath.</li>
+            </ol>
+          </section>
+        </div>
+        <nav class="post-nav" aria-label="Article navigation"><a href="mlcmd-centroid-forces.html">← Part III: Learning Centroid Forces</a><a href="../index.html">Back to article list</a></nav>
+      </article>
+    </main>
+    <footer class="site-footer"><p>(c) <span id="year"></span> Lihui Gao. Built with GitHub Pages.</p><a href="#top">Back to top</a></footer>
+    <script src="../assets/js/main.js"></script>
+    <script src="../assets/js/cmd-phonon-probe.js"></script>
+  </body>
+</html>

@@ -30,6 +30,7 @@
             <a href="cmd-effective-surfaces-tully-sac.html">Part I: Effective Surfaces for Tully SAC</a>
             <a href="cmd-curvature-redshift-champagne-bottle.html">Part II: Curvature Red Shift</a>
             <a href="mlcmd-centroid-forces.html" aria-current="page">Part III: Learning Centroid Forces</a>
+            <a href="cmd-multiphonon-relaxation.html">Part IV: Multiphonon Weights</a>
           </nav>
           <p class="lead">Centroid molecular dynamics (CMD) propagates a path centroid on a free-energy surface. Evaluating the force on that surface requires averaging over the internal imaginary-time modes, which can be more expensive than the subsequent centroid propagation. Machine-learned CMD (ML-CMD) moves this work into data generation and replaces the mean-force calculation with a learned conservative potential. This note derives the force that should be learned, compares direct and delta learning in a one-dimensional quartic well, and explains how the training data can be obtained for molecular systems.</p>
           <p><a href="cmd-effective-surfaces-tully-sac.html#mean-force-pmf">Part I</a> introduced the constrained mean force and its integration into a potential of mean force (PMF). <a href="cmd-curvature-redshift-champagne-bottle.html">Part II</a> showed that a well-defined centroid PMF can still produce an inaccurate spectrum. Here the question is narrower: can a network reproduce reference CMD, and what would that agreement say about quantum dynamics? The numerical results below are for a controlled single well. The molecular workflows are literature-based construction schemes, not molecular calculations performed in this benchmark.</p>
@@ -224,10 +225,11 @@
               <li><a href="cmd-effective-surfaces-tully-sac.html">Part I: CMD Effective Surfaces for Tully SAC</a> — constrained mean forces and effective surfaces.</li>
               <li><a href="cmd-curvature-redshift-champagne-bottle.html">Part II: Curvature Red Shift in a 2D Morse Bottle</a> — a geometrically induced CMD approximation error.</li>
               <li><a href="mlcmd-centroid-forces.html">Part III: Learning Centroid Forces</a> — mean-force derivation, direct/delta learning, and molecular dataset construction.</li>
+              <li><a href="cmd-multiphonon-relaxation.html">Part IV: Multiphonon Weights in Vibrational Relaxation</a> — force spectra and energy relaxation in a harmonic bath.</li>
             </ol>
           </section>
         </div>
-        <nav class="post-nav" aria-label="Article navigation"><a href="../index.html">&lt;- Back to article list</a></nav>
+        <nav class="post-nav" aria-label="Article navigation"><a href="../index.html">&lt;- Back to article list</a><a href="cmd-multiphonon-relaxation.html">Part IV: Multiphonon Weights →</a></nav>
       </article>
     </main>
     <footer class="site-footer"><p>(c) <span id="year"></span> Lihui Gao. Built with GitHub Pages.</p><a href="#top">Back to top</a></footer>

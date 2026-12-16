@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
+    <loc>https://lihuigao21.github.io/posts/cmd-multiphonon-relaxation.html</loc>
+    <lastmod>2026-12-16</lastmod>
+  </url>
+  <url>
     <loc>https://lihuigao21.github.io/posts/mapping-rpmd-richardson-thoss.html</loc>
     <lastmod>2026-12-14</lastmod>
   </url>
@@ -82,7 +86,7 @@
   </url>
   <url>
     <loc>https://lihuigao21.github.io/posts/mlcmd-centroid-forces.html</loc>
-    <lastmod>2026-10-05</lastmod>
+    <lastmod>2026-12-16</lastmod>
   </url>
   <url>
     <loc>https://lihuigao21.github.io/posts/heom-theory-sac-dvr.html</loc>
@@ -106,7 +110,7 @@
   </url>
   <url>
     <loc>https://lihuigao21.github.io/</loc>
-    <lastmod>2026-11-29</lastmod>
+    <lastmod>2026-12-16</lastmod>
   </url>
   <url>
     <loc>https://lihuigao21.github.io/posts/hydrogen-transfer-observables-model-validation.html</loc>
@@ -642,11 +646,11 @@
   </url>
   <url>
     <loc>https://lihuigao21.github.io/tags.html</loc>
-    <lastmod>2026-10-27</lastmod>
+    <lastmod>2026-12-16</lastmod>
   </url>
   <url>
     <loc>https://lihuigao21.github.io/series.html</loc>
-    <lastmod>2026-10-27</lastmod>
+    <lastmod>2026-12-16</lastmod>
   </url>
   <url>
     <loc>https://lihuigao21.github.io/posts/hefeinamd-training-hands-on-workflow.html</loc>
@@ -670,11 +674,11 @@
   </url>
   <url>
     <loc>https://lihuigao21.github.io/posts/cmd-curvature-redshift-champagne-bottle.html</loc>
-    <lastmod>2026-10-05</lastmod>
+    <lastmod>2026-12-16</lastmod>
   </url>
   <url>
     <loc>https://lihuigao21.github.io/posts/cmd-effective-surfaces-tully-sac.html</loc>
-    <lastmod>2026-10-05</lastmod>
+    <lastmod>2026-12-16</lastmod>
   </url>
   <url>
     <loc>https://lihuigao21.github.io/posts/h2o-abacus-rttddft-electronic-absorption.html</loc>
