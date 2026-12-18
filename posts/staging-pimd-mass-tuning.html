@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Tuckerman and coauthors sampled a harmonic oscillator more efficiently with half the outer step. Change two masses to see how a longer step can leave every sampled coordinate unchanged.">
+  <title>Mass Tuning I: Why Staging PIMD Can Sample Faster | Lihui Gao</title>
+  <link rel="canonical" href="https://lihuigao21.github.io/posts/staging-pimd-mass-tuning.html">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/css/styles.css">
+  <link rel="stylesheet" href="../assets/css/staging-pimd-mass-tuning.css">
+  <script>window.MathJax = { tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\\]"]] } };</script>
+  <script defer src="../assets/vendor/mathjax-3.2.2/es5/tex-chtml.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="../index.html" aria-label="Back to home"><span class="brand-mark">LG</span><span class="brand-name">Lihui Gao</span></a>
+    <button class="nav-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="site-nav"><span></span><span></span><span></span></button>
+    <nav class="site-nav" id="site-nav" aria-label="Main navigation"><a href="../index.html#articles">Articles</a><a href="../tags.html">Tags</a><a href="../series.html">Series</a><a href="../life.html">生活记录</a><a href="../index.html#archive">Archive</a><span class="contact-text">Contact: 23110190022@m.fudan.edu.cn</span><a href="https://github.com/Lihuigao21" target="_blank" rel="noreferrer">GitHub</a></nav>
+  </header>
+  <main id="top">
+    <article class="post">
+      <header class="post-header">
+        <p class="section-label">Mass Tuning in PIMD and RPMD · Part I</p>
+        <h1>Why Staging PIMD Can Sample Faster</h1>
+        <p class="post-meta"><time datetime="2026-12-18">2026.12.18</time> · Reading Tuckerman et al. (1993)</p>
+      </header>
+      <div class="post-content">
+        <nav class="series-nav" aria-label="Mass tuning in PIMD and RPMD"><a href="../series.html?series=mass-tuning">Series index</a><a href="staging-pimd-mass-tuning.html" aria-current="page">I. Staging PIMD</a></nav>
+        <p class="lead">If the fastest spring in a ring polymer limits the time step, why not give it a heavier mass? In a 1993 test, Tuckerman and coauthors changed how they assigned masses. Their more efficient sampler used <em>half</em> the outer time step. What, then, did they gain?</p>
+        <p>There are two uses for a ring-polymer trajectory. In path-integral molecular dynamics (PIMD), I might want the equilibrium size of a quantum particle’s path. The order in which I visit configurations matters for the uncertainty of my average. In ring-polymer molecular dynamics (RPMD), I might want to know how strongly the position at one time predicts the position a picosecond later. The ordering and timing of the configurations now enter the answer itself.</p>
+        <p>This series asks how far we can exploit the freedom to choose masses in each setting. We start with <a href="https://doi.org/10.1063/1.465188">the staging algorithm of Tuckerman, Berne, Martyna and Klein</a>. The questions for RPMD will be which short-time properties fix a mass, and what happens to a spectrum when we move an internal frequency.</p>
+
+        <h2 id="mass">Which mass is free to change?</h2>
+        <p>Take one particle of physical mass \(m\) in a potential \(V\). The <a href="pimd-ring-polymer-basics.html#quantum-boltzmann-trace">imaginary-time construction</a> gives a closed path of \(P\) beads, \(x_{P+1}=x_1\). The paper writes the weight as \(e^{-\beta U_P}\), with \(\beta=1/(k_{\mathrm B}T)\). Its Eqs. (2.5)–(2.8) give</p>
+        <div class="math-block">\[
+          \begin{gathered}
+             U_P(x)=\frac{m\omega_P^2}{2}\sum_{i=1}^{P}(x_i-x_{i+1})^2\\
+             {}+\frac{1}{P}\sum_{i=1}^{P}V(x_i),\qquad
+             \omega_P=\frac{\sqrt{P}}{\beta\hbar}.
+          \end{gathered}
+        \]</div>
+        <p>The earlier PIMD notes put \(\beta/P\) outside the sum and use \(P/(\beta\hbar)\) for the spring frequency. Multiplying out the exponent gives the same configurational weight. We use the 1993 convention throughout this chapter.</p>
+        <p>The mass in the spring energy fixes the spread of the quantum path. To move along a sampling trajectory we now introduce a second mass, a constant positive-definite matrix \(M\) for the auxiliary momenta. Integrating them out gives</p>
+        <div class="math-block">\[
+          \begin{gathered}
+             \int d^Pp\ e^{-\beta[p^{\mathsf T}M^{-1}p/2+U_P(x)]}\\
+             =\left(\frac{2\pi}{\beta}\right)^{P/2}\sqrt{\det M}\ e^{-\beta U_P(x)} .
+          \end{gathered}
+        \]</div>
+        <p>The prefactor cancels in a normalized average of any function of \(x\). This leaves us free to choose how quickly different deformations move. To judge a choice, we need a measure of what one step buys us.</p>
+
+        <h2 id="two-modes">When a longer step returns the same samples</h2>
+        <p>Consider two independent harmonic coordinates in reduced units. The soft spring has stiffness \(K_s=1\) and the stiff spring \(K_f=100\). With kinetic masses \(\mu_i\), the frequencies are \(\Omega_i=\sqrt{K_i/\mu_i}\). Start with unit masses. The stiff oscillator turns through ten times as much phase as the soft one in a given time.</p>
+        <p>For an explicit velocity Verlet step, stability of an isolated harmonic mode requires \(h\Omega_i\lt 2\). To examine sampling without integration error, use an exactly solvable update. Draw fresh momenta from the Maxwell distribution, propagate both oscillators <em>exactly</em> for \(h=1/\Omega_{\max}\), and record \(q_s^2\). The fastest mode turns by one radian in every update. This is a chosen time resolution for the example. Exact propagation has no Verlet stability limit.</p>
+        <p>Try multiplying both masses by four. Then restore the soft mass to one and increase only the stiff mass until the frequencies coincide. Watch the phase of the soft mode and the number of updates needed per effective sample of its squared displacement.</p>
+        <figure id="mass-probe">
+          <div class="mass-chart">
+            <div data-controls hidden>
+              <div class="presets" role="group" aria-label="Example mass choices">
+                <button type="button" data-set="1">Unit masses</button>
+                <button type="button" data-set="1" data-all="4">Both × 4</button>
+                <button type="button" data-set="100">Equal frequencies</button>
+              </div>
+              <div class="adjust">
+                <label for="mass-ratio">Stiff / soft mass ratio &nbsp;<b data-mass="ratio">1</b></label>
+                <input id="mass-ratio" type="range" min="1" max="100" value="1" step="1">
+              </div>
+              <label class="scale"><input type="checkbox" id="mass-four"> Multiply both masses by four</label>
+            </div>
+            <div class="measures" role="status" aria-live="polite" aria-atomic="true">
+              <div><span>Masses (soft, stiff)</span><b data-mass="masses">(1, 1)</b></div>
+              <div><span>Step length</span><b data-mass="h">0.100</b></div>
+              <div><span>Lag-one correlation</span><b data-mass="rho">0.9900</b></div>
+              <div><span>Steps / effective sample</span><b data-mass="cost">199.67</b></div>
+            </div>
+            <div class="plot-title">Phase advanced per update (radians)</div>
+            <div class="bar-row"><span>Soft mode</span><div class="track"><span data-bar="softPhase" style="width:10%"></span></div><b data-mass="softPhase">0.100</b></div>
+            <div class="bar-row"><span>Stiff mode</span><div class="track"><span class="stiff" data-bar="stiffPhase" style="width:100%"></span></div><b data-mass="stiffPhase">1.000</b></div>
+          </div>
+          <figcaption>Figure 1. The blue and ochre bars show the soft and stiff phases on a common scale from zero to one radian. Lag-one correlation and effective sample size refer to \(q_s^2\) at stationarity. This is an analytical example with a full momentum refresh at every step.</figcaption>
+        </figure>
+        <p>With masses \((1,1)\) and \((4,4)\), the step lengths are 0.1 and 0.2. The soft mode turns by 0.1 radians in both cases. With the same sequence of Gaussian draws and the same starting coordinates, the two runs visit exactly the same points. With masses \((1,100)\), both phases reach one radian. The cost of estimating the soft variance drops from about 200 updates per effective sample to 1.82.</p>
+        <details class="mass-derivation">
+          <summary>Why the cost depends only on the phase in this example</summary>
+          <p>For either coordinate, write the refreshed momentum as \(p_n=\sqrt{\mu/\beta}\,\xi_n\), where the \(\xi_n\) are independent standard normal draws. Substituting into the harmonic solution with \(\theta=\Omega h\) gives</p>
+          <div class="math-block">\[
+            q_{n+1}=q_n\cos\theta+\frac{\xi_n\sin\theta}{\sqrt{\beta K}} .
+          \]</div>
+          <p>At equilibrium the variance is \(1/(\beta K)\). The coordinate correlation at lag \(\ell\) is \(\cos^\ell\theta\). Squaring the recurrence and averaging over the new noise shows that the centered square \(q_n^2-1/(\beta K)\) has conditional mean multiplied by \(\cos^2\theta\) at each step. Its statistical inefficiency is therefore</p>
+          <div class="math-block">\[
+            \begin{gathered}
+               g=1+2\sum_{\ell=1}^{\infty}(\cos^2\theta)^\ell\\
+               =\frac{1+\cos^2\theta}{1-\cos^2\theta}.
+            \end{gathered}
+          \]</div>
+          <p>A long run of \(N\) updates gives about \(N/g\) effective samples for this observable. The formula depends on the complete momentum refresh and the harmonic potential. A thermostat with memory will in general produce a different correlation sequence.</p>
+        </details>
+
+        <h2 id="staging">Which part of a ring should move together?</h2>
+        <p>The two springs above already had separate coordinates. A bead in a ring shares a spring with each neighbor. Moving that bead alone stretches both springs. Many neighboring beads can move together with little change in spring energy. How can we assign different masses to these motions?</p>
+        <p>Staging borrows an idea from path-integral Monte Carlo. Select a segment of \(j\) links with endpoints \(x_1\) and \(x_{j+1}\). If \(x_1\) and \(x_{k+1}\) are known, the free path between them has a straight line as its conditional mean. Measure the displacement of bead \(k\) from that line, starting at \(k=j\) and working backward.</p>
+        <div class="math-block">\[
+          \begin{gathered}
+             x_k^*=\frac{x_1+(k-1)x_{k+1}}{k},\\
+             u_k=x_k-x_k^*,\qquad 2\le k\le j .
+          \end{gathered}
+        \]</div>
+        <p>For two links, \(u_2\) is simply the displacement of the middle bead from the midpoint of its neighbors. Completing the square gives</p>
+        <div class="math-block">\[
+          \begin{gathered}
+             (x_1-x_2)^2+(x_2-x_3)^2\\
+             =\tfrac12(x_1-x_3)^2+2u_2^2 .
+          \end{gathered}
+        \]</div>
+        <p>Each extra link repeats the same operation. The general identity behind Eqs. (2.9)–(2.11) and (2.17) is</p>
+        <div class="math-block">\[
+          \begin{gathered}
+             \sum_{i=1}^{j}(x_i-x_{i+1})^2\\
+             =\frac{(x_1-x_{j+1})^2}{j}
+             +\sum_{k=2}^{j}\frac{k}{k-1}u_k^2 .
+          \end{gathered}
+        \]</div>
+        <p>The first term leaves a softer spring between endpoints. The remaining terms are independent quadratic terms. Multiplying by \(m\omega_P^2/2\) fixes the coefficient \(m_k=mk/(k-1)\) in the spring energy. We can now assign a kinetic mass \(\mu_k\) to the momentum of each \(u_k\), as in Eq. (2.21).</p>
+        <div class="math-block">\[
+          \begin{gathered}
+             H_k^{(0)}=\frac{p_k^2}{2\mu_k}+\frac12m_k\omega_P^2u_k^2,\\
+             \Omega_k=\omega_P\sqrt{\frac{m_k}{\mu_k}} .
+          \end{gathered}
+        \]</div>
+        <p><strong>The change of coordinates fixes \(m_k\). The sampler chooses \(\mu_k\).</strong> Taking \(\mu_k=m_k\) gives every interior spring the same frequency \(\omega_P\). Taking \(\mu_k=Cm_k\) with \(C\gt0\) changes that common frequency to \(\omega_P/\sqrt C\). These two decisions control the frequency spread and the overall pace separately.</p>
+        <p>A mere change of variables with the original kinetic energy transformed along with it would preserve the old trajectories. Here the algorithm chooses a new kinetic energy in staging coordinates. Its endpoints still interact, and the physical potential \(V[x_i(u)]\) couples the coordinates again. A rapidly varying external potential can make fast collective motion expensive to integrate. Segment length lets the authors keep some long-wavelength motion separate.</p>
+
+        <h2 id="benchmark">The smaller step in the 1993 benchmark</h2>
+        <p>The paper tests a three-dimensional harmonic oscillator at \(\beta\hbar\omega=15.8\), where \(\omega\) is the physical oscillator frequency. The authors chose \(P=400\) and \(j=100\). Four segments give 396 interior staging coordinates and four linked endpoints per Cartesian direction. Both PIMD algorithms used Nosé–Hoover chains for thermal sampling and the reversible multiple-time-step scheme RESPA. Each outer step \(\Delta t\) updates the external force, with \(n\) shorter steps of length \(\delta t=\Delta t/n\) for the spring motion.</p>
+        <p>Both runs met the same energy conservation criterion of \(10^{-4}\) in Eq. (3.2). Set the primitive outer step to one. The primitive scheme divided it into ten inner steps. Staging divided an outer step of 0.5 into five. Both schemes therefore used an inner step of 0.1. The decisive measurement was the uncertainty of the mean virial estimator as the block size increased.</p>
+        <figure id="sample-counts">
+          <div class="mass-chart">
+            <div class="plot-title">Relative sample count for the same precision</div>
+            <div class="bar-row"><span>Primitive PIMD</span><div class="track"><span class="stiff" style="width:100%"></span></div><b>20</b></div>
+            <div class="bar-row"><span>Staging PIMD</span><div class="track"><span style="width:8%"></span></div><b>1.6</b></div>
+            <div class="bar-row"><span>Staging PIMC</span><div class="track"><span class="ref" style="width:5%"></span></div><b>1</b></div>
+          </div>
+          <figcaption>Figure 2. The bars start at zero and show approximate sample counts relative to staging path-integral Monte Carlo (gray). Shorter bars mean fewer samples. The ochre and blue bars compare the two PIMD schemes. The ratios come from the discussion of Fig. 3 in <a href="https://doi.org/10.1063/1.465188">Sec. IV A</a>. The plot summarizes reported values.</figcaption>
+        </figure>
+        <p>For this estimator, primitive PIMD needed about \(20/1.6=12.5\) times as many samples as staging PIMD. A larger outer step cannot explain that gain. The comparison changed the coordinates, kinetic energy and integration settings together. To infer a wall-clock speedup we would also need the cost per step. The paper’s Monte Carlo pass is a different unit of work again.</p>
+        <p>For a new system I would hold the bead count and target observable fixed, check the mean against a smaller step, and compare block errors at the same number of external force evaluations. A shift in the mean beyond statistical uncertainty would signal a step-size bias even if the original error bar were small. The <a href="normal-mode-free-ring-polymer.html">free propagation</a> and <a href="cayley-transform-ring-polymer.html">Cayley stability</a> notes discuss other ways of treating the stiff springs.</p>
+
+        <h2 id="dynamics">When the correlation is the target</h2>
+        <p>In the two-mode example, changing the mass ratio altered the correlation between consecutive samples of \(q_s^2\). For an equilibrium average, reducing this persistence was the goal. Suppose we had wanted the correlation itself.</p>
+        <p>In the <a href="rpmd-sho-correlation.html#rpmd-estimator">RPMD estimator</a> for a Kubo-transformed correlation, the second observable is evaluated along a trajectory. Even for one harmonic coordinate with the same equilibrium variance, propagation without momentum refresh gives</p>
+        <div class="math-block">\[
+          \langle q(0)q(t)\rangle_\mu
+          =\frac{\cos(\sqrt{K/\mu}\,t)}{\beta K} .
+        \]</div>
+        <p>Every mass gives the same intercept. The initial curvature is \(-1/(\beta\mu)\). In a harmonic well, the ring-polymer centroid decouples from the internal modes. A linear position measurement follows only the centroid. This suggests a sharper question for RPMD. If we keep the centroid mass fixed, <em>which observables can detect that the internal masses have changed, and at what order in time?</em></p>
+
+        <h2 id="sources">Paper and calculation</h2>
+        <p>M. E. Tuckerman, B. J. Berne, G. J. Martyna and M. L. Klein, <a href="https://doi.org/10.1063/1.465188">Efficient molecular dynamics and hybrid Monte Carlo algorithms for path integrals</a>, <em>J. Chem. Phys.</em> <strong>99</strong>, 2796–2808 (1993). See Secs. II A–C for staging, integration and mass selection, Sec. III for step sizes, and Sec. IV A for the oscillator comparison.</p>
+        <p>The <a href="../assets/js/staging-pimd-mass-tuning.js">two-mode calculator</a> evaluates the expressions in Fig. 1 directly. From the website repository root, run <code>node assets/js/staging-pimd-mass-tuning.js</code> to print all three choices.</p>
+        <h2 id="mass-tuning-series-map">Mass tuning in PIMD and RPMD</h2>
+        <ol type="I"><li><a href="staging-pimd-mass-tuning.html">Why Staging PIMD Can Sample Faster</a></li></ol>
+      </div>
+      <nav class="post-nav" aria-label="Article navigation"><a href="../series.html?series=mass-tuning">Series index</a><a href="../index.html#articles">Latest articles</a></nav>
+    </article>
+  </main>
+  <footer class="site-footer"><p>&copy; <span id="year"></span> Lihui Gao. Built with GitHub Pages.</p><a href="#top">Back to top</a></footer>
+  <script src="../assets/js/main.js"></script>
+  <script src="../assets/js/staging-pimd-mass-tuning.js"></script>
+</body>
+</html>

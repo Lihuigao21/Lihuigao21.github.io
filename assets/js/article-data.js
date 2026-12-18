@@ -1,5 +1,11 @@
 window.SITE_SERIES = [
   {
+    id: "mass-tuning",
+    title: "质量操控 PIMD/RPMD",
+    label: "Mass Tuning in PIMD and RPMD",
+    description: "从 PIMD 的虚质量选择出发，讨论采样效率、RPMD 的短时精度，以及内模频率对振动光谱的影响。",
+  },
+  {
     id: "mapping-rpmd",
     title: "Mapping–RPMD 文献调研",
     label: "Mapping–RPMD Literature Review",
@@ -80,6 +86,17 @@ window.SITE_SERIES = [
 ];
 
 window.SITE_ARTICLES = [
+  {
+    slug: "staging-pimd-mass-tuning",
+    title: "Mass Tuning I: Why Staging PIMD Can Sample Faster",
+    path: "posts/staging-pimd-mass-tuning.html",
+    date: "2026-12-18",
+    dateText: "2026.12.18",
+    description: "Tuckerman and coauthors sampled a harmonic oscillator more efficiently with half the outer step. Change two masses to see how a longer step can leave every sampled coordinate unchanged.",
+    tags: ["PIMD", "RPMD", "Staging", "Mass Tuning", "Sampling"],
+    series: "mass-tuning",
+    part: 1,
+  },
   {
     slug: "cmd-multiphonon-relaxation",
     title: "CMD IV: Multiphonon Weights in Vibrational Relaxation",

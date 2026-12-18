@@ -1,0 +1,75 @@
+.mass-chart {
+  --soft: var(--accent);
+  --stiff: #996023;
+  --ref: #68757a;
+  padding: clamp(12px, 3vw, 24px);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font: 0.94rem/1.5 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.mass-chart * { box-sizing: border-box; }
+.mass-chart [hidden] { display: none; }
+.mass-chart .plot-title { font-weight: 650; margin: 0 0 12px; }
+.mass-chart .presets,
+.mass-chart .adjust {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.mass-chart button {
+  padding: 7px 12px;
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--accent);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  cursor: pointer;
+}
+.mass-chart button:hover { border-color: var(--accent); }
+.mass-chart :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+.mass-chart .adjust { margin: 16px 0 6px; }
+.mass-chart input { accent-color: var(--accent); cursor: pointer; }
+.mass-chart input[type="range"] { flex: 1 1 180px; min-width: 0; width: 100%; margin: 0; }
+.mass-chart .scale { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.mass-chart .scale input { width: 17px; height: 17px; margin: 0; }
+.mass-chart .measures {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  border-block: 1px solid var(--line);
+  padding-block: 14px;
+  margin: 16px 0;
+}
+.mass-chart .measures > div { display: flex; flex-direction: column; justify-content: space-between; }
+.mass-chart .measures span { display: block; font-size: 0.82rem; color: var(--muted); }
+.mass-chart .measures b { font-size: 1.12rem; font-weight: 600; }
+.mass-chart .bar-row {
+  display: grid;
+  grid-template-columns: 9.5rem 1fr 3.5rem;
+  align-items: center;
+  gap: 12px;
+  margin: 9px 0;
+}
+.mass-chart .bar-row b { text-align: right; font-weight: 550; }
+.mass-chart .track { background: #eef0f0; }
+.mass-chart .track span { display: block; background: var(--soft); height: 12px; }
+.mass-chart .track .stiff { background: var(--stiff); }
+.mass-chart .track .ref { background: var(--ref); }
+.mass-derivation summary { cursor: pointer; color: var(--accent); font-weight: 600; }
+.mass-derivation { margin: 18px 0; }
+@media (max-width: 620px) {
+  .mass-chart .bar-row { grid-template-columns: 1fr auto; gap: 4px; margin-bottom: 12px; }
+  .mass-chart .track { grid-area: 2 / 1 / 3 / -1; }
+  .mass-chart .measures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mass-chart .adjust input[type="range"] { flex-basis: 100%; }
+}
+@media (max-width: 440px) {
+  .post-content .math-block { font-size: 0.93rem; }
+}
+@media print {
+  .mass-chart [data-controls] { display: none; }
+  .mass-chart { break-inside: avoid; }
+}
