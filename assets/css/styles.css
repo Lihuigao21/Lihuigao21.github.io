@@ -32,10 +32,6 @@ body {
   line-height: 1.75;
 }
 
-body.nav-open {
-  overflow: hidden;
-}
-
 a {
   color: var(--accent);
   text-decoration: none;
@@ -120,7 +116,8 @@ main,
   color: var(--muted);
 }
 
-.site-nav a:hover {
+.site-nav a:hover,
+.site-nav a[aria-current] {
   color: var(--ink);
 }
 
@@ -878,21 +875,23 @@ h3 {
   margin-bottom: 8px;
 }
 
-@media (max-width: 720px) {
-  .life-random-portal {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 8px;
+@media (max-width: 900px) {
+  body.nav-open {
+    overflow: hidden;
   }
 
   .nav-toggle {
     display: block;
   }
 
-  .site-nav {
+  /* Short article headers have inline links and no menu button. */
+  .nav-toggle ~ .site-nav {
     position: fixed;
-    inset: 72px 20px auto;
+    inset: 76px 0 auto;
     display: none;
+    max-height: calc(100dvh - 90px);
+    overflow-y: auto;
+    overflow-wrap: anywhere;
     flex-direction: column;
     align-items: flex-start;
     gap: 0;
@@ -902,14 +901,44 @@ h3 {
     background: var(--surface);
   }
 
-  .site-nav a,
-  .site-nav .contact-text {
+  .nav-toggle ~ .site-nav a,
+  .nav-toggle ~ .site-nav .contact-text {
     width: 100%;
     padding: 10px 0;
   }
 
   .nav-open .site-nav {
     display: flex;
+  }
+}
+
+#browse .taxonomy-count {
+  color: var(--muted);
+}
+
+@media (min-width: 721px) {
+  #browse .taxonomy-card-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @supports (grid-template-rows: subgrid) {
+    #browse .taxonomy-card {
+      grid-row: span 4;
+      grid-template-rows: subgrid;
+    }
+
+    #browse .taxonomy-card strong:first-child {
+      grid-row: span 2;
+      align-self: end;
+    }
+  }
+}
+
+@media (max-width: 720px) {
+  .life-random-portal {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
   }
 
   .section,

@@ -168,6 +168,8 @@ When concurrent tasks edit a shared index or sitemap, preserve their working-tre
 
 ## Site Boundaries
 
+- The Chinese “认知” section at `cognition.html` and its subject indexes under `cognition/` are reserved for newly authored notes. Keep them independent of life notes and technical archives. Do not populate them with earlier articles.
+- Check shared navigation changes on both full headers with a menu button and compact headers with inline links only. Collapse only menus that have an opener. Preserve the dedicated song headers.
 - Individual pages under `posts/` and individual life-note pages under `life/` have separate public Giscus discussion threads, keyed by page pathname. Module landing pages do not create discussion threads.
 - Keep every lifestyle module landing filename in `lifeModulePages` in `assets/js/main.js`, including `art-reviews.html` and `reading.html`, so module pages do not accidentally receive article discussion threads.
 - `posts/` contains published HTML articles.
