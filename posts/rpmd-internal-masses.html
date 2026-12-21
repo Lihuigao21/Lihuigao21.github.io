@@ -25,7 +25,7 @@
         <p class="post-meta"><time datetime="2026-12-21">2026.12.21</time> · Harmonic and quartic oscillators</p>
       </header>
       <div class="post-content">
-        <nav class="series-nav" aria-label="Mass tuning in PIMD and RPMD"><a href="../series.html?series=mass-tuning">Series index</a><a href="staging-pimd-mass-tuning.html">I. Staging PIMD</a><a href="rpmd-internal-masses.html" aria-current="page">II. Internal masses</a></nav>
+        <nav class="series-nav" aria-label="Mass tuning in PIMD and RPMD"><a href="../series.html?series=mass-tuning">Series index</a><a href="staging-pimd-mass-tuning.html">I. Staging PIMD</a><a href="rpmd-internal-masses.html" aria-current="page">II. Internal masses</a><a href="eco-pimd-springs.html">III. Eco springs</a></nav>
         <p class="lead">Make the internal mode of a two-bead ring four times heavier. In a harmonic well, the centroid follows exactly the same trajectory as before. Add a quartic term and the change in its position correlation is easy to miss. At a lag of \(0.025\) it is about \(6.5\times10^{-15}\). Double the lag and the difference grows by a factor of almost 64. Why 64?</p>
         <p>In <a href="staging-pimd-mass-tuning.html#dynamics">Part I</a>, integrating out the momenta left the equilibrium distribution of bead positions unchanged. We could use the masses to make a sampler forget its starting point more quickly. In ring-polymer molecular dynamics (RPMD) we use the trajectory to approximate a quantum time correlation. Now we need to know where the masses enter the answer.</p>
         <p>There are two useful comparisons. First, hold the bead count fixed and measure the change caused by replacing the internal masses. Then use the quantum Kubo correlation as the reference and ask how much short-time accuracy survives. We can answer the first question with two beads. The second requires care with the limit of infinitely many beads.</p>
@@ -240,9 +240,9 @@ python figures.py</code></pre>
         <p>B. J. Braams and D. E. Manolopoulos, <a href="https://doi.org/10.1063/1.2357599">On the short-time limit of ring polymer molecular dynamics</a>, <em>J. Chem. Phys.</em> <strong>125</strong>, 124105 (2006). Equations (60)–(71) relate mass-matrix constraints to short-time derivatives. The curvature-variance expression above specializes the calculation to one common internal mass.</p>
         <p>M. Rossi, M. Ceriotti and D. E. Manolopoulos, <a href="https://doi.org/10.1063/1.4883861">How to remove the spurious resonances from ring polymer molecular dynamics</a>, <em>J. Chem. Phys.</em> <strong>140</strong>, 234116 (2014). Section II discusses the nonanalytic short-time terms. The numerical examples and weak-quartic convolution here are independent calculations.</p>
         <h2 id="mass-tuning-series-map">Mass tuning in PIMD and RPMD</h2>
-        <ol type="I"><li><a href="staging-pimd-mass-tuning.html">Why Staging PIMD Can Sample Faster</a></li><li><a href="rpmd-internal-masses.html">When Internal Masses Matter in RPMD</a></li></ol>
+        <ol type="I"><li><a href="staging-pimd-mass-tuning.html">Why Staging PIMD Can Sample Faster</a></li><li><a href="rpmd-internal-masses.html">When Internal Masses Matter in RPMD</a></li><li><a href="eco-pimd-springs.html">Fitting Ring-Polymer Springs to Quantum Fluctuations</a></li></ol>
       </div>
-      <nav class="post-nav" aria-label="Article navigation"><a href="staging-pimd-mass-tuning.html" rel="prev">Previous: Staging PIMD</a><a href="../series.html?series=mass-tuning">Series index</a></nav>
+      <nav class="post-nav" aria-label="Article navigation"><a href="staging-pimd-mass-tuning.html" rel="prev">Previous: Staging PIMD</a><a href="../series.html?series=mass-tuning">Series index</a><a href="eco-pimd-springs.html" rel="next">Next: Eco springs</a></nav>
     </article>
   </main>
   <footer class="site-footer"><p>&copy; <span id="year"></span> Lihui Gao. Built with GitHub Pages.</p><a href="#top">Back to top</a></footer>

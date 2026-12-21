@@ -3,7 +3,7 @@ window.SITE_SERIES = [
     id: "mass-tuning",
     title: "质量操控 PIMD/RPMD",
     label: "Mass Tuning in PIMD and RPMD",
-    description: "从 PIMD 的虚质量选择出发，讨论采样效率、RPMD 的短时精度，以及内模频率对振动光谱的影响。",
+    description: "从虚质量与弹簧矩阵出发，讨论 PIMD 的采样效率、RPMD 的短时精度和有限珠数下的量子涨落。",
   },
   {
     id: "mapping-rpmd",
@@ -86,6 +86,17 @@ window.SITE_SERIES = [
 ];
 
 window.SITE_ARTICLES = [
+  {
+    slug: "eco-pimd-springs",
+    title: "Mass Tuning III: Fitting Ring-Polymer Springs to Quantum Fluctuations",
+    path: "posts/eco-pimd-springs.html",
+    date: "2026-12-21",
+    dateText: "2026.12.21",
+    description: "A two-bead ring misses a quarter of the spread in a shallow harmonic well. Fit the Eco-PIMD springs and see how the frequency cutoff changes the links between beads.",
+    tags: ["PIMD", "Mass Tuning", "Eco-PIMD", "Harmonic Benchmark"],
+    series: "mass-tuning",
+    part: 3,
+  },
   {
     slug: "rpmd-internal-masses",
     title: "Mass Tuning II: When Internal Masses Matter in RPMD",

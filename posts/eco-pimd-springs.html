@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A two-bead ring misses a quarter of the spread in a shallow harmonic well. Fit the Eco-PIMD springs and see how the frequency cutoff changes the links between beads.">
+  <title>Mass Tuning III: Fitting Ring-Polymer Springs to Quantum Fluctuations | Lihui Gao</title>
+  <link rel="canonical" href="https://lihuigao21.github.io/posts/eco-pimd-springs.html">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/css/styles.css">
+  <style>@media (max-width: 420px) { .post-content table :is(th, td) { padding: 8px 4px } }</style>
+  <script>window.MathJax = { tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\\]"]] } };</script>
+  <script defer src="../assets/vendor/mathjax-3.2.2/es5/tex-chtml.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="../index.html" aria-label="Back to home"><span class="brand-mark">LG</span><span class="brand-name">Lihui Gao</span></a>
+    <button class="nav-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="site-nav"><span></span><span></span><span></span></button>
+    <nav class="site-nav" id="site-nav" aria-label="Main navigation"><a href="../index.html#articles">Articles</a><a href="../tags.html">Tags</a><a href="../series.html">Series</a><a href="../life.html">生活记录</a><a href="../index.html#archive">Archive</a><span class="contact-text">Contact: 23110190022@m.fudan.edu.cn</span><a href="https://github.com/Lihuigao21" target="_blank" rel="noreferrer">GitHub</a></nav>
+  </header>
+  <main id="top">
+    <article class="post">
+      <header class="post-header">
+        <p class="section-label">Mass Tuning in PIMD and RPMD · Part III</p>
+        <h1>Fitting Ring-Polymer Springs to Quantum Fluctuations</h1>
+        <p class="post-meta"><time datetime="2026-12-21">2026.12.21</time> · Economized path integrals</p>
+      </header>
+      <div class="post-content">
+        <nav class="series-nav" aria-label="Mass tuning in PIMD and RPMD"><a href="../series.html?series=mass-tuning">Series index</a><a href="staging-pimd-mass-tuning.html">I. Staging PIMD</a><a href="rpmd-internal-masses.html">II. Internal masses</a><a href="eco-pimd-springs.html" aria-current="page">III. Eco springs</a></nav>
+        <p class="lead">In a very shallow harmonic well, a two-bead ring misses a quarter of the mean squared spread of the quantum path. We could run a longer simulation or make the beads lighter. Either way, the missing quarter stays missing. Which part of the ring should we change?</p>
+        <p><a href="staging-pimd-mass-tuning.html#mass">Part I</a> gives the reason. The fictitious masses disappear when we integrate out the momenta. In <a href="rpmd-internal-masses.html#two-beads">Part II</a> we kept the springs fixed and saw the masses reappear in a time correlation. Here we keep the bead count fixed and change the springs themselves.</p>
+        <p>Zeng and Manolopoulos call their construction the <a href="https://doi.org/10.1063/5.0351653">economized (Eco) path integral</a>. A family of simple harmonic oscillators supplies the exact equilibrium data for the fit. We can do the entire calibration before the first force evaluation on a molecule.</p>
+
+        <h2 id="spread">What does the ring miss?</h2>
+        <p>For bead positions \(q_j\), let \(\bar q=P^{-1}\sum_j q_j\). Measure how far the beads spread around their own centroid by the mean squared radius of gyration</p>
+        <div class="math-block">\[
+          \begin{aligned}
+          R_g^2 &amp;= \left\langle\frac1P\sum_j(q_j-\bar q)^2\right\rangle\\
+          &amp;=\frac1P\sum_j\langle q_j^2\rangle-\langle\bar q^2\rangle .
+          \end{aligned}
+        \]</div>
+        <p>For a harmonic well \(V(q)=m\omega^2 q^2/2\), the centroid separates from every internal mode. Its Boltzmann factor is \(\exp(-\beta m\omega^2\bar q^2/2)\), so the last term is the classical variance. In the continuum path integral the first term is the quantum variance. With \(x=\beta\hbar\omega\), subtracting gives the target</p>
+        <div class="math-block">\[
+          R_\infty^2(\omega)=
+          \frac{\hbar}{2m\omega}\coth(x/2)
+          -\frac{1}{\beta m\omega^2}.
+        \]</div>
+        <p>As the well flattens, both variances diverge. Their difference stays finite. Measure squared distances in units of \(\beta\hbar^2/m\). Then</p>
+        <div class="math-block">\[
+          \begin{aligned}
+          g(x)&amp;=\frac{mR_\infty^2}{\beta\hbar^2}\\
+          &amp;=\frac{(x/2)\coth(x/2)-1}{x^2}\\
+          &amp;=\frac1{12}-\frac{x^2}{720}+O(x^4).
+          \end{aligned}
+        \]</div>
+        <p>The value at zero is a limit taken after subtracting the centroid. It is also a convenient test for any proposed spring matrix.</p>
+
+        <h2 id="frequencies">One physical frequency, several spring frequencies</h2>
+        <p>Write the spring energy as \(\mathbf q^T K\mathbf q/2\). Shifting the bead labels around the ring leaves the energy unchanged, so \(K\) is circulant. Reversing their order gives the same couplings in both directions. Translating the whole ring costs no spring energy, so \(K\mathbf 1=0\). The usual nearest-neighbor springs satisfy all three conditions. More distant couplings can satisfy them too.</p>
+        <p>These real symmetric matrices share the <a href="normal-mode-free-ring-polymer.html">same orthonormal Fourier basis</a> \(C\). Let \(Q=C^T\mathbf q\), with \(Q_0=\sqrt P\,\bar q\). Write the spring eigenvalues as \(m\nu_k^2\). Then</p>
+        <div class="math-block">\[
+          \begin{gathered}\nu_0=0,\quad \nu_k=\nu_{P-k},\\
+          \nu_k^{\rm Tr}=\frac{2P}{\beta\hbar}\sin\frac{\pi k}{P}.\end{gathered}
+        \]</div>
+        <p>The last expression is the Trotter choice. Keeping the first two symmetries leaves \(\lfloor P/2\rfloor\) independent positive spring frequencies. For eight beads the mode pairs are \((1,7),(2,6),(3,5)\), and mode 4 stands alone.</p>
+        <p>Here the bead weight uses \(\beta/P\) multiplying the <em>sum</em> of the bead energies. Part I absorbed the factor \(1/P\) into the potential. With the convention here, each internal mode in the physical oscillator has a Gaussian distribution with</p>
+        <div class="math-block">\[
+          \langle Q_k^2\rangle =
+          \frac{P}{\beta m(\omega^2+\nu_k^2)} .
+        \]</div>
+        <p>Orthogonality gives \(\sum_j(q_j-\bar q)^2=\sum_{k&gt;0}Q_k^2\). Define \(y_k=\beta\hbar\nu_k\). The finite ring therefore predicts</p>
+        <div class="math-block">\[
+          g_P(x)=\frac{mR_P^2}{\beta\hbar^2}
+          =\sum_{k=1}^{P-1}\frac{1}{x^2+y_k^2}.
+        \]</div>
+        <p>With two beads there is only one internal mode. At zero physical frequency the Trotter choice gives</p>
+        <div class="math-block">\[
+          y_1=4,\qquad \frac{g_2(0)}{g(0)}
+          =\frac{1/16}{1/12}=\frac34 .
+        \]</div>
+        <p>Reduce the spring eigenvalue by a quarter. The new frequency \(y_1=\sqrt{12}\) restores the missing spread at zero. Expanding the result shows what happens nearby.</p>
+        <div class="math-block">\[
+          \frac{1}{12+x^2}=\frac1{12}-\frac{x^2}{144}+O(x^4).
+        \]</div>
+        <p>The quadratic term is five times too large in magnitude. Matching a single point leaves the shape of the curve poorly constrained.</p>
+
+        <h2 id="fit">Fit the curve over a frequency interval</h2>
+        <p>Choose the largest physical frequency of interest, \(X=\beta\hbar\omega_{\max}\). As \(x\) runs from zero to \(X\), keep the same set of \(y_k\) for every oscillator. Equations (14)–(17) of the paper minimize the mean squared fractional error</p>
+        <div class="math-block">\[
+          s(\mathbf y)=\frac1X\int_0^X
+          \left[\frac{g_P(x)}{g(x)}-1\right]^2\,dx .
+        \]</div>
+        <p>The fit compares <strong>mean squared radii</strong>. Taking a square root before comparing them would change the objective. The same relative error applies to the harmonic energy shift because \(E_{\rm quantum}-E_{\rm classical}=m\omega^2R_\infty^2\), and the harmonic centroid virial estimate obeys the corresponding finite-ring identity.</p>
+        <details>
+          <summary>Why a few frequencies can represent many imaginary-time modes</summary>
+          <p>The partial fraction expansion of the hyperbolic cotangent gives</p>
+          <div class="math-block">\[
+            g(x)=2\sum_{n=1}^{\infty}\frac{1}{x^2+(2\pi n)^2}.
+          \]</div>
+          <p>Each positive Matsubara index contributes twice, once for a sine and once for a cosine. Every term in the omitted tail is positive. Simply truncating the sum loses all of that spread. Moving the finite set of frequencies changes how much spread each retained term contributes over the chosen interval. The fit only constrains the sum, so an optimized frequency need not coincide with any particular Matsubara frequency.</p>
+        </details>
+
+        <h2 id="eight">Eight beads and two choices of cutoff</h2>
+        <p>How much does the choice of \(X\) matter? I fitted the same eight-bead ring twice, first through \(x=8\) and then through \(x=12\). Each calculation started from the four distinct Trotter frequencies and counted them with multiplicities \(2,2,2,1\). The table gives the fitted \(y_k\) alongside the initial values, rounded to four decimals.</p>
+        <div class="table-scroll">
+          <table style="min-width:0">
+            <thead><tr><th scope="col">Mode</th><th scope="col">Trotter</th><th scope="col">Fit to 8</th><th scope="col">Fit to 12</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">1, 7</th><td>6.1229</td><td>7.2688</td><td>9.2331</td></tr>
+              <tr><th scope="row">2, 6</th><td>11.3137</td><td>10.5996</td><td>9.2331</td></tr>
+              <tr><th scope="row">3, 5</th><td>14.7821</td><td>10.5996</td><td>9.2331</td></tr>
+              <tr><th scope="row">4</th><td>16.0000</td><td>10.5996</td><td>9.2331</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <figure id="errors">
+          <img src="../assets/img/eco-springs.png" alt="The eight-bead Trotter error reaches minus 24 percent at x equal to 12. The two fits trade accuracy at low and high frequencies.">
+          <figcaption>Figure 1. Signed error \(100(g_P/g-1)\) in percent versus dimensionless physical frequency \(x=\beta\hbar\omega\). The dashed slate curve uses Trotter springs. The solid teal and dash-dotted orange curves use fits through 8 and 12, respectively. The shaded region lies outside the teal fit. The wider fit reduces the error near 12 at a cost within the original interval.</figcaption>
+        </figure>
+        <div class="table-scroll">
+          <table style="min-width:0">
+            <thead><tr><th scope="col">Springs</th><th scope="col">RMS [0, 8]</th><th scope="col">RMS [0, 12]</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Trotter</th><td>7.322%</td><td>12.604%</td></tr>
+              <tr><th scope="row">Fit to 8</th><td>1.109%</td><td>5.384%</td></tr>
+              <tr><th scope="row">Fit to 12</th><td>2.220%</td><td>4.276%</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Read down the first column of errors. Extending the fit doubles the RMS error on the original interval. Read across the last two rows and the reason becomes clear. The wider fit spends some of its accuracy on the upper end of the spectrum. Even there, an RMS error of 4.276% allows a pointwise error of about −12.06% at \(x=12\).</p>
+
+        <h2 id="matrix">What connects bead zero to bead four?</h2>
+        <p>The standard ring has no direct link between opposite beads. Take \(\omega_P=P/(\beta\hbar)\) and express each stiffness in units of \(m\omega_P^2\). An inverse Fourier transform gives the first row \(\kappa_n=K_{0n}/(m\omega_P^2)\).</p>
+        <div class="math-block">\[
+          \kappa_n
+          =\frac1P\sum_{k=0}^{P-1}
+          \left(\frac{y_k}{P}\right)^2
+          \cos\frac{2\pi kn}{P}.
+        \]</div>
+        <p>For the fit through 8, the first five entries are</p>
+        <div class="math-block">\[
+          \begin{aligned}
+          \kappa_0 &amp;=1.3036,\quad \kappa_1=-0.3838,\\
+          \kappa_2 &amp;=-0.2194,\quad \kappa_3=-0.0550,\\
+          \kappa_4 &amp;=+0.0131 .
+          \end{aligned}
+        \]</div>
+        <p>The remaining entries repeat the three intermediate values in reverse order. The small positive entry at distance four means the opposite pair contributes a repulsive term, since its pair stiffness is \(-K_{04}\). The whole ring remains stable. Its seven internal eigenvalues are positive and the row sums vanish.</p>
+        <p>The wider fit gives an especially simple picture. To the precision shown, all seven internal modes have the same \(y_*\). The matrix reduces to a multiple of the projector off the centroid,</p>
+        <div class="math-block">\[
+          K\simeq m\left(\frac{y_*}{\beta\hbar}\right)^2
+          \left(I-\frac{\mathbf 1\mathbf 1^T}{P}\right).
+        \]</div>
+        <p>Each bead now feels a restoring force proportional to its displacement from the centroid. The ring has gone from two neighbors per bead to equal coupling between every pair. In a normal-mode code we can implement either fit by replacing the spring frequencies directly. The physical force still comes from the original potential on each bead.</p>
+
+        <h2 id="dynamics">What does the fit say about dynamics?</h2>
+        <p>Give mode \(k\) a fictitious mass \(\mu_k\). Its harmonic propagation frequency becomes</p>
+        <div class="math-block">\[
+          \Omega_k^2=\frac{m}{\mu_k}(\omega^2+\nu_k^2).
+        \]</div>
+        <p>Every positive constant \(\mu_k\) gives the same fitted radius, yet each can move a peak in the <a href="trpmd-spurious-spectral-lines.html#rpmd">spectrum of the squared position</a>. The radius alone cannot select a real-time propagator.</p>
+        <p>Appendix A makes a separate choice for approximate elevated-temperature centroid dynamics. With \(\beta_e\) the inverse elevated temperature, the authors use \(\tilde\nu_k^2=(\beta_e/\beta)\nu_{k,e}^2\) to match the free spring weight, then set \(\mu_k=m(\tilde\nu_k/\Omega)^2\) to put all free internal modes at a common fast frequency. The physical potential still carries the target inverse temperature. The construction can use either Trotter or Eco springs.</p>
+        <p>For an anharmonic molecule the oscillator fit supplies a choice of springs. Check convergence with bead count for the actual observable. The harmonic error in Figure 1 gives no bound on an anharmonic energy or a real-time correlation.</p>
+
+        <h2 id="reproduce">Reproduce the eight-bead calculation</h2>
+        <p>Download <a href="../assets/code/eco-springs.py" download>eco-springs.py</a> and run <code>python eco-springs.py</code> with NumPy, SciPy and Matplotlib. The script prints the frequencies and matrix rows, regenerates Figure 1 and writes the <a href="../assets/code/eco-springs.csv" download>curve data</a>. The CSV contains \(x\), \(g(x)\) and the three signed percentage errors.</p>
+        <p>This independent example uses 128-point Gauss–Legendre quadrature for the fit and 32,768 uniform midpoints for each RMS check. SciPy fits nonnegative gaps between successive frequencies. The objective is nonconvex, so these are solutions from the stated starting point. A second check inverts the bead-space stiffness matrix and projects out the centroid at four physical frequencies.</p>
+        <p>Z. Zeng and D. E. Manolopoulos, <a href="https://doi.org/10.1063/5.0351653">Economized path integrals</a>, <em>J. Chem. Phys.</em> <strong>165</strong>, 134104 (2026). See <a href="https://arxiv.org/pdf/2607.06414#page=3">Section II, Eqs. (5)–(17)</a> for the spring symmetries and fitting objective, and <a href="https://arxiv.org/pdf/2607.06414#page=12">Appendix A</a> for mass scaling. The paper uses regularized Newton optimization and \(X=50\) in its Figure 1.</p>
+
+        <h2 id="mass-tuning-series-map">Mass tuning in PIMD and RPMD</h2>
+        <ol type="I"><li><a href="staging-pimd-mass-tuning.html">Why Staging PIMD Can Sample Faster</a></li><li><a href="rpmd-internal-masses.html">When Internal Masses Matter in RPMD</a></li><li><a href="eco-pimd-springs.html">Fitting Ring-Polymer Springs to Quantum Fluctuations</a></li></ol>
+      </div>
+      <nav class="post-nav" aria-label="Article navigation"><a href="rpmd-internal-masses.html" rel="prev">Previous: Internal masses</a><a href="../series.html?series=mass-tuning">Series index</a></nav>
+    </article>
+  </main>
+  <footer class="site-footer"><p>&copy; <span id="year"></span> Lihui Gao. Built with GitHub Pages.</p><a href="#top">Back to top</a></footer>
+  <script src="../assets/js/main.js"></script>
+</body>
+</html>
