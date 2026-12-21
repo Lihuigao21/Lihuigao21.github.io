@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Double the lag in a two-bead quartic oscillator and a change in internal mass has 64 times the effect on the position correlation. The reason lies in how the curvature varies across the ring.">
+  <title>Mass Tuning II: When Internal Masses Matter in RPMD | Lihui Gao</title>
+  <link rel="canonical" href="https://lihuigao21.github.io/posts/rpmd-internal-masses.html">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/css/styles.css">
+  <script>window.MathJax = { tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\\]"]] } };</script>
+  <script defer src="../assets/vendor/mathjax-3.2.2/es5/tex-chtml.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="../index.html" aria-label="Back to home"><span class="brand-mark">LG</span><span class="brand-name">Lihui Gao</span></a>
+    <button class="nav-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="site-nav"><span></span><span></span><span></span></button>
+    <nav class="site-nav" id="site-nav" aria-label="Main navigation"><a href="../index.html#articles">Articles</a><a href="../tags.html">Tags</a><a href="../series.html">Series</a><a href="../life.html">生活记录</a><a href="../index.html#archive">Archive</a><span class="contact-text">Contact: 23110190022@m.fudan.edu.cn</span><a href="https://github.com/Lihuigao21" target="_blank" rel="noreferrer">GitHub</a></nav>
+  </header>
+  <main id="top">
+    <article class="post">
+      <header class="post-header">
+        <p class="section-label">Mass Tuning in PIMD and RPMD · Part II</p>
+        <h1>When Internal Masses Matter in RPMD</h1>
+        <p class="post-meta"><time datetime="2026-12-21">2026.12.21</time> · Harmonic and quartic oscillators</p>
+      </header>
+      <div class="post-content">
+        <nav class="series-nav" aria-label="Mass tuning in PIMD and RPMD"><a href="../series.html?series=mass-tuning">Series index</a><a href="staging-pimd-mass-tuning.html">I. Staging PIMD</a><a href="rpmd-internal-masses.html" aria-current="page">II. Internal masses</a></nav>
+        <p class="lead">Make the internal mode of a two-bead ring four times heavier. In a harmonic well, the centroid follows exactly the same trajectory as before. Add a quartic term and the change in its position correlation is easy to miss. At a lag of \(0.025\) it is about \(6.5\times10^{-15}\). Double the lag and the difference grows by a factor of almost 64. Why 64?</p>
+        <p>In <a href="staging-pimd-mass-tuning.html#dynamics">Part I</a>, integrating out the momenta left the equilibrium distribution of bead positions unchanged. We could use the masses to make a sampler forget its starting point more quickly. In ring-polymer molecular dynamics (RPMD) we use the trajectory to approximate a quantum time correlation. Now we need to know where the masses enter the answer.</p>
+        <p>There are two useful comparisons. First, hold the bead count fixed and measure the change caused by replacing the internal masses. Then use the quantum Kubo correlation as the reference and ask how much short-time accuracy survives. We can answer the first question with two beads. The second requires care with the limit of infinitely many beads.</p>
+
+        <h2 id="two-beads">One change of mass, three measurements</h2>
+        <p>Use reduced units \(m=\hbar=\omega=1\), inverse temperature \(\beta=4\), and the potential</p>
+        <div class="math-block">\[
+          V(q)=\tfrac12 q^2+gq^4 .
+        \]</div>
+        <p>The harmonic oscillator has \(g=0\). For the direct anharmonic test take \(g=0.1\). Keep the spring energy fixed. In an orthonormal mode basis the centroid mass is one and every internal mass is \(r\). Standard RPMD has \(r=1\). Each trajectory starts from the canonical distribution for its own masses and then evolves without a thermostat.</p>
+        <p>For two beads write \(q_1=Q+d\) and \(q_2=Q-d\). The centroid \(Q\) measures translation of the pair and \(d\) measures half its signed separation. The <a href="ring-polymer-centroid-sidebands.html#two-beads">two-bead equations</a> at the temperature used here are</p>
+        <div class="math-block">\[
+          \begin{aligned}
+          \ddot Q &amp;= -Q-4gQ(Q^2+3d^2),\\
+          r\ddot d &amp;= -2d-4gd(3Q^2+d^2).
+          \end{aligned}
+        \]</div>
+        <p>At \(g=0\) the first equation closes on \(Q\). Give two trajectories the same initial centroid position and velocity, and they have the same \(Q(t)\) for all time, whatever happens to \(d\). Both the position and velocity Kubo correlations are \(\cos(t)/4\) in these units.</p>
+        <p>Now measure position squared. The <a href="rpmd-sho-correlation.html#rpmd-estimator">RPMD estimator</a> averages the observable over beads. For the pair this gives</p>
+        <div class="math-block">\[
+          A=\tfrac12(q_1^2+q_2^2)=Q^2+d^2 .
+        \]</div>
+        <p>Squaring the centroid would discard the entire \(d^2\) term. That term is where the harmonic oscillator reveals the mass change. The internal frequency is \(\sqrt{2/r}\), while its equilibrium variance stays at \(\langle d^2\rangle=1/8\). For \(r=4\) the shift in the autocorrelation of \(A\) starts at \(3t^2/64\). Direct propagation gives a coefficient of 0.04687499993, against the prediction 0.046875.</p>
+        <details>
+          <summary>How the harmonic coefficient follows from one Gaussian average</summary>
+          <p>The independent coordinates \(Q\) and \(d\) are Gaussian. In the difference between the two mass choices the centroid and disconnected terms cancel. The remaining fourth moment contributes twice the square of the internal covariance, so</p>
+          <div class="math-block">\[
+            \begin{aligned}
+             \Delta C_{AA}(t)&amp;=\tfrac1{32}\big[
+             \cos^2(\sqrt{2/r}\,t)\\[-2pt]
+             &amp;\hspace{8mm}{}-\cos^2(\sqrt{2}\,t)\big]\\
+             &amp;=\frac{1-r^{-1}}{16}t^2+O(t^4).
+            \end{aligned}
+          \]</div>
+        </details>
+
+        <h2 id="doubling">Double the lag</h2>
+        <p>The quartic term puts \(d^2\) directly into the centroid force. To see how fast this matters, let \(X\) be \(Q\), \(v=\dot Q\), or \(A\). Form the uncentered autocorrelation and its change at the same bead count \(P\),</p>
+        <div class="math-block">\[
+          \begin{aligned}
+          C^{P,r}_{XX}(t)&amp;=\langle X(0)X(t)\rangle_{P,r},\\
+          \Delta C_{XX}(t)&amp;=C^{P,r}_{XX}(t)-C^{P,1}_{XX}(t).
+          \end{aligned}
+        \]</div>
+        <p>We use \(qq\) for the position correlation estimated with \(Q\). Pairing the initial conditions lets us average the small trajectory differences directly. At \(r=4\), increasing the lag from 0.025 to 0.05 multiplies the magnitude of the position difference by <strong>63.94</strong>, the velocity difference by <strong>15.97</strong>, and the position-squared difference by <strong>3.99</strong>. The integration step stays fixed. These factors are close to \(2^6\), \(2^4\), and \(2^2\).</p>
+        <figure id="direct">
+          <div class="figure-grid">
+            <img src="../assets/img/rpmd-internal-masses/heavy.png" alt="At four times the internal mass, fitted slopes are 5.997 for position, 3.994 for velocity and 1.993 for position squared.">
+            <img src="../assets/img/rpmd-internal-masses/light.png" alt="At one quarter of the internal mass, the three fitted slopes are 5.992, 3.986 and 1.974.">
+          </div>
+          <figcaption>Figure 1. Direct two-bead propagation in the quartic well. Both axes are logarithmic. Blue circles show the absolute position difference from standard RPMD, orange squares the velocity difference, and green triangles the position-squared difference, all in reduced units. The labels give free slopes fitted to the four shaded lags, 0.025 through 0.1. Both mass changes give the same sequence of powers.</figcaption>
+        </figure>
+        <details>
+          <summary>How to resolve a difference of order \(10^{-15}\)</summary>
+          <p>In these coordinates the canonical density is proportional to \(e^{-\beta H_{\rm eff}}\), with \(u=\dot d\) and</p>
+          <div class="math-block">\[
+            \begin{aligned}
+              H_{\rm eff}={}&amp;\tfrac12(v^2+ru^2)+\tfrac12 Q^2+d^2\\
+              &amp;{}+g(Q^4+6Q^2d^2+d^4).
+            \end{aligned}
+          \]</div>
+          <p>The two position integrals use 32 Gauss–Legendre nodes each. Sign symmetry reduces the domains to \(0\le Q\le3.86\) and \(0\le d\le2.8\). The two independent standard normal variates use six Gauss–Hermite nodes each. Divide them by \(\sqrt\beta\) and \(\sqrt{\beta r}\) to obtain \(v\) and \(u\). The two mass choices share their position and standard normal nodes.</p>
+          <p>Accumulate increments with a fixed-step DOP853 scheme. For position, multiply the difference between the two centroid increments by the common \(Q(0)\) before quadrature. This avoids subtracting two separately accumulated correlations of order one. The trajectories use the full forces. No fitted power enters the propagation.</p>
+          <p>Halving the step from 0.0125 to 0.00625 changed the slopes by at most \(5.1\times10^{-6}\). Raising the numbers of position and velocity nodes from 24 and 5 to 32 and 6 changed them by less than \(6.0\times10^{-6}\). The fitted powers still contain higher-order terms over this finite lag interval.</p>
+        </details>
+
+        <h2 id="curvature">Why the centroid waits until sixth order</h2>
+        <p>The force contains \(d^2\) immediately, so why does the position correlation respond so late? The distinction is between the acceleration of one configuration and a derivative of an equilibrium correlation. Following <a href="https://doi.org/10.1063/1.2357599">Braams and Manolopoulos</a>, we use stationarity to move time derivatives from one factor to the other. For a smooth finite ring,</p>
+        <div class="math-block">\[
+          C_{XX}^{(2n)}(0)=(-1)^n\langle [X^{(n)}(0)]^2\rangle .
+        \]</div>
+        <p>Odd derivatives vanish by time reversal. The position variance is unchanged. The second derivative is \(-\langle v^2\rangle=-1/\beta\), fixed by the centroid mass. The fourth is \(\langle\ddot Q^2\rangle\). Spring forces cancel in the bead average, so \(\ddot Q=-\overline{V'(q)}\) depends only on positions. Its mean square is unchanged as well.</p>
+        <p>The sixth derivative brings in the time derivative of the force. Define \(h_j=V''(q_j)\) and let an overbar denote the mean over the \(P\) beads of a single ring. Then</p>
+        <div class="math-block">\[
+          \dddot Q=-\overline{h\dot q}
+          =-\bar h v-\overline{(h-\bar h)(\dot q-v)} .
+        \]</div>
+        <p>The first term uses only the centroid velocity. The second weights the internal velocities by the differences in local curvature. With identical curvature at every bead, those velocities cancel. The quantity that survives squaring and averaging is the <strong>variance of curvature within a ring</strong>.</p>
+        <div class="math-block" id="variance">\[
+          \Delta C_{qq}^{(6)}(0)=\frac{1-r^{-1}}{\beta}
+          \left\langle\overline{h^2}-\bar h^2\right\rangle .
+        \]</div>
+        <p>For the quartic well, \(h_j=1+12gq_j^2\). The curvature variance therefore scales with \((12g)^2\) times the within-ring variance of \(q^2\). This also predicts the sign. Changing \(r\) from 4 to \(1/4\) multiplies the leading difference by \(-4\). For the two-bead position correlation the measured coefficients of \(t^6\) are \(+2.65142\times10^{-5}\) and \(-1.06058\times10^{-4}\). The shift in the derivative enters the correlation as \(\Delta C_{qq}^{(6)}(0)t^6/6!\). This is the origin of the factor of 64.</p>
+        <details>
+          <summary>Projecting the velocities onto the centroid and internal modes</summary>
+          <p>Write \(c=(1,\ldots,1)^{\mathsf T}/\sqrt P\), \(\Pi=cc^{\mathsf T}\), and \(M=\Pi+r(I-\Pi)\). With the standard ring Hamiltonian at inverse temperature \(\beta/P\), the conditional velocity covariance is</p>
+          <div class="math-block">\[
+            \langle\dot q\dot q^{\mathsf T}\mid q\rangle
+            =\frac P\beta[\Pi+r^{-1}(I-\Pi)] .
+          \]</div>
+          <p>For any bead weights \(b_j\) depending only on positions, contract this matrix with \(b/P\) on both sides. The result is</p>
+          <div class="math-block">\[
+            \left\langle (\overline{b\dot q})^2\mid q\right\rangle
+            =\frac{1}{\beta}\left[\bar b^2+
+            \frac{\overline{b^2}-\bar b^2}{r}\right].
+          \]</div>
+          <p>Take \(b=h\) for the sixth position derivative. Take \(b=2q\) for the second derivative of the position-squared correlation, since \(\dot A=2\overline{q\dot q}\). Both derivatives carry a minus sign. Subtract the result at \(r=1\) to obtain the two shifts.</p>
+        </details>
+        <p>Velocity follows from \(C_{vv}=-C_{qq}''\), so its difference starts two powers earlier. For \(A\), the first derivative of the observable already contains internal velocities. The same projection gives</p>
+        <div class="math-block">\[
+          \Delta C_{AA}''(0)=\frac{4(1-r^{-1})}{\beta}
+          \left\langle\overline{q^2}-Q^2\right\rangle .
+        \]</div>
+        <p>Even the harmonic ring has a finite spread. This explains why a test using only its centroid position can miss a dynamical error that is already present in the second derivative of another observable.</p>
+
+        <h2 id="beads">Can more beads repair the error?</h2>
+        <p>Two beads make the coupling visible, but they give a poor approximation to the quantum equilibrium distribution at this temperature. We can separate that discretization error from the mass effect by following the sixth derivative as \(P\) increases. Here the reference is the quantum Kubo transform at the full coupling \(g=0.1\).</p>
+        <figure id="convergence">
+          <div class="figure-grid">
+            <img loading="lazy" src="../assets/img/rpmd-internal-masses/sixth.png" alt="As the bead count increases, the standard sixth derivative approaches the Kubo value of minus 0.681491. The two modified masses approach different limits above and below it.">
+            <img loading="lazy" src="../assets/img/rpmd-internal-masses/distance.png" alt="The standard absolute error decays quadratically in inverse bead count. The two mass shifts level off at about 0.0702 and 0.281.">
+          </div>
+          <figcaption>Figure 2. Sixth position derivative at zero lag and its absolute distance from the quantum value, in reduced units. Bead count doubles from 2 to 512. Blue circles use standard masses, orange squares heavier modes and green triangles lighter modes. The dashed line marks the Kubo value. The distance panel uses a logarithmic vertical scale. Only the standard sequence approaches zero.</figcaption>
+        </figure>
+        <p>The quantum value is \(-0.68149128\). At 512 beads, standard RPMD gives \(-0.68148492\), while the fourfold mass gives \(-0.61126261\). Extrapolating the last two bead counts in \(1/P^2\) leaves a shift of \(+0.07022483\). The <a href="#variance">curvature variance</a> evaluated from the quantum moments predicts the same shift. A finer imaginary-time discretization preserves the effect of the changed real-time masses.</p>
+        <details>
+          <summary>Two independent evaluations of the zero-time derivatives</summary>
+          <p>For the quantum benchmark, diagonalize the Hamiltonian in 128 oscillator states, forming \(q^4\) before truncating its matrix. Use the <a href="ordered-kubo-sho-correlations.html#splitting">Kubo spectral weights</a> with normalized Boltzmann probabilities \(p_i\) and gaps \(\omega_{ij}=E_j-E_i\),</p>
+          <div class="math-block">\[
+            \begin{aligned}
+              w_{ij}&amp;=\frac{p_i-p_j}{\beta\omega_{ij}},\qquad w_{ii}=p_i,\\
+              C_{XX,\mathrm K}^{(2n)}(0)&amp;=\sum_{ij}w_{ij}|X_{ij}|^2
+              (-\omega_{ij}^2)^n .
+            \end{aligned}
+          \]</div>
+          <p>For the ring, set \(\tau=\beta/P\) and use a symmetric short-time kernel on a grid from \(-7\) to 7,</p>
+          <div class="math-block">\[
+             \begin{aligned}
+               \log T(x,y)&amp;=\mathrm{const}-\frac{(x-y)^2}{2\tau}\\
+               &amp;\quad -\frac{\tau}{2}\big[V(x)+V(y)\big].
+             \end{aligned}
+          \]</div>
+          <p>The normalization is \(\mathrm{Tr}(T^P)\). For \(\langle\bar h^2\rangle\), insert the diagonal matrix of curvatures twice and average \(\mathrm{Tr}(hT^s hT^{P-s})\) over separations \(s=0,\ldots,P-1\), then divide by the normalization. The velocity projection gives the derivative without differentiating noisy trajectories.</p>
+          <p>The independent continuum check uses \(\langle q^4\rangle-C_{AA,\mathrm K}(0)\) for the mean within-ring variance of \(q^2\). Increasing the basis from 80 to 128 states changed the tested moments by less than \(8.4\times10^{-13}\). Refining the grid from 561 to 761 points at 2, 128, 256 and 512 beads changed them by less than \(1.5\times10^{-14}\).</p>
+        </details>
+
+        <h2 id="limits">How an even correlation acquires a cubic error</h2>
+        <p>We have found the first term that changes with mass. What is the first error already present in standard RPMD? It is tempting to continue the even Taylor series by one more term. That reasoning works for each finite ring. As <a href="https://doi.org/10.1063/1.4883861">Rossi, Ceriotti and Manolopoulos</a> point out, the range over which this expansion applies shrinks as we add faster modes.</p>
+        <p>Return to the harmonic oscillator and measure \(A=\overline{q^2}\). Write \(\delta C(t)=C(t)-C(0)\) so a small static bead error cannot hide the time dependence. For the standard ring subtract its own quadratic term as well, leaving</p>
+        <div class="math-block">\[
+          R_P(t)=\delta C_{AA}^{P,1}(t)
+          -\tfrac12 \left.\partial_t^2 C_{AA}^{P,1}\right|_0t^2 .
+        \]</div>
+        <p>Plot \(R_P(t)/t^3\) at positive times. A fourth-order remainder falls toward zero as the lag shrinks. A cubic remainder leaves a plateau. Both behaviors appear in the same time window.</p>
+        <figure id="harmonic-limit">
+          <div class="figure-grid">
+            <img loading="lazy" src="../assets/img/rpmd-internal-masses/remainder.png" alt="The harmonic remainder divided by the cube of the lag falls toward zero at 16 beads but becomes nearly flat near one sixth at 131072 beads.">
+            <img loading="lazy" src="../assets/img/rpmd-internal-masses/square.png" alt="The absolute error in the harmonic position-squared increment has slope 2.998 with standard masses and 2.001 with the heavier internal mass.">
+          </div>
+          <figcaption>Figure 3. Harmonic position squared. The first panel divides the standard ring remainder by the cube of the lag. Gray diamonds, green triangles, orange squares and blue circles denote 16, 128, 1,024 and 131,072 beads. The second compares the ring and quantum increments at 131,072 beads on log scales, for standard (blue) and fourfold (orange) masses. Shading marks the same four lags in both panels, from \(2^{-10}\) to \(2^{-7}\) in reduced units.</figcaption>
+        </figure>
+        <p>Fitting the undivided \(R_P\) in that window gives 3.99988 at 16 beads and 3.00008 at 131,072 beads. For every fixed \(P\), sufficiently short lags eventually recover a fourth power. Taking the continuum limit first gives an even, nonanalytic \(|t|^3\) contribution. The quantum oscillator has an analytic correlation. Its difference from the standard ring therefore inherits the cubic power. Changing the internal mass already spoils the quadratic term.</p>
+        <details>
+          <summary>The normal-mode sum behind the crossover</summary>
+          <p>Let \(\nu_k^2=1+[2P\sin(\pi k/P)/\beta]^2\) for \(0\le k\lt P\). Set \(r_0=1\), \(r_{k\ne0}=r\), and \(\Omega_k=\nu_k/\sqrt{r_k}\). The Gaussian fourth moment used for two beads now gives a sum of independent mode contributions,</p>
+          <div class="math-block">\[
+            \begin{aligned}
+              \delta C_{AA}^{P,r}(t)&amp;=-\frac{2}{\beta^2}
+                \sum_{k=0}^{P-1}\frac{\sin^2(\Omega_k t)}{\nu_k^4},\\
+              \delta C_{AA,\mathrm K}(t)&amp;=-\frac{2\langle q^2\rangle}{\beta}\sin^2 t,\\
+              \langle q^2\rangle&amp;=\tfrac12\coth(\beta/2).
+            \end{aligned}
+          \]</div>
+          <p>In the standard sum the fourth-order term from each mode is \(2t^4/(3\beta^2)\). Its coefficient grows linearly with \(P\) after summation. This is where expanding every mode first fails to give a finite fourth-order coefficient for the continuum ring. The <a href="ordered-kubo-sho-correlations.html#nonlinear">quantum square-position calculation</a> uses a centered operator. Taking increments removes the constant introduced by centering.</p>
+        </details>
+
+        <h2 id="weak">From a cubic force to seventh order</h2>
+        <p>In the quartic well the nonlinear part of the force is \(-4gq^3\). This gives a way to test a very small position error without subtracting two nearly equal position correlations. Let \(C_{33}\) be the autocorrelation of \(q^3\), represented on the ring by \(\overline{q^3}\). Applying the equation of motion at each end of the correlation gives the same identity for the quantum Kubo transform and for the ring,</p>
+        <div class="math-block">\[
+          (\partial_t^2+1)^2C_{qq}(t)=16g^2 C_{33}(t).
+        \]</div>
+        <p>In the continuum bead limit both descriptions have the same position variance and the same initial second derivative. Their odd initial derivatives vanish. We can therefore obtain the position error by integrating the error in \(C_{33}\) four times at leading order in time. Velocity needs two fewer integrations.</p>
+        <p>To isolate the leading weak-anharmonic contribution, write \(E_q=C_{qq}^{\infty,r}-C_{qq,\mathrm K}\) and define \(E_v\) analogously. We calculate the coefficients of \(g^2\) as \(g\to0^+\). The explicit factor \(g^2\) above means that only the harmonic \(C_{33}\) is needed on the right. Let \(D_{33}\) denote the ring value minus its Kubo counterpart at \(g=0\).</p>
+        <details id="convolution">
+          <summary>Evaluating the error with the full time kernel</summary>
+          <p>For positive lag the causal kernel of \((\partial_t^2+1)^2\) is \(G(u)=(\sin u-u\cos u)/2\). Write \(L_X(t)=\lim_{g\to0^+}E_X(t)/g^2\) for each weak-coupling coefficient. The zero initial data for the difference give</p>
+          <div class="math-block">\[
+             \begin{aligned}
+             L_q(t)
+               &amp;=16\int_0^t G(t-s)D_{33}(s)\,ds,\\
+             L_v(t)
+               &amp;=-16\int_0^t G''(t-s)D_{33}(s)\,ds.
+             \end{aligned}
+          \]</div>
+          <p>The harmonic operator \(q^3\) connects oscillator levels separated by one or three quanta. Summing their Kubo weights gives the quantum side. For the ring, write \(B_j(t)=\langle q_0(0)q_j(t)\rangle\) and \(\sigma^2=B_0(0)\). Gaussian factorization gives</p>
+          <div class="math-block">\[
+             C_{33}^{P,r}(t)=9\sigma^4\frac{\cos t}{\beta}
+             +\frac{6}{P}\sum_{j=0}^{P-1}B_j(t)^3 .
+          \]</div>
+          <p>A Fourier transform of the mode covariances evaluates all bead separations. We subtract the initial value on each side to suppress finite-bead offsets. The two initial values agree in the continuum limit. A 48-point Gauss–Legendre rule integrates the full kernels. Increasing the quadrature from 24 to 48 points at fixed \(P=131072\) changed the fitted slopes by less than \(2.2\times10^{-6}\).</p>
+        </details>
+        <figure id="kubo-errors">
+          <div class="figure-grid">
+            <img loading="lazy" src="../assets/img/rpmd-internal-masses/standard.png" alt="Standard RPMD gives slopes 2.997 for the cubic observable, 4.998 for the velocity error coefficient and 6.999 for position.">
+            <img loading="lazy" src="../assets/img/rpmd-internal-masses/modified.png" alt="Quadrupling the internal masses lowers those three slopes to 2.001, 4.001 and 6.000.">
+          </div>
+          <figcaption>Figure 4. Errors relative to Kubo at 131,072 beads. Green triangles give the magnitude of the harmonic cubic-observable error \(D_{33}\). Blue circles and orange squares give the magnitudes of the weak-quartic \(g^2\) coefficients for position and velocity. Both axes are logarithmic in reduced units. The four shaded lags give the fitted powers. The position and velocity powers both drop by one when the internal masses increase.</figcaption>
+        </figure>
+        <p>For standard masses, the measured power of \(D_{33}\) is 2.997. The kernel begins as \(G(u)\sim u^3/6\), so convolution adds four powers to give 6.999 for position. Its second derivative begins as \(u\), adding two powers to give 4.998 for velocity. With fourfold masses the corresponding powers are 2.001, 6.000 and 4.001. This comparison tests the weak-quartic coefficient. Figure 2 tests the sixth derivative at fixed \(g=0.1\).</p>
+
+        <h2 id="conclusion">What a mass choice preserves</h2>
+        <p>A harmonic position test gives every internal mass a perfect score. The same oscillator measured through \(q^2\) distinguishes those masses at second order. For an anharmonic centroid, the relevant diagnostic is how much the curvature varies from bead to bead. In the uniform rescaling considered here, any nonzero mean curvature variance selects \(r=1\) if we require the exact sixth position derivative in the continuum limit.</p>
+        <p>Part I asked how many independent samples a force evaluation can buy. For dynamics, a useful next question is which frequencies carry the error. The short-time derivatives constrain moments of the spectrum, but they cannot tell us where a spurious peak will appear.</p>
+
+        <h2 id="reproduce">Calculations and sources</h2>
+        <p><a href="../assets/code/rpmd-internal-masses/rpmd-short-time.zip" download>Download the scripts and numerical data</a>. Run <code>python audit.py</code> in the unpacked directory to check the stored results. To repeat the calculations, copy the four scripts into an empty directory and run the following commands there. The calculation uses NumPy and SciPy. Plotting also uses Matplotlib.</p>
+        <pre><code>python verify.py
+python weak.py
+python audit.py
+python figures.py</code></pre>
+        <p><a href="../assets/code/rpmd-internal-masses/verify.py">verify.py</a> propagates the two-bead ensembles, evaluates the equilibrium and spectral moments, and sums the harmonic modes. <a href="../assets/code/rpmd-internal-masses/weak.py">weak.py</a> evaluates the cubic correlations and response integrals. <a href="../assets/code/rpmd-internal-masses/audit.py">audit.py</a> independently fits the stored curves and checks the limiting derivatives. <a href="../assets/code/rpmd-internal-masses/figures.py">figures.py</a> redraws all panels.</p>
+        <p>B. J. Braams and D. E. Manolopoulos, <a href="https://doi.org/10.1063/1.2357599">On the short-time limit of ring polymer molecular dynamics</a>, <em>J. Chem. Phys.</em> <strong>125</strong>, 124105 (2006). Equations (60)–(71) relate mass-matrix constraints to short-time derivatives. The curvature-variance expression above specializes the calculation to one common internal mass.</p>
+        <p>M. Rossi, M. Ceriotti and D. E. Manolopoulos, <a href="https://doi.org/10.1063/1.4883861">How to remove the spurious resonances from ring polymer molecular dynamics</a>, <em>J. Chem. Phys.</em> <strong>140</strong>, 234116 (2014). Section II discusses the nonanalytic short-time terms. The numerical examples and weak-quartic convolution here are independent calculations.</p>
+        <h2 id="mass-tuning-series-map">Mass tuning in PIMD and RPMD</h2>
+        <ol type="I"><li><a href="staging-pimd-mass-tuning.html">Why Staging PIMD Can Sample Faster</a></li><li><a href="rpmd-internal-masses.html">When Internal Masses Matter in RPMD</a></li></ol>
+      </div>
+      <nav class="post-nav" aria-label="Article navigation"><a href="staging-pimd-mass-tuning.html" rel="prev">Previous: Staging PIMD</a><a href="../series.html?series=mass-tuning">Series index</a></nav>
+    </article>
+  </main>
+  <footer class="site-footer"><p>&copy; <span id="year"></span> Lihui Gao. Built with GitHub Pages.</p><a href="#top">Back to top</a></footer>
+  <script src="../assets/js/main.js"></script>
+</body>
+</html>

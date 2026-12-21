@@ -87,6 +87,17 @@ window.SITE_SERIES = [
 
 window.SITE_ARTICLES = [
   {
+    slug: "rpmd-internal-masses",
+    title: "Mass Tuning II: When Internal Masses Matter in RPMD",
+    path: "posts/rpmd-internal-masses.html",
+    date: "2026-12-21",
+    dateText: "2026.12.21",
+    description: "Double the lag in a two-bead quartic oscillator and a change in internal mass has 64 times the effect on the position correlation. The reason lies in how the curvature varies across the ring.",
+    tags: ["RPMD", "Mass Tuning", "Kubo Correlation", "Anharmonicity", "Model Calculation"],
+    series: "mass-tuning",
+    part: 2,
+  },
+  {
     slug: "staging-pimd-mass-tuning",
     title: "Mass Tuning I: Why Staging PIMD Can Sample Faster",
     path: "posts/staging-pimd-mass-tuning.html",

@@ -1,8 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
+    <loc>https://lihuigao21.github.io/posts/rpmd-internal-masses.html</loc>
+    <lastmod>2026-12-21</lastmod>
+  </url>
+  <url>
     <loc>https://lihuigao21.github.io/posts/staging-pimd-mass-tuning.html</loc>
-    <lastmod>2026-12-18</lastmod>
+    <lastmod>2026-12-21</lastmod>
   </url>
   <url>
     <loc>https://lihuigao21.github.io/posts/cmd-multiphonon-relaxation.html</loc>
@@ -114,7 +118,7 @@
   </url>
   <url>
     <loc>https://lihuigao21.github.io/</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-21</lastmod>
   </url>
   <url>
     <loc>https://lihuigao21.github.io/cognition.html</loc>
@@ -666,11 +670,11 @@
   </url>
   <url>
     <loc>https://lihuigao21.github.io/tags.html</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-21</lastmod>
   </url>
   <url>
     <loc>https://lihuigao21.github.io/series.html</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-21</lastmod>
   </url>
   <url>
     <loc>https://lihuigao21.github.io/posts/hefeinamd-training-hands-on-workflow.html</loc>

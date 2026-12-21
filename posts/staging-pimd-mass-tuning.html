@@ -26,7 +26,7 @@
         <p class="post-meta"><time datetime="2026-12-18">2026.12.18</time> · Reading Tuckerman et al. (1993)</p>
       </header>
       <div class="post-content">
-        <nav class="series-nav" aria-label="Mass tuning in PIMD and RPMD"><a href="../series.html?series=mass-tuning">Series index</a><a href="staging-pimd-mass-tuning.html" aria-current="page">I. Staging PIMD</a></nav>
+        <nav class="series-nav" aria-label="Mass tuning in PIMD and RPMD"><a href="../series.html?series=mass-tuning">Series index</a><a href="staging-pimd-mass-tuning.html" aria-current="page">I. Staging PIMD</a><a href="rpmd-internal-masses.html">II. Internal masses</a></nav>
         <p class="lead">If the fastest spring in a ring polymer limits the time step, why not give it a heavier mass? In a 1993 test, Tuckerman and coauthors changed how they assigned masses. Their more efficient sampler used <em>half</em> the outer time step. What, then, did they gain?</p>
         <p>There are two uses for a ring-polymer trajectory. In path-integral molecular dynamics (PIMD), I might want the equilibrium size of a quantum particle’s path. The order in which I visit configurations matters for the uncertainty of my average. In ring-polymer molecular dynamics (RPMD), I might want to know how strongly the position at one time predicts the position a picosecond later. The ordering and timing of the configurations now enter the answer itself.</p>
         <p>This series asks how far we can exploit the freedom to choose masses in each setting. We start with <a href="https://doi.org/10.1063/1.465188">the staging algorithm of Tuckerman, Berne, Martyna and Klein</a>. The questions for RPMD will be which short-time properties fix a mass, and what happens to a spectrum when we move an internal frequency.</p>
@@ -153,15 +153,15 @@
           \langle q(0)q(t)\rangle_\mu
           =\frac{\cos(\sqrt{K/\mu}\,t)}{\beta K} .
         \]</div>
-        <p>Every mass gives the same intercept. The initial curvature is \(-1/(\beta\mu)\). In a harmonic well, the ring-polymer centroid decouples from the internal modes. A linear position measurement follows only the centroid. This suggests a sharper question for RPMD. If we keep the centroid mass fixed, <em>which observables can detect that the internal masses have changed, and at what order in time?</em></p>
+        <p>Every mass gives the same intercept. The initial curvature is \(-1/(\beta\mu)\). In a harmonic well, the ring-polymer centroid decouples from the internal modes. A linear position measurement follows only the centroid. This suggests a sharper question for RPMD. If we keep the centroid mass fixed, <a href="rpmd-internal-masses.html"><em>which observables can detect that the internal masses have changed, and at what order in time?</em></a></p>
 
         <h2 id="sources">Paper and calculation</h2>
         <p>M. E. Tuckerman, B. J. Berne, G. J. Martyna and M. L. Klein, <a href="https://doi.org/10.1063/1.465188">Efficient molecular dynamics and hybrid Monte Carlo algorithms for path integrals</a>, <em>J. Chem. Phys.</em> <strong>99</strong>, 2796–2808 (1993). See Secs. II A–C for staging, integration and mass selection, Sec. III for step sizes, and Sec. IV A for the oscillator comparison.</p>
         <p>The <a href="../assets/js/staging-pimd-mass-tuning.js">two-mode calculator</a> evaluates the expressions in Fig. 1 directly. From the website repository root, run <code>node assets/js/staging-pimd-mass-tuning.js</code> to print all three choices.</p>
         <h2 id="mass-tuning-series-map">Mass tuning in PIMD and RPMD</h2>
-        <ol type="I"><li><a href="staging-pimd-mass-tuning.html">Why Staging PIMD Can Sample Faster</a></li></ol>
+        <ol type="I"><li><a href="staging-pimd-mass-tuning.html">Why Staging PIMD Can Sample Faster</a></li><li><a href="rpmd-internal-masses.html">When Internal Masses Matter in RPMD</a></li></ol>
       </div>
-      <nav class="post-nav" aria-label="Article navigation"><a href="../series.html?series=mass-tuning">Series index</a><a href="../index.html#articles">Latest articles</a></nav>
+      <nav class="post-nav" aria-label="Article navigation"><a href="../series.html?series=mass-tuning">Series index</a><a href="rpmd-internal-masses.html" rel="next">Next: Internal masses in RPMD</a></nav>
     </article>
   </main>
   <footer class="site-footer"><p>&copy; <span id="year"></span> Lihui Gao. Built with GitHub Pages.</p><a href="#top">Back to top</a></footer>
