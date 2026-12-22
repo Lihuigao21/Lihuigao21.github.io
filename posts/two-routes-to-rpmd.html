@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Why does the nuclear mass appear twice? Follow the equilibrium and Matsubara routes to RPMD, then test whether fixing the frequencies restores the response.">
+    <title>PIMD X: Two Routes to RPMD | Lihui Gao</title>
+    <link rel="canonical" href="https://lihuigao21.github.io/posts/two-routes-to-rpmd.html">
+    <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../assets/css/styles.css">
+    <script>window.MathJax = { tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\\]"]] } };</script>
+    <script defer src="../assets/vendor/mathjax-3.2.2/es5/tex-chtml.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="../index.html" aria-label="Back to home"><span class="brand-mark">LG</span><span class="brand-name">Lihui Gao</span></a>
+      <button class="nav-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="site-nav"><span></span><span></span><span></span></button>
+      <nav class="site-nav" id="site-nav" aria-label="Main navigation"><a href="../index.html#articles">Articles</a><a href="../tags.html">Tags</a><a href="../series.html">Series</a><a href="../life.html">生活记录</a><a href="../index.html#archive">Archive</a><span class="contact-text">Contact: 23110190022@m.fudan.edu.cn</span><a href="https://github.com/Lihuigao21" target="_blank" rel="noreferrer">GitHub</a></nav>
+    </header>
+    <main id="top">
+      <article class="post">
+        <header class="post-header">
+          <p class="section-label">PIMD Series - Part X</p>
+          <h1>Two Routes to RPMD</h1>
+          <p class="post-meta">2026.12.22 - PIMD / RPMD / Matsubara</p>
+        </header>
+        <div class="post-content">
+          <nav class="series-nav" aria-label="PIMD series navigation">
+            <a href="pimd-ring-polymer-basics.html">I. Ring-Polymer Basics</a>
+            <a href="pimd-nvt-gle-piglet.html">II. NVT and GLE</a>
+            <a href="cayley-transform-ring-polymer.html">III. Cayley Stability</a>
+            <a href="pimc-sho-metropolis.html">IV. PIMC Sampling</a>
+            <a href="rpmd-sho-correlation.html">V. From PIMD to RPMD</a>
+            <a href="normal-mode-free-ring-polymer.html">VI. Normal-Mode Free Propagation</a>
+            <a href="trpmd-spurious-spectral-lines.html">VII. TRPMD and Spurious Lines</a>
+            <a href="trpmd-anharmonic-position-spectrum.html">VIII. Anharmonic Spectra</a>
+            <a href="bead-fourier-path-integrals.html">IX. Bead–Fourier</a>
+            <a href="two-routes-to-rpmd.html" aria-current="page">X. Two Routes to RPMD</a>
+          </nav>
+
+          <p class="lead">In the ring-polymer Hamiltonian the nuclear mass appears twice. It sets the strength of the springs between beads, and it sets the inertia of each bead. Change the first mass and a proton spreads over a different distance. Change the second and the equilibrium distribution of the entire ring stays the same. Why, then, do we give both masses the same value when we start the clock?</p>
+
+          <p><a href="rpmd-sho-correlation.html">Part V</a> started that clock and got the harmonic position correlation exactly right. <a href="trpmd-spurious-spectral-lines.html">Part VII</a> squared the position and found extra spectral lines in the same well. <a href="bead-fourier-path-integrals.html">Part IX</a> asked how accurately a finite path represents equilibrium. Here we can give the path unlimited resolution and still have to decide how it should move.</p>
+          <p>We will arrive at ring-polymer molecular dynamics (RPMD) twice. Starting with the partition function, we can see where we have to <em>choose</em> a dynamics. Starting with a quantum time correlation, we can identify the term we <em>discard</em> to obtain that same dynamics. The difference becomes measurable when we try to move the extra lines back to the physical frequency.</p>
+
+          <h2 id="target">1. What should the trajectory predict?</h2>
+          <p>Take one distinguishable particle with \(\hat H=\hat p^2/(2m)+V(\hat q)\). Let \(A\) and \(B\) be functions of position. Equilibrate the system in a weak static field, so that the Hamiltonian is \(\hat H-f\hat A\). Switch the field off at \(t=0\) and measure \(B\). To first order in \(f\), the departure from the field-free equilibrium value is</p>
+          <div class="math-block">\[
+            \langle B(t)\rangle_f-\langle B\rangle_0
+            =\beta f\,C^K_{\delta A\,\delta B}(t)+O(f^2),
+            \qquad \delta A=\hat A-\langle A\rangle_0 .
+          \]</div>
+          <p>Here \(\beta=1/(k_{\rm B}T)\), and the subscript \(f\) specifies the preparation. After release, the system evolves under \(\hat H\). Differentiating the initial exponential with respect to \(f\) inserts \(\hat A\) at every possible imaginary time. Differentiating the normalization subtracts the product of the means. This gives the connected form of the following Kubo transform</p>
+          <div class="math-block">\[
+            \begin{aligned}
+            C^K_{AB}(t)&=\frac{1}{\beta Z}\int_0^\beta d\lambda\,
+              \mathrm{Tr}\!\left[e^{-(\beta-\lambda)\hat H}
+                \hat A e^{-\lambda\hat H}\hat B(t)\right],\\
+            \hat B(t)&=e^{i\hat Ht/\hbar}\hat B e^{-i\hat Ht/\hbar},
+            \qquad Z=\mathrm{Tr}\,e^{-\beta\hat H}.
+            \end{aligned}
+          \]</div>
+          <p>A stationary ensemble passes the test with \(A=1\). Every \(B\) keeps its equilibrium mean. Even a rule that freezes every configuration passes that test. A field coupled to \(q\) displaces the center of the distribution. A field coupled to \(q^2\) changes its width. Watching the center return and watching the width oscillate are two distinct tests of the propagator.</p>
+
+          <h2 id="statics">2. Route I. Start with the partition function</h2>
+          <h3>Where the first mass enters</h3>
+          <p>Use \(P\) beads, \(\beta_P=\beta/P\), and \(\omega_P=1/(\beta_P\hbar)\). In the coordinate trace the free-particle kernel for one slice is</p>
+          <div class="math-block">\[
+            \langle q'|e^{-\beta_P\hat p^2/(2m)}|q\rangle
+            =\sqrt{\frac{m}{2\pi\beta_P\hbar^2}}\,
+              e^{-m(q'-q)^2/(2\beta_P\hbar^2)} .
+          \]</div>
+          <p>Closing the trace with \(q_{P+1}=q_1\) gives the primitive path integral of <a href="pimd-ring-polymer-basics.html">Part I</a>, with \(Z=\lim_{P\to\infty}Z_P\).</p>
+          <div class="math-block">\[
+            \begin{aligned}
+            Z_P&=\left(\frac{m}{2\pi\beta_P\hbar^2}\right)^{P/2}
+                 \int d\mathbf q\,e^{-\beta_P U_P(\mathbf q)},\\
+            U_P&=\sum_{j=1}^P\left[
+            \frac{m\omega_P^2}{2}(q_{j+1}-q_j)^2+V(q_j)\right].
+            \end{aligned}
+          \]</div>
+          <p>The quantum kinetic operator has already done its work. It determines the link width and the prefactor. At this point we could sample coordinates by <a href="pimc-sho-metropolis.html">Monte Carlo</a>. There is no bead velocity to specify.</p>
+
+          <h3>Where the second mass enters</h3>
+          <p>To use molecular dynamics, multiply the integrand by a normalized Gaussian integral. For any constant, symmetric positive definite matrix \(\mathbf M\),</p>
+          <div class="math-block">\[
+            1=\frac{(\beta_P/2\pi)^{P/2}}{\sqrt{\det\mathbf M}}
+               \int d\mathbf p\,
+                 e^{-\beta_P\mathbf p^{\mathsf T}\mathbf M^{-1}\mathbf p/2}.
+          \]</div>
+          <p>We have a family of auxiliary Hamiltonians,</p>
+          <div class="math-block">\[
+             H_{\mathbf M}=\tfrac12\mathbf p^{\mathsf T}\mathbf M^{-1}\mathbf p+U_P .
+          \]</div>
+          <p>All give the same normalized distribution of <em>all</em> bead coordinates at fixed \(P\). Their momentum distributions differ. The determinant matters for an absolute partition function, and a coordinate-dependent mass would also change the coordinate weight without compensation. <a href="staging-pimd-mass-tuning.html">Mass Tuning I</a> exploits this freedom to sample faster.</p>
+
+          <h3>What is already exact at zero time?</h3>
+          <p>Define \(A_P=P^{-1}\sum_j A(q_j)\) and similarly for \(B_P\). At \(t=0\), the integral over \(\lambda\) becomes an average over bead separations. The trace is cyclic, so we can also average the starting bead. The two sums then factor on each path.</p>
+          <div class="math-block">\[
+            \begin{aligned}
+            C^K_{AB}(0)
+            &=\lim_{P\to\infty}\frac{1}{P^2}
+              \sum_{j,k=1}^{P}\langle A(q_j)B(q_{j+k})\rangle_P\\
+            &=\lim_{P\to\infty}\langle A_P B_P\rangle_P .
+            \end{aligned}
+          \]</div>
+          <p>Indices wrap around the ring. For \(A=B=q\) this gives the mean square centroid. A measurement of \(\langle\hat q^2\rangle\) instead uses the mean of \(P^{-1}\sum_j q_j^2\). Both estimates can be exact for their own targets. Their difference is the mean squared radius of gyration.</p>
+
+          <h3>The dynamical choice</h3>
+          <p>Choose \(\mathbf M=m\mathbf I\), call the resulting Hamiltonian \(H_{\rm RP}\), draw initial conditions from its canonical distribution at \(\beta_P\), and propagate each sample without a thermostat.</p>
+          <div class="math-block">\[
+            \dot q_j=p_j/m,\qquad
+            \dot p_j=-V'(q_j)-m\omega_P^2(2q_j-q_{j-1}-q_{j+1}).
+          \]</div>
+          <p>Now make the <a href="https://doi.org/10.1063/1.1777575">Craig–Manolopoulos proposal</a>. Carry the second bead average forward along this classical flow.</p>
+          <div class="math-block">\[
+            \boxed{C^K_{AB}(t)\ \approx\
+            \lim_{P\to\infty}\left\langle
+               A_P(\mathbf q_0) B_P(\mathbf q_t)
+            \right\rangle_{\beta_P,H_{\rm RP}}}
+            \tag{1}
+          \]</div>
+          <p>The trace fixed the left endpoint of this curve. The continuation to positive time is the new hypothesis. Increasing \(P\) removes the imaginary-time discretization error while leaving that hypothesis in place.</p>
+
+          <h3>How much does a short-time measurement determine?</h3>
+          <p>In a harmonic well \(V(q)=m\omega_0^2q^2/2\), the springs cancel from the centroid force. Give the normalized centroid mode an auxiliary mass \(\mu_0\). The physical centroid \(\bar q\) obeys \(\mu_0\ddot{\bar q}=-m\omega_0^2\bar q\), so</p>
+          <div class="math-block">\[
+            \langle\bar q(0)\bar q(t)\rangle
+             =\frac{\cos(\omega_0\sqrt{m/\mu_0}\,t)}
+                    {\beta m\omega_0^2}.
+          \]</div>
+          <p>The exact Kubo curvature is \(-1/(\beta m)\). It fixes \(\mu_0=m\) and leaves every decoupled internal mass undetermined. This is why the successful position test in Part V could never validate the internal dynamics.</p>
+          <p>For a general smooth position function \(A\), stationarity gives \(C''(0)=-\langle\dot A_P^2\rangle\) for the auxiliary autocorrelation. Use \(\dot A_P=\mathbf g^{\mathsf T}\mathbf M^{-1}\mathbf p/P\), with \(g_j=A'(q_j)\), and integrate out the momenta. Compare this with the quantum double commutator.</p>
+          <div class="math-block">\[
+            \begin{aligned}
+              -C_{\mathbf M,AA}''(0)
+              &=\frac{1}{\beta P}\left\langle
+                \mathbf g^{\mathsf T}\mathbf M^{-1}\mathbf g\right\rangle_P,\\
+              -{C^K_{AA}}''(0)
+              &=\frac{\langle[\hat A,[\hat H,\hat A]]\rangle}{\beta\hbar^2}
+                =\frac{\langle A'(\hat q)^2\rangle}{\beta m}.
+            \end{aligned}
+          \]</div>
+          <p>Requiring the quadratic form to match for arbitrary gradients selects \(\mathbf M=m\mathbf I\) in this class. For \(A=q^2\), the gradient already probes every bead. This is a dynamical reason to favor the standard mass, with a precise scope. <a href="https://doi.org/10.1063/1.2357599">Braams and Manolopoulos, Eqs. 69–71</a>, develop the general condition. <a href="rpmd-internal-masses.html">Mass Tuning II</a> follows the later onset of mass sensitivity for a linear observable in an anharmonic well.</p>
+
+          <h2 id="dynamics">3. Route II. Keep real time inside the trace</h2>
+          <p>Return to the field-release experiment. The same \(\hat H\) sets both the preparation and the subsequent motion. We can keep both pieces through the change of representation, then ask which approximation produces Eq. (1).</p>
+
+          <h3>Phase space comes before classical trajectories</h3>
+          <p>Write \(\hat K_A=(\beta Z)^{-1}\int_0^\beta e^{-(\beta-\lambda)\hat H}\hat A e^{-\lambda\hat H}\,d\lambda\). The Weyl trace identity gives</p>
+          <div class="math-block">\[
+            C^K_{AB}(t)=\int\frac{dq\,dp}{2\pi\hbar}\,
+              [\hat K_A]_W(q,p)\,e^{t\mathcal L_Q}B_W(q,p).
+          \]</div>
+          <p>This is exact. For a smooth potential the Moyal generator acting on observables has the formal expansion</p>
+          <div class="math-block">\[
+            \mathcal L_Q=\frac{p}{m}\partial_q - V'(q)\partial_p
+                 +\frac{\hbar^2}{24}V'''(q)\partial_p^3+\cdots .
+          \]</div>
+          <p>A deterministic trajectory moves an observable by a first-order derivative along a vector field. The third derivative already obstructs that interpretation for a general potential. Keeping only the first derivatives gives the classical Wigner or LSC-IVR approximation. As <a href="matsubara-lscivr-phase-space.html">Matsubara I</a> shows, this truncation generally fails to preserve the Wigner thermal weight in an anharmonic well.</p>
+
+          <h3>Resolve the imaginary-time path first</h3>
+          <p>Instead, split the thermal trace into \(P\) slices while retaining the forward and backward real-time propagators. Inserting cancelling propagator pairs lets each slice carry a copy of the real-time evolution. Cyclic averaging distributes the operator insertions over the ring. At each slice take the midpoint of the forward and backward coordinates as \(q_j\), and Fourier transform their difference to \(p_j\). For position operators this gives the exact limiting form</p>
+          <div class="math-block">\[
+            C^K_{AB}(t)=\lim_{P\to\infty}
+            \int d\mathbf q\,d\mathbf p\,
+              W_P(\mathbf p,\mathbf q)\,A_P(\mathbf q)\,
+              e^{t\mathcal L^{(P)}_Q} B_P(\mathbf q).
+          \]</div>
+          <p>Here \(W_P\) includes the trace normalization and the Fourier factors. The momenta now have a specific origin in the two branches of quantum propagation. We have never inserted the arbitrary Gaussian of Route I. The generator still contains the higher derivatives on all the copies. The <a href="matsubara-matrix-correlation.html#cyclic">cyclic trace</a> and <a href="matsubara-matrix-correlation.html#wigner">difference-coordinate transform</a> are worked out in the scalar column of Matsubara IV.</p>
+
+          <p>For clarity use imaginary time \(\tau\) in units of time, with period \(\beta\hbar\). Keep \(M=2K+1\) smooth modes. The italic \(M\) counts modes, while bold \(\mathbf M\) in Route I was a mass matrix. Write</p>
+          <div class="math-block">\[
+            \begin{aligned}
+              \nu_n&=\frac{2\pi n}{\beta\hbar},\qquad -K\le n\le K,\\
+              q_M(\tau)&=Q_0+\sqrt{2}\sum_{n=1}^K
+               [Q_n\sin(\nu_n\tau)+Q_{-n}\cos(\nu_n\tau)],\\
+              F_M(\mathbf Q)&=\frac{1}{\beta\hbar}
+                 \int_0^{\beta\hbar}F(q_M(\tau))\,d\tau .
+            \end{aligned}
+          \]</div>
+          <p>Use the last line for \(A_M\), \(B_M\), and the physical potential average \(V_M\). In particular \(Q_0=\bar q\). Frequency \(\nu_n\) labels variation <em>around the imaginary-time loop</em>. No real-time frequency has been assigned to \(Q_n\).</p>
+
+          <h3>First approximation. Decouple the smooth modes</h3>
+          <p>In the exact generator the retained modes couple to the remaining, rougher modes. The Matsubara approximation drops that coupling. Why does the resulting dynamics become classical? With the path amplitudes normalized as above, the retained generator has the following large-\(P\) form. The arrows specify which factor is differentiated.</p>
+          <div class="math-block">\[
+            \begin{aligned}
+            \mathcal L_{M,P}
+            &=\frac{\mathbf P}{m}\cdot\nabla_Q
+              - V_M\,\frac{2P}{\hbar}
+                 \sin\!\left(\frac{\hbar}{2P}
+                 \overleftarrow{\nabla}_{Q}\cdot\overrightarrow{\nabla}_{P}\right)\\
+            &=\frac{\mathbf P}{m}\cdot\nabla_Q
+              -\nabla_Q V_M\cdot\nabla_P+O((\hbar/P)^2).
+            \end{aligned}
+          \]</div>
+          <p>Here \(\mathbf P\) denotes mode momenta and the scalar \(P\) counts beads. For fixed \(M\) the derivatives on the smooth subspace stay bounded in this scaling. Sending \(P\) to infinity leaves a first-order generator. Applying this argument to all \(P\) modes at once would lose the very assumption that made it work. See <a href="https://arxiv.org/pdf/1504.02227#page=9">Hele et al., Eqs. 76–77</a>.</p>
+          <div class="math-block">\[
+            \boxed{
+            H_M=\sum_{n=-K}^K\frac{P_n^2}{2m}+V_M,\qquad
+            \dot Q_n=P_n/m,\qquad \dot P_n=-\partial_{Q_n}V_M .}
+          \]</div>
+          <p><strong>There is no spring force in these equations.</strong> The particle mass entered through the quantum generator. Increasing the retained mode count can test convergence within this approximation. It gives no general proof of exact quantum dynamics at positive time. We can now run ordinary real trajectories, but we still need to know how much each trajectory counts.</p>
+
+          <h3>Where did the springs go?</h3>
+          <p>In the transformed thermal kernel, adjacent points on the smooth path differ by its imaginary-time derivative times the slice duration. The Fourier transform of the displaced Gaussian leaves a phase proportional to the momentum paired with that derivative. With the sine and cosine convention above, define the antisymmetric matrix \(D\) by \((D\mathbf Q)_n=\nu_nQ_{-n}\). Then \(D^2\mathbf Q\) has components \(-\nu_n^2Q_n\), and</p>
+          <div class="math-block">\[
+            \begin{aligned}
+            \theta_M&=\mathbf P^{\mathsf T}D\mathbf Q
+                    =\sum_n P_n\nu_n Q_{-n},\\
+            W_M&=\exp[-\beta(H_M-i\theta_M)],\\
+            C^{[M]}_{AB}(t)&=
+              \frac{\int d\mathbf P\,d\mathbf Q\,W_M A_M(\mathbf Q)
+                    e^{t\mathcal L_M} B_M(\mathbf Q)}
+                   {\int d\mathbf P\,d\mathbf Q\,W_M}.
+            \end{aligned}
+          \]</div>
+          <p>The <a href="matsubara-matrix-correlation.html#gaussian">Gaussian integration</a> gives this phase, and the <a href="matsubara-quartic-benchmark.html">quartic example</a> shows the resulting cancellations in a numerical average. We can check stationarity directly.</p>
+          <div class="math-block">\[
+            \dot\theta_M=-(\nabla V_M)^{\mathsf T}D\mathbf Q
+                   +\mathbf P^{\mathsf T}D\mathbf P/m=0 .
+          \]</div>
+          <p>The second term vanishes by antisymmetry. The first is minus the change of the path-averaged potential when we translate the origin of imaginary time. Integrating over a full period makes that change zero. The trajectories conserve both \(H_M\) and \(\theta_M\), hence the full complex thermal weight. This is how the distinction between statistical weight and generator appears inside one derivation.</p>
+
+          <h2 id="meeting">4. How the two routes meet</h2>
+          <p>Complete the square in the momentum. Set \(\boldsymbol\Pi=\mathbf P-imD\mathbf Q\). A direct expansion gives</p>
+          <div class="math-block">\[
+            \begin{aligned}
+            H_M-i\theta_M
+            &=\frac{\boldsymbol\Pi^{\mathsf T}\boldsymbol\Pi}{2m}
+              +V_M+\frac{m}{2}|D\mathbf Q|^2\\
+            &=\sum_n\left[\frac{\Pi_n^2}{2m}
+              +\frac{m\nu_n^2}{2}Q_n^2\right]+V_M
+              \equiv R_M .
+            \end{aligned}
+          \]</div>
+          <p>The last term in the first line is the spring energy. At zero time the Gaussian momentum contours can be moved onto the real axes. At positive time the propagated observable also depends on the shifted momenta. For a general potential a free contour shift at finite time has no such guarantee.</p>
+
+          <h3>Transform the equations, too</h3>
+          <p>Substitute \(\mathbf P=\boldsymbol\Pi+imD\mathbf Q\) in \(\dot{\mathbf Q}\) and differentiate the definition of \(\boldsymbol\Pi\). The transformed Matsubara equations read</p>
+          <div class="math-block">\[
+            \begin{aligned}
+            \dot{\mathbf Q}
+            &=\boldsymbol\Pi/m + iD\mathbf Q,\\
+            \dot{\boldsymbol\Pi}
+            &=-\nabla V_M+mD^2\mathbf Q-iD\boldsymbol\Pi .
+            \end{aligned}
+          \]</div>
+          <p>The real terms are Hamilton’s equations for \(R_M\). The remaining terms yield a second operator,</p>
+          <div class="math-block">\[
+            \begin{aligned}
+            \mathcal L_M&=\mathcal L_{\rm RP}+i\mathcal L_I,\\
+            \mathcal L_I&=(D\mathbf Q)\cdot\nabla_Q
+                         -(D\boldsymbol\Pi)\cdot\nabla_\Pi .
+            \end{aligned}
+          \]</div>
+          <p>To see its effect, differentiate the first equation once more. Keeping both terms gives</p>
+          <div class="math-block">\[
+            \ddot{\mathbf Q}
+              =-\nabla V_M/m
+                +D^2\mathbf Q-iD\boldsymbol\Pi/m
+                +iD\boldsymbol\Pi/m-D^2\mathbf Q
+              =-\nabla V_M/m .
+          \]</div>
+          <p>The imaginary terms cancel the extra acceleration from the spring. The real equilibrium weight alone does not tell us about this cancellation.</p>
+
+          <h3>Second approximation. Drop the imaginary part of the generator</h3>
+          <p><a href="https://arxiv.org/pdf/1505.05065#page=7">Hele et al., Supplement Eqs. S1–S2</a>, move the contours toward the real axes while reducing the coefficient of \(i\mathcal L_I\) to zero. This combined approximation avoids assuming that the full finite-time complex flow can always be continued to real momenta. The endpoint is</p>
+          <div class="math-block">\[
+            \begin{aligned}
+            \ddot Q_n&=-\frac{1}{m}\partial_{Q_n}V_M-\nu_n^2Q_n,\\
+            C^{[M]}_{AB}(t)&\ \approx\
+              \left\langle A_M(\mathbf Q_0) B_M(\mathbf Q_t)
+              \right\rangle_{\beta,R_M}.
+            \end{aligned}
+            \tag{2}
+          \]</div>
+          <p>Now the springs accelerate the modes. The real flow still conserves \(R_M\), so a stationarity test cannot detect the missing cancellation.</p>
+
+          <h3>Why Eq. (2) gives Eq. (1)</h3>
+          <p>There is one normalization to reconcile. Let \(T\) be the orthogonal real Fourier matrix of <a href="normal-mode-free-ring-polymer.html">Part VI</a>. Define \(\mathbf Q=T^{\mathsf T}\mathbf q/\sqrt P\) and \(\boldsymbol\Pi=T^{\mathsf T}\mathbf p/\sqrt P\) for the discrete ring. The exponent becomes</p>
+          <div class="math-block">\[
+            \begin{aligned}
+            \beta_P H_{\rm RP}
+              &=\beta\left[\sum_n\left(
+                 \frac{\Pi_n^2}{2m}+\frac{m\nu_{n,P}^2 Q_n^2}{2}\right)
+                  +\frac1P\sum_j V(q_j)\right],\\
+            \nu_{n,P}&=\frac{2P}{\beta\hbar}\sin\frac{\pi n}{P}
+                \ \longrightarrow\ \nu_n\quad\text{at fixed }n .
+            \end{aligned}
+          \]</div>
+          <p>Both position and momentum were divided by \(\sqrt P\). Transforming the bead equations directly gives \(\dot Q_n=\Pi_n/m\) and the force from \(H_{\rm RP}/P\) in these variables. Thus the temperature convention changes without a rescaling of real time. Bead averages become path averages. Eq. (2) is the smooth-mode version of RPMD. Increasing the mode cutoff gives the same continuum prescription as Eq. (1) where the limits converge. A finite Fourier cutoff and a finite primitive ring have different dispersions.</p>
+
+          <h2 id="test">5. If we put the frequencies back, do we get the response back?</h2>
+          <p>Return to the oscillator and measure the connected correlation of \(q^2\). The path estimator is \((q^2)_M=\sum_n Q_n^2\). The centroid alone cannot answer this question. For each positive \(n\), group the sine and cosine components in a two-vector \(X=(Q_n,Q_{-n})^{\mathsf T}\) and write \(JX=(Q_{-n},-Q_n)^{\mathsf T}\). Define</p>
+          <div class="math-block">\[
+            \Omega_n^2=\omega_0^2+\nu_n^2,\qquad
+            s_n=\langle Q_n^2\rangle=\frac{1}{\beta m\Omega_n^2}.
+          \]</div>
+          <p>Consider a deliberately favorable mass choice. We know the true frequency and can tune every mode to it by setting \(\mu_n=m\Omega_n^2/\omega_0^2\) in the real ring Hamiltonian, leaving the potential unchanged. Each ensemble has exactly the same \(s_n\). The following calculation uses the smooth-mode frequencies throughout.</p>
+
+          <h3>A single sine–cosine pair</h3>
+          <p>For the oscillator the momentum shift is valid at finite time. Solve the original spring-free equation with the shifted initial velocity. With \(c=\cos\omega_0t\), \(u=\sin\omega_0t\), and \(Y=(\Pi_n,\Pi_{-n})^{\mathsf T}\), we obtain</p>
+          <div class="math-block">\[
+            X(t)=\left(cI+i\frac{\nu_n}{\omega_0}uJ\right)X(0)
+                 +\frac{u}{m\omega_0}Y(0).
+          \]</div>
+          <p>Now \(X(0)\) and \(Y(0)\) are independent real Gaussians under the shifted weight. Let \(G=\langle X(t)X(0)^{\mathsf T}\rangle\). Wick contraction of the two squared lengths, after subtracting the product of the means, gives \(2\,\mathrm{Tr}(GG^{\mathsf T})\). The continuation of the polynomial \(X^{\mathsf T}X\) uses a transpose. Complex conjugation would change the observable and reverse the crucial sign.</p>
+          <div class="math-block">\[
+            \begin{aligned}
+              C^{\rm Mat}_n(t)&=4s_n^2
+                  \left(\cos^2\omega_0t-\frac{\nu_n^2}{\omega_0^2}
+                  \sin^2\omega_0t\right),\\
+              C^{\rm RP}_n(t)&=4s_n^2\cos^2\Omega_nt,\\
+              C^{\rm tuned}_n(t)&=4s_n^2\cos^2\omega_0t .
+            \end{aligned}
+          \]</div>
+          <p>These are contributions to the connected correlation from one pair. The first and second have the same initial curvature, \(-8s_n^2\Omega_n^2\). The first and third oscillate at the same frequency. Only the first contains the negative contribution from the phase. At a quarter period the three values are negative, nonnegative, and zero, respectively.</p>
+
+          <h3>The full quantum check</h3>
+          <p>Add the unpaired centroid \(2s_0^2\cos^2\omega_0t\) and sum all positive pairs. For the harmonic oscillator the Matsubara result in this limit agrees with the independent <a href="trpmd-spurious-spectral-lines.html#double-frequency">energy-level calculation in Part VII</a>. Write \(b=\beta\hbar\omega_0\).</p>
+          <div class="math-block">\[
+            \begin{aligned}
+            C^K_{\delta q^2\,\delta q^2}(t)&=D_0+A_2\cos(2\omega_0 t),\\
+            D_0&=\frac{\hbar^2}{4m^2\omega_0^2\sinh^2(b/2)},\qquad
+            A_2=\frac{\hbar}{2\beta m^2\omega_0^3}\coth(b/2).
+            \end{aligned}
+          \]</div>
+          <p>We can predict the entire retuned curve without a trajectory. Set \(S=s_0^2+2\sum_{n\ge1}s_n^2\). All three zero-time values equal \(2S=D_0+A_2\). Retuning puts every oscillatory term at \(2\omega_0\), so the resulting curve is \(S[1+\cos(2\omega_0t)]\). Its constant term and cosine coefficient must be equal. The quantum coefficients need not be.</p>
+          <figure>
+            <img src="../assets/img/pimd-series/two-routes.png" width="1680" height="930" alt="At a quarter period the quantum width correlation is negative. Retuning gives zero, and ordinary RPMD remains positive.">
+            <figcaption>Figure 1. Connected position-squared Kubo correlation in reduced units. We set \(m=\hbar=\omega_0=1\) and \(\beta=8\). Values are unnormalized. The horizontal axis is \(\omega_0 t/\pi\). Solid blue shows the quantum energy-level sum, dashed orange shows standard RPMD in the continuum limit, and dotted green shows the retuned masses. The gray segment marks the missing negative response after a quarter period.</figcaption>
+          </figure>
+          <div class="table-scroll"><table>
+            <thead><tr><th>Propagation</th><th>\(C(0)\)</th><th>Constant</th><th>\(2\omega_0\) coefficient</th><th>\(-C''(0)\)</th></tr></thead>
+            <tbody>
+              <tr><td>Quantum</td><td>0.062878</td><td>0.000336</td><td>0.062542</td><td>0.250168</td></tr>
+              <tr><td>RPMD</td><td>0.062878</td><td>0.031439</td><td>0.015625</td><td>0.250168</td></tr>
+              <tr><td>Retuned masses</td><td>0.062878</td><td>0.031439</td><td>0.031439</td><td>0.125755</td></tr>
+            </tbody>
+          </table></div>
+          <p>The table reports cosine coefficients, independent of Fourier broadening. In standard RPMD only the centroid supplies the physical line. Other lines at \(2\Omega_n\) account for the remaining oscillatory weight and restore the initial curvature. Moving those lines onto \(2\omega_0\) recovers only about 50.3% of the exact coefficient. The excess constant term remains. At \(\omega_0 t=\pi/2\) the exact response is \(-0.062206\), while the retuned response is zero.</p>
+          <p>There is a stronger restriction here. A stationary real Gaussian process with this bead-average quadratic estimator gives a connected correlation equal to twice a sum of <em>real squares</em>. It cannot go negative. This rules out repairing the whole curve by any constant positive mass matrix in this harmonic Hamiltonian family. The argument depends on Gaussian joint statistics and the estimator. It makes no such claim for arbitrary nonlinear dynamics or a different estimator.</p>
+
+          <h2 id="conclusion">6. What the two routes tell us</h2>
+          <p>Route I explains why it is legitimate to change inertia in a sampler and why a response measurement can take that freedom away. Route II identifies what the same choice leaves out. When we turn the phase into a spring in the statistical weight, the transformed equation acquires a term that cancels the spring acceleration. RPMD retains the spring and omits the cancellation.</p>
+          <p>Think again of switching off the field. If it merely displaced the center, the harmonic experiment would give us every reason to trust RPMD. If it changed the width, even a ring with every frequency corrected would miss the sign of the response a quarter period later. The Hamiltonian, the weight assigned to each path, and the function measured on that path have to be assessed together. The experiment specifies which combination matters.</p>
+
+          <h2 id="code">Reproduce the calculation</h2>
+          <p>Run <a href="../assets/code/pimd/two_routes.py">two_routes.py</a> with Python, NumPy and Matplotlib. It prints the table and writes Figure 1. The quantum reference sums the diagonal and \(n\leftrightarrow n+2\) matrix elements using 64 energy levels, with a 32-level check. The real-mode sum uses 4,096 positive pairs. Its uniform correlation tail is bounded by \(4\beta^2/[3(2\pi)^4K^3]\) in these units, below \(8\times10^{-13}\). The curvature column uses the analytic infinite sum since two time derivatives slow convergence to \(1/K\). No thermostat, time integrator or spectral window enters this test.</p>
+
+          <h2 id="references">References</h2>
+          <ol>
+            <li>I. R. Craig and D. E. Manolopoulos, <a href="https://doi.org/10.1063/1.1777575">Quantum statistics and classical mechanics: Real time correlation functions from ring polymer molecular dynamics</a>, <em>J. Chem. Phys.</em> <strong>121</strong>, 3368 (2004). The original RPMD prescription and its exact limits.</li>
+            <li>B. J. Braams and D. E. Manolopoulos, <a href="https://doi.org/10.1063/1.2357599">On the short-time limit of ring polymer molecular dynamics</a>, <em>J. Chem. Phys.</em> <strong>125</strong>, 124105 (2006). The mass-matrix constraint.</li>
+            <li>T. J. H. Hele, M. J. Willatt, A. Muolo and S. C. Althorpe, <a href="https://arxiv.org/abs/1504.02227">Boltzmann-conserving classical dynamics in quantum time-correlation functions: “Matsubara dynamics”</a>, <em>J. Chem. Phys.</em> <strong>142</strong>, 134103 (2015). The smooth-mode limit and imaginary-time translation symmetry.</li>
+            <li>T. J. H. Hele, M. J. Willatt, A. Muolo and S. C. Althorpe, <a href="https://arxiv.org/abs/1505.05065">Relation of centroid molecular dynamics and ring-polymer molecular dynamics to exact quantum dynamics</a>, <em>J. Chem. Phys.</em> <strong>142</strong>, 191101 (2015). The contour deformation and the harmonic fluctuation equations.</li>
+          </ol>
+
+          <section class="series-footer" aria-labelledby="pimd-series-map">
+            <h2 id="pimd-series-map">PIMD series map</h2>
+            <ol class="series-list">
+              <li><a href="pimd-ring-polymer-basics.html">Part I: Ring-Polymer Basics</a> - path-integral isomorphism, normal modes, estimators, and the SHO convergence test.</li>
+              <li><a href="pimd-nvt-gle-piglet.html">Part II: NVT Thermostats and GLE</a> - PILE, GLE, PIGLET-style covariance shaping, and sampling diagnostics.</li>
+              <li><a href="cayley-transform-ring-polymer.html">Part III: Cayley Stability</a> - free ring-polymer propagation and numerical stability.</li>
+              <li><a href="pimc-sho-metropolis.html">Part IV: Path-Integral Monte Carlo</a> - local Metropolis bead moves and harmonic-observable sampling.</li>
+              <li><a href="rpmd-sho-correlation.html">Part V: From PIMD to RPMD</a> - a harmonic linear-position Kubo benchmark.</li>
+              <li><a href="normal-mode-free-ring-polymer.html">Part VI: Normal-Mode Free Propagation</a> - normal-mode and bead-coordinate spring integration.</li>
+              <li><a href="trpmd-spurious-spectral-lines.html">Part VII: TRPMD and Spurious Spectral Lines</a> - nonlinear spectra, internal-mode artifacts, damping, and spectral-weight errors.</li>
+              <li><a href="trpmd-anharmonic-position-spectrum.html">Part VIII: Anharmonic Spectra and Partial Repair</a> - linear position, quartic forces, dephasing, and internal-mode memory.</li>
+              <li><a href="bead-fourier-path-integrals.html">Part IX: When Bead–Fourier Saves Force Evaluations</a> - imaginary-time bridge modes, anharmonic convergence, and efficiency.</li>
+              <li><a href="two-routes-to-rpmd.html">Part X: Two Routes to RPMD</a> - the mass choice, Matsubara phase, and a test of the width response.</li>
+            </ol>
+          </section>
+        </div>
+        <nav class="post-nav" aria-label="Article navigation"><a href="bead-fourier-path-integrals.html">&lt;- Part IX</a><a href="../index.html">Back to article list</a></nav>
+      </article>
+    </main>
+    <footer class="site-footer"><p>(c) <span id="year"></span> Lihui Gao. Built with GitHub Pages.</p><a href="#top">Back to top</a></footer>
+    <script src="../assets/js/main.js"></script>
+  </body>
+</html>

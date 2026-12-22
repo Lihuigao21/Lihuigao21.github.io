@@ -87,6 +87,17 @@ window.SITE_SERIES = [
 
 window.SITE_ARTICLES = [
   {
+    slug: "two-routes-to-rpmd",
+    title: "PIMD X: Two Routes to RPMD",
+    path: "posts/two-routes-to-rpmd.html",
+    date: "2026-12-22",
+    dateText: "2026.12.22",
+    description: "Why does the nuclear mass appear twice? Follow the equilibrium and Matsubara routes to RPMD, then test whether fixing the frequencies restores the response.",
+    tags: ["PIMD", "RPMD", "Matsubara", "Kubo Correlations", "Harmonic Benchmark"],
+    series: "pimd",
+    part: 10,
+  },
+  {
     slug: "multifidelity-monte-carlo",
     title: "Multifidelity Monte Carlo for Nonadiabatic Dynamics",
     path: "posts/multifidelity-monte-carlo.html",
