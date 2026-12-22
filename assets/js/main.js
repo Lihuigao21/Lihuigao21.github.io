@@ -76,7 +76,7 @@ navLinks.forEach((link) => {
   });
 });
 
-if (isTechnicalArticle || isLifeArticle) {
+if (isTechnicalArticle || isLifeArticle || document.querySelector("article.cognition-post")) {
   const article = document.querySelector("article.post");
   const postNavigation = article?.querySelector(".post-nav");
 
