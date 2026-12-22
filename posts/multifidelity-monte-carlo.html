@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A coarse trajectory can tell us how much a small sample favors one outcome. Three Tully models show when pairing trajectories pays off.">
+  <title>Multifidelity Monte Carlo for Nonadiabatic Dynamics | Lihui Gao</title>
+  <link rel="canonical" href="https://lihuigao21.github.io/posts/multifidelity-monte-carlo.html">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/css/styles.css">
+  <style>
+    .post-content .mf-count { min-width: 410px }
+    .mf-frame { padding: 18px; border: 1px solid var(--line); border-radius: 4px; font-size: .92rem; font-variant-numeric: tabular-nums }
+    .mf-toolbar, #mf-buttons:not([hidden]) { display: flex; align-items: center; gap: 6px; flex-wrap: wrap }
+    .mf-toolbar { justify-content: space-between }
+    #mf-buttons button { background: var(--surface); border: 1px solid var(--line); border-radius: 3px; color: var(--accent); font: inherit; padding: 4px 9px; cursor: pointer }
+    #mf-buttons button[aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: white }
+    .post-content #mf-scale { font-size: .87rem; color: var(--muted); margin: 8px 0 16px }
+    .mf-row { display: grid; grid-template-columns: 10em 1fr 3.4em; gap: 10px; align-items: center; margin: 4px 0 }
+    .mf-row i { display: block; height: 11px; background: #e9eeef }
+    .mf-row i span { background: #71808a; display: block; height: 100% }
+    .mf-row.mf-coarse i span { background: #ae7537 }
+    .mf-row.mf-fixed i span { background: #426b90 }
+    .mf-row.mf-adjusted i span { background: #247567 }
+    .mf-row output { text-align: right }
+    .mf-group + .mf-group { margin-top: 16px }
+    @media(max-width:540px){ .mf-frame { padding: 12px; font-size: .83rem } .mf-row { grid-template-columns: 8em 1fr 3em; gap: 5px } .mf-toolbar { gap: 10px } }
+  </style>
+  <script>window.MathJax = { tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\\]"]] } };</script>
+  <script defer src="../assets/vendor/mathjax-3.2.2/es5/tex-chtml.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="../index.html" aria-label="Back to home"><span class="brand-mark">LG</span><span class="brand-name">Lihui Gao</span></a>
+    <button class="nav-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="site-nav"><span></span><span></span><span></span></button>
+    <nav class="site-nav" id="site-nav" aria-label="Main navigation"><a href="../index.html#articles">Articles</a><a href="../tags.html">Tags</a><a href="../series.html">Series</a><a href="../life.html">生活记录</a><a href="../index.html#archive">Archive</a><span class="contact-text">Contact: 23110190022@m.fudan.edu.cn</span><a href="https://github.com/Lihuigao21" target="_blank" rel="noreferrer">GitHub</a></nav>
+  </header>
+  <main id="top">
+    <article class="post">
+      <header class="post-header">
+        <p class="section-label">Nonadiabatic Dynamics</p>
+        <h1>Multifidelity Monte Carlo for Nonadiabatic Dynamics</h1>
+        <p class="post-meta"><time datetime="2026-12-22">2026.12.22</time> · Sampling and variance reduction</p>
+      </header>
+      <div class="post-content">
+        <p class="lead">Suppose I can afford 192 trajectories. Should I spend part of that budget running some initial conditions twice? In a double avoided crossing, repeating 128 of them with a larger time step cut the error by a third. Spending the entire budget on the cheap integrator did even better. Why pay for the expensive runs at all?</p>
+        <p>The answer depends on how much accuracy we need. A larger sample can average away the luck of the draw. It cannot remove an integration error that pushes the population in the same direction across many draws. Multifidelity Monte Carlo (MFMC) uses paired calculations to measure that shift.</p>
+
+        <h2 id="pairs">What a pair of trajectories buys us</h2>
+        <p>Let \(X\) collect all random inputs to one trajectory. For the same \(X\), a fine calculation returns \(H(X)\) and a cheaper one returns \(L(X)\). Our target is the fine-model mean \(\mu_H=\mathbb E[H]\). For now, take the output to be a single number, such as an indicator that a trajectory ends in a particular window.</p>
+        <div class="math-block">\[
+          \mu_H=\mathbb E[L]+\mathbb E[H-L].
+        \]</div>
+        <p>Suppose almost every pair agrees on whether it reaches the window. Both \(H\) and \(L\) can switch between zero and one as the initial condition changes. Their difference is zero on every agreement. Only the disagreements contribute to the correction, with opposite signs for the two ways the models can disagree.</p>
+        <p>There is a useful calculation behind that observation. If the two models disagree with probability \(d\), then \((H-L)^2\) is exactly the indicator of disagreement. Consequently,</p>
+        <div class="math-block">\[
+          \operatorname{Var}(H-L)=d-(\mu_H-\mu_L)^2.
+        \]</div>
+        <p>A pair of independent coin flips can have identical means yet disagree half the time. Those flips make a poor correction. In a trajectory calculation we can do better by giving both runs the same nuclear position, momentum, electronic actions and phases. We then let each run evolve on its own.</p>
+
+        <h2 id="estimator">How the cheap sample corrects the expensive one</h2>
+        <p>Draw \(M\) independent inputs. Run the cheap model on all of them and the fine model on the first \(N\), with \(N\le M\). A bar denotes an average over the indicated prefix. The two-model <a href="https://doi.org/10.1137/15M1046472">MFMC estimator</a> is</p>
+        <div class="math-block">\[
+          \widehat\mu=\bar H_N+\alpha(\bar L_M-\bar L_N).
+        \]</div>
+        <p>The two cheap averages have the same expectation. Their difference tells us whether the small paired sample happened to favor one outcome. If the paired runs give an unusually large population in both models, the larger cheap sample pulls the fine estimate back down. The coefficient \(\alpha\) sets the size of that adjustment.</p>
+        <p>For a fixed coefficient this estimates the fine mean without bias, even when the cheap mean is wrong. At \(\alpha=1\) we can read the same expression in a second form.</p>
+        <div class="math-block">\[
+          \widehat\mu=\bar L_M+\frac{1}{N}
+          \sum_{i=1}^{N}\big[H(X_i)-L(X_i)\big].
+        \]</div>
+        <p>The first term estimates the cheap mean. The second uses only paired runs to correct it. Machine learning is optional. In the experiment below, simply changing the integration step produces an effective cheap model.</p>
+        <details>
+          <summary>How many pairs should we buy?</summary>
+          <p>Write \(\rho=\operatorname{Corr}(H,L)\) and let \(\sigma_H,\sigma_L\) be the standard deviations of individual outputs. The first \(N\) cheap results appear in <em>both</em> averages, so their covariance is \(\sigma_L^2/M\). Put \(b=1/N-1/M\). Expanding the variance gives</p>
+          <div class="math-block">\[
+            \begin{aligned}
+            \operatorname{Var}(\widehat\mu)
+            &amp;=\frac{\sigma_H^2}{N}
+              +b\left(\alpha^2\sigma_L^2-2\alpha\rho\sigma_H\sigma_L\right),\\
+            \alpha_*&amp;=\rho\,\sigma_H/\sigma_L,\\
+            \operatorname{Var}(\widehat\mu_*)
+            &amp;=\sigma_H^2\left(\frac{1-\rho^2}{N}+\frac{\rho^2}{M}\right).
+            \end{aligned}
+          \]</div>
+          <p>The middle line minimizes the quadratic for \(M&gt;N\) and nonzero cheap variance. At fixed cost \(Nc_H+Mc_L\), balancing the reductions in variance per unit of cost gives the interior solution</p>
+          <div class="math-block">\[
+            \frac{M}{N}=\sqrt{\frac{c_H}{c_L}\,\frac{\rho^2}{1-\rho^2}}.
+          \]</div>
+          <p>Check the integer counts, \(M\ge N\), and the cost of estimating the coefficient against a plain fine-only run. If correlation is weak, the extra calls may buy very little. These equations apply directly to a scalar mean. A normalized window population needs one more step.</p>
+        </details>
+
+        <h2 id="window">One actual sample, down to the window counts</h2>
+        <p>In <a href="https://doi.org/10.1021/acs.jpclett.4c00793">NaF with triangle windows</a> (NaF-TW), a trajectory may miss both final windows. Let \(A\) indicate a hit in the target window and \(B\) a hit in either window. The target is \(P=\mathbb E[A]/\mathbb E[B]\). Apply the correction to each mean separately and divide at the end. A ratio of two unbiased estimates can still have finite-sample bias.</p>
+        <p>Here is the first replicate for Tully's dual avoided crossing. The fine step is 1 atomic unit and the coarse step is 8. The two 128-trajectory rows share every initial condition.</p>
+        <div class="table-scroll"><table class="mf-count"><thead><tr><th>Sample</th><th>Target hits</th><th>Either window</th><th>Population</th></tr></thead>
+          <tbody><tr><td>Fine, paired</td><td>14</td><td>115</td><td>12.17%</td></tr>
+          <tr><td>Coarse, paired</td><td>15</td><td>115</td><td>13.04%</td></tr>
+          <tr><td>Coarse, all</td><td>48</td><td>468</td><td>10.26%</td></tr></tbody></table></div>
+        <p>The paired coarse calculation counts one extra target hit. With \(\alpha=1\), the correction is one hit per 128 trials. On the scale of 512 trials that removes four hits. Both paired rows count 115 hits in either window, so the denominator stays unchanged.</p>
+        <div class="math-block">\[
+          \widehat P=
+          \frac{48/512+(14-15)/128}{468/512+(115-115)/128}
+          =\frac{44}{468}=9.40\%.
+        \]</div>
+        <p>The independent fine-step reference is \(9.46\%\). A single close result can be lucky. To measure how often sampling matters, we need to repeat the entire experiment.</p>
+
+        <h2 id="budget">What fits in 460,800 integration steps?</h2>
+        <p>At a final time of 2,400 atomic units, one fine trajectory takes 2,400 steps and one coarse trajectory takes 300. The same budget buys 192 fine trajectories, 1,536 coarse trajectories, or 128 fine and 512 coarse trajectories. I tested each choice on three <a href="https://doi.org/10.1063/1.459170">Tully models</a> with 384 independent replicates per model. The methods share random inputs within each replicate.</p>
+        <p>A fourth calculation spends all 192 fine trajectories on a two-fold regression experiment. Each half trains a model to predict the two terminal window contributions from initial conditions. The other half supplies the paired correction. This keeps the number of propagation steps fixed, with a small additional cost for fitting and prediction.</p>
+        <div class="table-scroll"><table><thead><tr><th>Model</th><th>Fine MC</th><th>MFMC</th><th>Regression</th><th>Coarse MC</th></tr></thead>
+          <tbody><tr><td>I · Single crossing</td><td>4.41</td><td>2.69</td><td>3.96</td><td>1.56</td></tr>
+          <tr><td>II · Dual crossing</td><td>2.27</td><td>1.53</td><td>2.21</td><td>1.06</td></tr>
+          <tr><td>III · Extended coupling</td><td>4.03</td><td>2.60</td><td>4.14</td><td>1.56</td></tr></tbody></table></div>
+        <p>Each entry is a root-mean-square error in <strong>percentage points</strong> relative to an independent fine-step ensemble. MFMC cut the error of fine MC by 39%, 33% and 35%, respectively. Yet the coarse calculation alone won all three comparisons at this budget.</p>
+        <p>Why did the regression help so little? For a ratio, fluctuations of \(A-PB\) drive the leading sampling error. In model III, the fine and coarse values of this quantity had a correlation of 0.990. The correlation with the held-out regression prediction was 0.021. This particular predictor learned very little about which individual initial conditions would change the estimated population.</p>
+
+        <h2 id="bias">When does the correction pay for itself?</h2>
+        <p>Model II is the most revealing test. Across 73,728 pairs the coarse step raised the estimated population by \(0.641\pm0.028\) percentage points (one standard error). With a small sample, the extra coarse trajectories more than compensate for that shift. As sampling noise shrinks, the shift remains.</p>
+        <figure id="mf-figure" aria-labelledby="mf-caption">
+          <div class="mf-frame">
+            <div class="mf-toolbar">
+              <strong>Population error</strong>
+              <div role="group" aria-label="Evaluation budget" hidden id="mf-buttons"><button type="button" aria-pressed="true" data-cost="1">1× budget</button><button type="button" aria-pressed="false" data-cost="8">8× budget</button></div>
+            </div>
+            <p id="mf-scale">320 replicates · RMSE in percentage points</p>
+            <div id="mf-rows" aria-live="polite"><div class="mf-group"><strong>I · Single crossing</strong>
+              <div class="mf-row mf-fine" data-small="4.39354098432851" data-large="1.498073245772198"><span>Fine MC</span><i aria-hidden="true"><span style="width:97.634244%"></span></i><output>4.394</output></div>
+              <div class="mf-row mf-coarse" data-small="1.5737239629534476" data-large="0.611286710265907"><span>Coarse MC</span><i aria-hidden="true"><span style="width:34.971644%"></span></i><output>1.574</output></div>
+              <div class="mf-row mf-fixed" data-small="2.738720099896296" data-large="0.8437122334606781"><span>Fixed MFMC</span><i aria-hidden="true"><span style="width:60.860447%"></span></i><output>2.739</output></div>
+              <div class="mf-row mf-adjusted" data-small="1.8250912180771999" data-large="0.7033337931007322"><span>Adjusted MFMC</span><i aria-hidden="true"><span style="width:40.557583%"></span></i><output>1.825</output></div>
+              </div>
+              <div class="mf-group"><strong>II · Dual crossing</strong>
+              <div class="mf-row mf-fine" data-small="2.256162872340963" data-large="0.857181721647511"><span>Fine MC</span><i aria-hidden="true"><span style="width:50.136953%"></span></i><output>2.256</output></div>
+              <div class="mf-row mf-coarse" data-small="1.029673918631356" data-large="0.7295984383382866"><span>Coarse MC</span><i aria-hidden="true"><span style="width:22.881643%"></span></i><output>1.030</output></div>
+              <div class="mf-row mf-fixed" data-small="1.541610502574433" data-large="0.518603344352679"><span>Fixed MFMC</span><i aria-hidden="true"><span style="width:34.258011%"></span></i><output>1.542</output></div>
+              <div class="mf-row mf-adjusted" data-small="1.3203932254914417" data-large="0.4790175400442079"><span>Adjusted MFMC</span><i aria-hidden="true"><span style="width:29.342072%"></span></i><output>1.320</output></div>
+              </div>
+              <div class="mf-group"><strong>III · Extended coupling</strong>
+              <div class="mf-row mf-fine" data-small="4.101122270669856" data-large="1.5200464727024254"><span>Fine MC</span><i aria-hidden="true"><span style="width:91.136050%"></span></i><output>4.101</output></div>
+              <div class="mf-row mf-coarse" data-small="1.602640176263338" data-large="0.5640077835105134"><span>Coarse MC</span><i aria-hidden="true"><span style="width:35.614226%"></span></i><output>1.603</output></div>
+              <div class="mf-row mf-fixed" data-small="2.6054326907872816" data-large="0.8813991356867652"><span>Fixed MFMC</span><i aria-hidden="true"><span style="width:57.898504%"></span></i><output>2.605</output></div>
+              <div class="mf-row mf-adjusted" data-small="2.071597370317117" data-large="0.6790511333080447"><span>Adjusted MFMC</span><i aria-hidden="true"><span style="width:46.035497%"></span></i><output>2.072</output></div>
+              </div></div>
+          </div>
+          <figcaption id="mf-caption">Figure 1. The same holdout trajectories at two budgets. Shorter bars indicate lower error. The adjusted allocation uses 64 separate pilot replicates to choose the mix of fine and coarse runs. This split explains the small differences from the table above.</figcaption>
+        </figure>
+        <p>At eight times the budget in model II, coarse MC gave an error of 0.730 percentage points. The original mix of trajectories gave 0.519 and the adjusted mix gave 0.479. In models I and III the coarse-only estimates still had the smallest observed errors. The larger-budget comparison has just 40 groups, so the ranking is less certain.</p>
+        <p>For a new system I would first run a small set of matched initial conditions. Measure the paired shift, the variation of the difference, and the cost of each trajectory. Compare the shift with the accuracy the observable needs. A cheap model can be useful on its own at one precision and more useful as a control variate at another.</p>
+        <h2 id="reproduce">Reproduce the comparison</h2>
+        <p>Download the <a href="../assets/code/mfmc-tully.zip" download>simulation and analysis code</a> or inspect the <a href="../assets/code/mfmc-tully.csv" download>results behind the tables and figure</a>. The archive includes a C++17 propagator and Python scripts using NumPy. Compile the shared library as described in the README, then run <code>simulate.py</code>, <code>analyze.py</code> and <code>allocation.py</code> in order.</p>
+        <details>
+          <summary>Initial conditions, feedback and numerical checks</summary>
+          <p>The nuclear mass is 2,000 in atomic units. Independent Gaussian draws for position and momentum have standard deviation \(1/\sqrt 2\), with mean positions \(-8,-10,-13\) for I–III and mean momentum 20. The initial diabatic labels are 1, 1 and 2. In III the first diagonal element is positive. The target is the opposite diabatic label at the final time, summed over both directions of nuclear motion.</p>
+          <p>For independent uniform draws \(u,v\) on the unit interval, set the occupied action to \(2-\sqrt u\) and the other action to \(v\sqrt u\). Give each amplitude \(z_j=\sqrt{e_j}\exp(i\theta_j)\) an independent uniform phase on the circle. A final hit on state \(j\) requires \(e_j\ge 1\) and the other action at most one. We save hits every 600 atomic units. All comparisons above use the last frame.</p>
+          <p>The <a href="cps-diabatic-adiabatic-eom.html#moving-basis">electronic basis</a> matters here. The <a href="https://doi.org/10.1021/acs.jctc.5c00181">NaF integration scheme</a> advances the electronic variables in the diabatic basis with half steps at both endpoints. The dominant adiabatic state supplies the nuclear force. A switch rescales the momentum if energetically allowed. In one dimension the component of the nonadiabatic force perpendicular to the velocity vanishes. A trajectory can finish on a particular active surface and still miss both population windows.</p>
+          <p>Independent ensembles of 131,072 fine trajectories gave populations of 50.19%, 9.46% and 50.64%, with standard errors of 0.16, 0.08 and 0.15 percentage points. Halving the fine step on 8,192 matched inputs changed the estimates by +0.025, −0.054 and +0.008 points. The largest observed coarse-step energy deviation in model III reached 0.00985 hartree. Good population statistics alone cannot certify individual trajectories. This comparison measures sampling error against a chosen integrator and leaves the accuracy of NaF-TW relative to quantum dynamics open.</p>
+        </details>
+        <details>
+          <summary>Regression, allocation and uncertainty</summary>
+          <p>The ridge fit uses nuclear position and momentum, electronic actions and the real and imaginary parts of the initial coherence, with selected products and squares. Each fold fits 96 fine inputs, evaluates a correction on the other 96, and uses 1,344 additional inputs for cheap predictions. The two corrected contributions are averaged before dividing. The comparison includes the fitted model's training trajectories.</p>
+          <p>For the exploratory allocation I reserved the first 64 replicates of each model to estimate correlation and the control coefficient. For the ratio I used the first-order fluctuation \((A-PB)/\mathbb E[B]\) at each fidelity. The cost ratio was eight. Rounding the predicted number of fine runs to a multiple of eight gave 24 fine plus 1,344 coarse runs for I, 80 plus 896 for II, and 56 plus 1,088 for III. The pilot cost is separate from the displayed evaluation budgets.</p>
+          <p>The figure uses only the remaining 320 replicates. The larger budget pools each consecutive group of eight at the level of the corrected window contributions before division. For the main 384-replicate comparison, paired bootstrap resampling with independent resampling of the reference window counts gave 95% intervals of 33–44%, 27–38% and 30–40% for the reduction in RMSE from the fixed allocation relative to fine MC.</p>
+        </details>
+      </div>
+      <nav class="post-nav" aria-label="Article navigation"><a href="cps-diabatic-adiabatic-eom.html">Related reading · CPS dynamics</a><a href="../index.html#articles">All articles</a></nav>
+    </article>
+  </main>
+  <footer class="site-footer"><p>&copy; <span id="year"></span> Lihui Gao. Built with GitHub Pages.</p><a href="#top">Back to top</a></footer>
+  <script>
+    (() => {
+      const buttons = document.getElementById("mf-buttons");
+      const rows = document.querySelectorAll(".mf-row");
+      buttons.hidden = false;
+      for (const button of buttons.querySelectorAll("button")) {
+        button.addEventListener("click", () => {
+          const big = button.dataset.cost === "8";
+          for (const other of buttons.children) other.setAttribute("aria-pressed", String(other === button));
+          document.getElementById("mf-scale").textContent =
+            (big ? "40 pooled groups" : "320 replicates") + " · RMSE in percentage points";
+          rows.forEach(row => {
+            const error = Number(big ? row.dataset.large : row.dataset.small);
+            row.querySelector("output").textContent = error.toFixed(3);
+            row.querySelector("i span").style.width = (error / 4.5 * 100) + "%";
+          });
+        });
+      }
+    })();
+  </script>
+
+  <script src="../assets/js/main.js"></script>
+</body>
+</html>

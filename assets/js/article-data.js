@@ -87,6 +87,15 @@ window.SITE_SERIES = [
 
 window.SITE_ARTICLES = [
   {
+    slug: "multifidelity-monte-carlo",
+    title: "Multifidelity Monte Carlo for Nonadiabatic Dynamics",
+    path: "posts/multifidelity-monte-carlo.html",
+    date: "2026-12-22",
+    dateText: "2026.12.22",
+    description: "A coarse trajectory can tell us how much a small sample favors one outcome. Three Tully models show when pairing trajectories pays off.",
+    tags: ["Monte Carlo", "Nonadiabatic Dynamics", "NaF-TW", "Tully Model"],
+  },
+  {
     slug: "eco-pimd-springs",
     title: "Mass Tuning III: Fitting Ring-Polymer Springs to Quantum Fluctuations",
     path: "posts/eco-pimd-springs.html",
