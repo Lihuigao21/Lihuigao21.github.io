@@ -87,6 +87,17 @@ window.SITE_SERIES = [
 
 window.SITE_ARTICLES = [
   {
+    slug: "rpmd-meac",
+    title: "PIMD XII: What RPMD+MEAC Can Repair",
+    path: "posts/rpmd-meac.html",
+    date: "2026-12-25",
+    dateText: "2026.12.25",
+    description: "One bead correlation rules out the RPMD constant. Can seventeen tell a single line from a doublet? Fit the spectrum and follow the phase for fifty periods.",
+    tags: ["PIMD", "RPMD", "Kubo Correlations", "Maximum Entropy"],
+    series: "pimd",
+    part: 12,
+  },
+  {
     slug: "gauge-rpmd",
     title: "PIMD XI: Gauge RPMD and Spurious Resonances",
     path: "posts/gauge-rpmd.html",

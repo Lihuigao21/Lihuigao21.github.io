@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="One bead correlation rules out the RPMD constant. Can seventeen tell a single line from a doublet? Fit the spectrum and follow the phase for fifty periods.">
+    <title>PIMD XII: What RPMD+MEAC Can Repair | Lihui Gao</title>
+    <link rel="canonical" href="https://lihuigao21.github.io/posts/rpmd-meac.html">
+    <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../assets/css/styles.css">
+    <script>window.MathJax = { tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\\]"]] } };</script>
+    <script defer src="../assets/vendor/mathjax-3.2.2/es5/tex-chtml.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="../index.html" aria-label="Back to home"><span class="brand-mark">LG</span><span class="brand-name">Lihui Gao</span></a>
+      <button class="nav-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="site-nav"><span></span><span></span><span></span></button>
+      <nav class="site-nav" id="site-nav" aria-label="Main navigation"><a href="../index.html#articles">Articles</a><a href="../tags.html">Tags</a><a href="../series.html">Series</a><a href="../life.html">生活记录</a><a href="../index.html#archive">Archive</a><span class="contact-text">Contact: 23110190022@m.fudan.edu.cn</span><a href="https://github.com/Lihuigao21" target="_blank" rel="noreferrer">GitHub</a></nav>
+    </header>
+    <main id="top">
+      <article class="post">
+        <header class="post-header">
+          <p class="section-label">PIMD Series - Part XII</p>
+          <h1>What RPMD+MEAC Can Repair</h1>
+          <p class="post-meta">2026.12.25 - PIMD / RPMD / Kubo Correlations</p>
+        </header>
+        <div class="post-content">
+          <nav class="series-nav" aria-label="PIMD series navigation">
+            <a href="pimd-ring-polymer-basics.html">I. Ring-Polymer Basics</a>
+            <a href="pimd-nvt-gle-piglet.html">II. NVT and GLE</a>
+            <a href="cayley-transform-ring-polymer.html">III. Cayley Stability</a>
+            <a href="pimc-sho-metropolis.html">IV. PIMC Sampling</a>
+            <a href="rpmd-sho-correlation.html">V. From PIMD to RPMD</a>
+            <a href="normal-mode-free-ring-polymer.html">VI. Normal-Mode Free Propagation</a>
+            <a href="trpmd-spurious-spectral-lines.html">VII. TRPMD and Spurious Lines</a>
+            <a href="trpmd-anharmonic-position-spectrum.html">VIII. Anharmonic Spectra</a>
+            <a href="bead-fourier-path-integrals.html">IX. Bead–Fourier</a>
+            <a href="two-routes-to-rpmd.html">X. Two Routes to RPMD</a>
+            <a href="gauge-rpmd.html">XI. Gauge RPMD</a>
+            <a href="rpmd-meac.html" aria-current="page">XII. RPMD+MEAC</a>
+          </nav>
+
+          <p class="lead">At a quarter of a vibrational period, the quantum correlation in <a href="two-routes-to-rpmd.html#test">Part X</a> was negative. RPMD gave a positive number. Suppose the simulation is over and we cannot change a single trajectory. Could we have spotted the wrong sign from the equilibrium configurations alone?</p>
+
+          <p>There is a clue in the way we store a ring polymer. We usually average a quantity over the beads and follow that average in real time. Before taking the average, we could also ask how strongly bead 0 resembles bead 1, bead 2, or the bead halfway around the ring. Those comparisons put different constraints on the same spectrum. Averaging first hides the differences.</p>
+
+          <p>In 2007, Scott Habershon, Bastiaan Braams and David Manolopoulos at Oxford <a href="#ref-hbm">combined RPMD with maximum entropy analytic continuation</a> (MEAC). They kept the RPMD equations of motion and corrected the spectrum afterwards. We will work through the correction, recover the negative response, and then ask a harder question from <a href="gauge-rpmd.html">Part XI</a>: can the same procedure tell a single vibrational line from a doublet?</p>
+
+          <h2 id="beads">1. Two measurements on the same ring</h2>
+          <p>Take a bond displacement \(q\). A stretch and a compression have opposite signs but both increase \(q^2\). To measure fluctuations in the size of the displacement, use \(A(q)=q^2-\langle q^2\rangle\). Subtracting the equilibrium mean removes the disconnected background. A negative correlation now has a simple interpretation: an initially larger-than-average squared displacement tends to be followed by a smaller one.</p>
+
+          <p>Write \(a_i=A(q_i)\) on a ring of \(P\) beads. The real-time RPMD estimator uses two configurations, separated by time \(t\):</p>
+          <div class="math-block">\[
+            \bar a(t)=\frac1P\sum_{i=0}^{P-1}a_i(t),\qquad
+            C_{\rm R}(t)=\langle\bar a(0)\bar a(t)\rangle_{\rm RP}.
+          \]</div>
+          <p>We average the <em>squares</em>, not the coordinates before squaring. For the second measurement freeze the ring at one instant. Multiply each value by its neighbor a distance \(j\) around the ring, wrapping indices modulo \(P\):</p>
+          <div class="math-block">\[
+            G_j^{(P)}=\left\langle\frac1P\sum_{i=0}^{P-1}a_i a_{i+j}\right\rangle_{\rm RP},
+            \qquad \lambda_j=\frac{j\beta}{P}.
+          \]</div>
+          <p>Why does this measure imaginary time? Each link represents one factor of the short imaginary-time propagator. The two insertions of \(A\) divide the closed path into arcs of \(j\) and \(P-j\) links. In the converged path integral these arcs give the two Boltzmann factors in</p>
+          <div class="math-block">\[
+            G(\lambda)=\frac1Z\operatorname{Tr}\!\left[
+              e^{-(\beta-\lambda)\hat H}\hat A e^{-\lambda\hat H}\hat A\right],
+            \qquad 0\leq\lambda\leq\beta .
+          \]</div>
+          <p>Here \(\beta=1/(k_{\rm B}T)\), \(Z=\operatorname{Tr} e^{-\beta\hat H}\), and \(\hbar\lambda\) has units of time. The separation labels two points on one equilibrium path. It says nothing about how long the molecular dynamics took to get there.</p>
+
+          <p>There is a useful check before doing any inversion. For a frozen ring, summing over the lag visits every ordered bead pair exactly once:</p>
+          <div class="math-block">\[
+            \frac1P\sum_{j=0}^{P-1}G_j^{(P)}
+            =\left\langle\frac{1}{P^2}\sum_{i,k}a_i a_k\right\rangle_{\rm RP}
+            =\langle\bar a^2\rangle_{\rm RP}=C_{\rm R}(0).
+          \]</div>
+          <p>This identity holds even at finite \(P\). The continuum limit gives the exact Kubo value \(C_K(0)=\beta^{-1}\int_0^\beta G(\lambda)\,d\lambda\). In contrast, \(G(0)=\langle A^2\rangle\) pairs every bead with <em>itself</em>. Confusing these two zeros would erase much of the signal we want to use.</p>
+
+          <h2 id="kernel">2. What does one spectral line look like in imaginary time?</h2>
+          <p>Take a lower level \(n\) and an upper level \(m\). Insert energy eigenstates into the trace. There is one term for each direction of the transition. Since \(A\) is Hermitian, both directions have the same squared matrix element. Define the frequency and the weight of the upward transition by</p>
+          <div class="math-block">\[
+            \omega=\frac{E_m-E_n}{\hbar},\qquad b=\frac{e^{-\beta E_n}}{Z}|A_{nm}|^2.
+          \]</div>
+          <p>The contribution from this pair is</p>
+          <div class="math-block">\[
+            G_{nm}(\lambda)=b\left[e^{-\lambda\hbar\omega}
+                 +e^{-(\beta-\lambda)\hbar\omega}\right].
+          \]</div>
+          <p>The second exponential follows because the reverse transition starts with the smaller Boltzmann population. This is why the two halves of the imaginary-time curve are mirror images. In real time, the same two terms acquire opposite phases. In the convention \(c(t)=\langle A(0)A(t)\rangle\),</p>
+          <div class="math-block">\[
+            c_{nm}(t+i\hbar\lambda)=b\left[
+            e^{-\lambda\hbar\omega}e^{i\omega t}
+            +e^{-(\beta-\lambda)\hbar\omega}e^{-i\omega t}\right].
+          \]</div>
+          <p>The <a href="ordered-kubo-sho-correlations.html">Kubo transform</a> averages this expression over \(\lambda\) from 0 to \(\beta\). Both exponentials integrate to the same number, so the phases combine into a real cosine. With \(x=\beta\hbar\omega\),</p>
+          <div class="math-block">\[
+            C_{K,nm}(t)=w\cos(\omega t),\qquad
+            w=2b\,\frac{1-e^{-x}}{x}.
+          \]</div>
+          <p>Eliminate \(b\). A cosine with amplitude \(w\) contributes \(wK(u,x)\) in imaginary time, where \(u=\lambda/\beta\):</p>
+          <div class="math-block">\[
+            \boxed{K(u,x)=\frac{x}{2}\frac{e^{-ux}+e^{-(1-u)x}}{1-e^{-x}}
+             =\frac{x}{2}\frac{\cosh[(1/2-u)x]}{\sinh(x/2)}}.
+          \]</div>
+          <p>For a constant term take the limit \(K(u,0)=1\). The formula now works for every line, including a possible zero-frequency contribution. Adding the lines gives the two predictions of one set of nonnegative weights:</p>
+          <div class="math-block">\[
+            C_K(t)=\sum_k w_k\cos(\omega_k t),\qquad
+            G(\beta u)=\sum_k w_k K(u,\beta\hbar\omega_k).
+          \]</div>
+          <p>For a continuous band, \(w_k\) is the mass in a frequency bin. If \(\widetilde p\) is the two-sided Fourier transform of \(C_K\) with no forward prefactor, a positive-frequency bin carries \(\widetilde p(\omega_k)\Delta\omega_k/\pi\). We count a constant only once. This convention absorbs the factor of \(1/\pi\) in the paper's positive-frequency kernel.</p>
+
+          <p>At the endpoint, a high-frequency line has \(K(0,x)\sim x/2\). Halfway around the ring it has \(K(1/2,x)\sim x e^{-x/2}\). Move weight from a constant to a high frequency and the endpoint rises while the midpoint falls. The average stays fixed because \(\int_0^1K(u,x)\,du=1\). <strong>RPMD can therefore get the area of the spectrum right while predicting the wrong shape for the imaginary-time curve.</strong></p>
+
+          <h2 id="entropy">3. How much should we change the RPMD spectrum?</h2>
+          <p>How do we get the prior from a trajectory? In the infinite-time limit, Fourier transform the even function \(C_{\rm R}(t)\). With finite data one practical choice is to split the bead-average time series into blocks and average their squared Fourier amplitudes. Use the equilibrium mean for centering: subtracting a separate mean in each block would remove its zero-frequency component. Fold the two frequency halves together, count the zero bin once, and scale the bin masses \(m_k\) to sum to \(C_{\rm R}(0)\). Check the block length: a short record broadens a line before the fit even begins.</p>
+
+          <p>Before changing anything, calculate the imaginary-time curve those masses predict. With \(F_{jk}=K(u_j,\beta\hbar\omega_k)\) and measured data \(g_j=G(\beta u_j)\), the discrepancy is \(g-Fm\). This comparison uses a spectral identity for a quantum system. It is a test of the RPMD approximation, not a second estimator of the bead data.</p>
+
+          <p>For example, a single midpoint value gives only one weighted sum of all the masses. Adding nearby samples helps, but neighboring rows of \(F\) can be almost identical. Even if an exact continuous curve determines the spectrum under the usual analyticity conditions, fitting every digit of a finite noisy curve can give noise the status of a physical peak.</p>
+
+          <p>MEAC chooses among spectra by balancing the misfit against the change from the prior. For a covariance matrix \(\Sigma\) of the estimated mean, minimize</p>
+          <div class="math-block">\[
+            \begin{aligned}
+            J(w)&amp;=\tfrac12(g-Fw)^T\Sigma^{-1}(g-Fw)+\alpha D(w\Vert m),\\
+            D(w\Vert m)&amp;=\sum_k\left[w_k\log\frac{w_k}{m_k}-w_k+m_k\right].
+            \end{aligned}
+          \]</div>
+          <p>The first term measures disagreement in units of the sampling errors, including correlations between lags. The second is zero at the RPMD spectrum and positive away from it. A large \(\alpha\) keeps more of the RPMD answer. Habershon and co-workers varied \(\alpha\) and looked for the bend in a log-log plot of misfit against entropy loss, the L-curve. Beyond that bend a large change in the spectrum bought little improvement in the fit.</p>
+
+          <p>Differentiate with respect to a positive mass. Without an extra normalization constraint the stationary point obeys</p>
+          <div class="math-block">\[
+            \log\frac{w_k}{m_k}=\frac{1}{\alpha}
+            \left[F^T\Sigma^{-1}(g-Fw)\right]_k .
+          \]</div>
+          <p>This is an implicit equation: the residual on the right uses the <em>corrected</em> spectrum. Each frequency is rewarded or penalized according to how well its imaginary-time pattern explains what is still missing. If two columns of \(F\) are identical, the two masses receive the same multiplier and their ratio stays at its prior value. If a prior mass is strictly zero, assigning it positive weight costs infinite relative entropy. The choice of allowed frequencies matters.</p>
+
+          <h2 id="repair">4. Can the correlation go negative now?</h2>
+          <p>The original demonstration used an anharmonic oscillator and the uncentered \(q^2\) correlation (Figs. 5–6). At low temperature the correction recovered several oscillations, with a small frequency mismatch. To isolate the change in weights, we instead return to the unit harmonic oscillator of Part X, \(m=\hbar=\omega_0=1\), \(\beta=8\). We keep its connected \(q^2\) observable. Retuning the masses could not make that RPMD result negative. Each independent Gaussian mode contributes a nonnegative multiple of \(1+\cos(2\Omega_r t)\):</p>
+          <div class="math-block">\[
+            \begin{aligned}
+            C_{\rm R}(t)&amp;=\sum_{r=0}^\infty h_r[1+\cos(2\Omega_r t)],\\
+            \Omega_r^2&amp;=1+(2\pi r/\beta)^2,\qquad
+            h_r=\frac{2-\delta_{r0}}{\beta^2\Omega_r^4}.
+            \end{aligned}
+          \]</div>
+          <p>The constant part takes exactly half the total weight. Even if all the cosines reached their minima together they could only cancel that constant. But the equilibrium midpoint already tells us that the constant is too large. Every term in the imaginary-time sum is nonnegative, and the constant passes straight through the kernel. Hence</p>
+          <div class="math-block">\[
+            w_{\rm DC}\leq G(\beta/2).
+          \]</div>
+          <p>For this oscillator the equilibrium position correlation is known. Gaussian factorization gives the connected square correlation as twice its square:</p>
+          <div class="math-block">\[
+            G(\beta u)=2\left[\frac{\cosh[\beta(1/2-u)]}{2\sinh(\beta/2)}\right]^2.
+          \]</div>
+          <p>At the midpoint this gives <strong>0.00067138</strong>. RPMD puts <strong>0.03143882</strong> into the constant alone, about 47 times the entire allowed midpoint value. One equilibrium measurement rules out this allocation. It does not yet tell us where the excess weight should go, or prove the sign at a specified time.</p>
+
+          <p>We now fit 17 values at \(u_j=j/32\), \(j=0,\ldots,16\). The trial frequencies are zero and the RPMD lines \(2\Omega_r\) through \(r=256\). The quantum line at 2 is already present as the centroid contribution. We let the constant and the cosine masses vary independently, while keeping their sum fixed at the equilibrium Kubo value. This breaks the equal-weight restriction that made the original trajectory estimator nonnegative.</p>
+
+          <figure id="fig-repair">
+            <a href="../assets/img/pimd-series/rpmd-meac.png"><img src="../assets/img/pimd-series/rpmd-meac.png" width="1584" height="1408" alt="The RPMD prior overshoots the imaginary-time midpoint. The entropy fit follows the equilibrium samples and restores negative real-time minima."></a>
+            <figcaption>Figure 1. Connected squared displacement in oscillator units. A: imaginary time as a fraction of the full ring. B: real time in units of half the oscillator period. Orange dashes show the RPMD prior, green the corrected spectrum transformed into each domain. Blue dots are the 17 equilibrium inputs in A and independent quantum reference values in B. Only A enters the fit. The lines in A join samples. Neither panel is normalized to its initial value.</figcaption>
+          </figure>
+
+          <div class="table-scroll"><table>
+            <thead><tr><th>Cosine expansion</th><th>Constant</th><th>Weight at 2</th><th>\(C_K(\pi/2)\)</th></tr></thead>
+            <tbody>
+              <tr><td>RPMD prior</td><td>0.03143882</td><td>0.01562500</td><td>+0.01009486</td></tr>
+              <tr><td>Entropy fit</td><td>0.00034163</td><td>0.06251077</td><td>−0.06218573</td></tr>
+              <tr><td>Quantum</td><td>0.00033569</td><td>0.06254195</td><td>−0.06220626</td></tr>
+            </tbody>
+          </table></div>
+          <p>The physical line gains nearly a factor of four. At \(t=\pi/2\) it contributes with a minus sign and now outweighs the constant. The corrected correlation can cross zero although no trajectory has changed. This resolves the puzzle in Part X: the obstruction belonged to the Gaussian trajectory estimator. It does not apply to a new distribution of spectral weights.</p>
+
+          <details>
+            <summary>Reproduce the fit: normalization, solver and sensitivity</summary>
+            <p>This is a deterministic teaching calculation, not the 2007 paper's anharmonic simulation. There are no simulated beads, random errors, time-window transforms or fitted linewidths. The 17 points sample the continuum expression. The cutoff is on the continuum RPMD mode sum, not the number of imaginary-time samples.</p>
+            <p>For comparison, the energy-level sum from <a href="two-routes-to-rpmd.html#test">Part X</a> gives \(C_K(t)=d+a\cos(2t)\), with</p>
+            <div class="math-block">\[
+              d=\frac{1}{4\sinh^2(\beta/2)},\qquad a=\frac{\coth(\beta/2)}{2\beta}.
+            \]</div>
+            <p>Only the sum \(W=d+a=\int_0^1G(\beta u)\,du\) enters as a known static normalization. Normalize the truncated RPMD prior to probabilities \(q\) and write the trial masses as \(Wp\), with \(\sum p_k=1\). Use \(\sigma=10^{-3}G(0)\) at every lag, \(B=WF/\sigma\), and \(z=g/\sigma\). The scale is a chosen tolerance, not an estimated standard error. We fix the entropy coefficient at one in these normalized variables rather than selecting it by an L-curve.</p>
+            <div class="math-block">\[
+              \min_p\;\tfrac12\|Bp-z\|_2^2+\sum_k p_k\log(p_k/q_k).
+            \]</div>
+            <p>Putting \(y=z-Bp\) in the stationarity equation gives \(p_k\propto q_k\exp[(B^Ty)_k]\). The normalization multiplier divides by the sum. Solve for just 17 numbers by minimizing</p>
+            <div class="math-block">\[
+              L(y)=\tfrac12 y^Ty-z^Ty+\log\sum_k q_k e^{(B^Ty)_k}.
+            \]</div>
+            <p>Its gradient is \(y-z+Bp\). The script takes damped Newton steps until the largest absolute component is below \(10^{-7}\). It also checks the input against the two-line formula and the mode tail against a bound obtained by summing \(r^{-4}\).</p>
+            <p>On 801 equally spaced times from 0 to \(2\pi\), the maximum absolute error falls from 0.09082 to 0.00006051. The latter agrees to four significant figures for cutoffs 64, 128 and 256. Relaxing the tolerance to \(10^{-2}G(0)\) raises the error to 0.003238. These checks test truncation and regularization, not uncertainty under noisy sampling.</p>
+          </details>
+
+          <h2 id="resolution">5. Could a doublet pass the same test?</h2>
+          <p>The first test made the error easy to see: an excessive constant survived all the way to the opposite bead. Consider a different error. Keep the exact constant \(d\) and replace the line of weight \(a\) at 2 by two equal lines at 1.98 and 2.02. This is a deliberately constructed alternative spectrum, not a second fit or an assertion that this oscillator has a split transition.</p>
+          <p>Write \(f_u(\omega)=K(u,\beta\hbar\omega)\) and \(\delta=0.02\). In imaginary time the changes on opposite sides of the line cancel to first order:</p>
+          <div class="math-block">\[
+            \begin{aligned}
+             \Delta G(\beta u)&amp;=\frac{a}{2}\left[f_u(2-\delta)+f_u(2+\delta)-2f_u(2)\right]\\
+             &amp;=\frac{a\delta^2}{2}f_u''(2)+O(\delta^4).
+            \end{aligned}
+          \]</div>
+          <p>In real time the same pair produces beats:</p>
+          <div class="math-block">\[
+            C_{\rm split}(t)=d+a\cos(2t)\cos(\delta t).
+          \]</div>
+          <p>Look once per period of the original line, at \(t=n\pi\). The fast cosine is always one. By the fiftieth period the slow cosine has reached minus one.</p>
+
+          <figure id="fig-doublet">
+            <a href="../assets/img/pimd-series/meac-doublet.png"><img src="../assets/img/pimd-series/meac-doublet.png" width="1584" height="1408" alt="A symmetric split changes all sampled imaginary-time values by less than 23 parts per million of the endpoint, but reverses the oscillating component after fifty periods."></a>
+            <figcaption>Figure 2. A: green points give the doublet minus the single-line prediction at each imaginary-time fraction, in millionths of the single-line endpoint. B: the blue single line and dashed orange doublet sampled at integer periods of the original line, in the same oscillator units as Figure 1. The slow change in B is a beat, not irreversible decay.</figcaption>
+          </figure>
+
+          <p>The largest difference over the 17 samples is only \(2.27\times10^{-5}G(0)\). Even the Euclidean length of the full difference vector divided by the chosen \(\sigma\) is only 0.0351. Yet at \(50\pi\) the two predictions are +0.06288 and −0.06221. This does not contradict Figure 1: the successful fit had no candidate lines at 1.98 and 2.02. Its frequency list supplied information that the 17 data points alone did not.</p>
+
+          <p>This also explains why a thermal time is useful but cannot be a sharp cutoff. In the time-domain representation of <a href="#ref-hbm">Eqs. (19)–(24)</a>, the kernel mapping the Kubo correlation to an interior imaginary-time value has a long-time envelope proportional to \(e^{-2\pi |t|/(\beta\hbar)}\). At \(t=\beta\hbar\) this factor is about 0.0019. The thermal time is about 25.5 fs at 300 K and 546 fs at 14 K. A prior with a known isolated line can predict many periods from its weight. Resolving two nearby frequencies from the same data is a different inference.</p>
+
+          <h2 id="liquids">6. What happened in the liquids?</h2>
+          <p>In the original paper, the clearest practical question was the diffusion coefficient of liquid parahydrogen. For a three-dimensional velocity dot product it is \(D=\tfrac13\int_0^\infty C_K(t)\,dt=\widetilde p(0)/6\). An error in the integrated tail matters even when the first few tenths of a picosecond look excellent.</p>
+          <p>At 14 K the authors found 0.27 with RPMD and 0.42 with RPMD+MEAC, against an experimental 0.40, all in square angstroms per picosecond. At 25 K the corresponding numbers were 1.44, 1.71 and 1.60. The potential and finite simulation cell also affect that comparison. The independent quantum calculation in Fig. 10 covered only 0.2 ps at 25 K and measured the <em>thermally symmetrized</em> correlation, not the Kubo curve. Over that interval the flat and RPMD priors gave essentially the same corrected result.</p>
+          <p>Appendix B is particularly revealing. At 14 K, flat, classical and RPMD priors produced different corrected spectra with misfits \(\chi^2=22.0,22.3,21.5\), respectively. All three were statistically acceptable. <a href="#ref-liu">Liu and Miller</a> later compared several trajectory priors using common imaginary-time data. Differences narrowed after correction but persisted at 14 K. And in a separate test on liquid orthodeuterium, the original RPMD+MEAC calculation missed the sharp low-frequency feature seen in neutron scattering at \(1.16\,\mathrm{\AA}^{-1}\) (Fig. 12). A midpoint constrains an average over low frequencies. It cannot measure the height of a narrow peak in isolation.</p>
+
+          <h2 id="cost">7. Why not apply it to every RPMD run?</h2>
+          <p>For a coordinate observable already available on each bead, the extra force count can be zero. For each stored configuration, all cyclic products cost \(O(P^2)\) directly or \(O(P\log P)\) by a circular autocorrelation FFT. The entropy optimization runs after averaging, not at each time step. If only the centroid was saved, the missing bead products generally cannot be reconstructed. A velocity correlation also needs a quantum estimator, such as the centroid virial form in Appendix A of the paper, rather than products of fictitious bead velocities.</p>
+          <p>The cost of a trustworthy answer depends on the feature of interest. I would first compare \(Fm\) with the bead data, then ask whether replacing the disputed peak by a plausible alternative changes those data by more than their uncertainty. For sampled data, block the trajectories, retain the covariance between lags, remove redundant symmetry copies and check bead convergence before blaming the dynamics. If the same trajectories supply both inputs, resample them together. Reducing an ordinary statistical error tenfold can require a hundred times as many independent samples. There is no universal wall-time multiplier.</p>
+          <p>Finally, vary the prior and the allowed frequencies and compare the observable that motivated the calculation. For diffusion that is the zero-frequency limit. For a proposed vibrational splitting it is the separation and weight of the two lines. The fit can change the sign of a correlation without giving us a new set of physical trajectories. In this example, the opposite bead was enough to reject the original constant. It could not tell us whether the restored oscillation would still be in phase fifty periods later.</p>
+
+          <h2 id="code">Reproduce the figures</h2>
+          <p>Download <a href="../assets/code/pimd/rpmd_meac.py">rpmd_meac.py</a> and run <code>python rpmd_meac.py</code> with NumPy and Matplotlib. It prints both tolerance tests at all three cutoffs, checks the doublet against a direct cosine sum and writes both PNGs in the current directory. The liquid results are from the papers, not from this script.</p>
+
+          <h2 id="references">References</h2>
+          <ol>
+            <li id="ref-hbm">S. Habershon, B. J. Braams and D. E. Manolopoulos, <a href="https://doi.org/10.1063/1.2786451">Quantum mechanical correlation functions, maximum entropy analytic continuation, and ring polymer molecular dynamics</a>, <em>J. Chem. Phys.</em> <strong>127</strong>, 174108 (2007). Sections II–III give the kernel and inversion; Sec. IV and Appendices A–B give the estimators, liquid tests and prior comparison.</li>
+            <li id="ref-liu">J. Liu and W. H. Miller, <a href="https://doi.org/10.1063/1.2981065">Linearized semiclassical initial value time correlation functions with maximum entropy analytic continuation</a>, <em>J. Chem. Phys.</em> <strong>129</strong>, 124111 (2008). See Figs. 8–12 and Tables I–III for prior and sampling sensitivity.</li>
+          </ol>
+
+
+          <section class="series-footer" aria-labelledby="pimd-series-map">
+            <h2 id="pimd-series-map">PIMD series map</h2>
+            <ol class="series-list">
+              <li><a href="pimd-ring-polymer-basics.html">Part I: Ring-Polymer Basics</a> - path-integral isomorphism, normal modes, estimators, and the SHO convergence test.</li>
+              <li><a href="pimd-nvt-gle-piglet.html">Part II: NVT Thermostats and GLE</a> - PILE, GLE, PIGLET-style covariance shaping, and sampling diagnostics.</li>
+              <li><a href="cayley-transform-ring-polymer.html">Part III: Cayley Stability</a> - free ring-polymer propagation and numerical stability.</li>
+              <li><a href="pimc-sho-metropolis.html">Part IV: Path-Integral Monte Carlo</a> - local Metropolis bead moves and harmonic-observable sampling.</li>
+              <li><a href="rpmd-sho-correlation.html">Part V: From PIMD to RPMD</a> - a harmonic linear-position Kubo benchmark.</li>
+              <li><a href="normal-mode-free-ring-polymer.html">Part VI: Normal-Mode Free Propagation</a> - normal-mode and bead-coordinate spring integration.</li>
+              <li><a href="trpmd-spurious-spectral-lines.html">Part VII: TRPMD and Spurious Spectral Lines</a> - nonlinear spectra, internal-mode artifacts, damping, and spectral-weight errors.</li>
+              <li><a href="trpmd-anharmonic-position-spectrum.html">Part VIII: Anharmonic Spectra and Partial Repair</a> - linear position, quartic forces, dephasing, and internal-mode memory.</li>
+              <li><a href="bead-fourier-path-integrals.html">Part IX: When Bead–Fourier Saves Force Evaluations</a> - imaginary-time bridge modes, anharmonic convergence, and efficiency.</li>
+              <li><a href="two-routes-to-rpmd.html">Part X: Two Routes to RPMD</a> - the mass choice, Matsubara phase, and a test of the width response.</li>
+              <li><a href="gauge-rpmd.html">Part XI: Gauge RPMD and Spurious Resonances</a> - how a quadratic force selects the branch sum and changes its weight.</li>
+              <li><a href="rpmd-meac.html">Part XII: What RPMD+MEAC Can Repair</a> - correcting spectral weights and testing whether a doublet is resolved.</li>
+            </ol>
+          </section>
+        </div>
+        <nav class="post-nav" aria-label="Article navigation"><a href="gauge-rpmd.html">&lt;- Part XI</a><a href="../index.html">Back to article list</a></nav>
+      </article>
+    </main>
+    <footer class="site-footer"><p>(c) <span id="year"></span> Lihui Gao. Built with GitHub Pages.</p><a href="#top">Back to top</a></footer>
+    <script src="../assets/js/main.js"></script>
+  </body>
+</html>
