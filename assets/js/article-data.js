@@ -87,6 +87,17 @@ window.SITE_SERIES = [
 
 window.SITE_ARTICLES = [
   {
+    slug: "gauge-rpmd",
+    title: "PIMD XI: Gauge RPMD and Spurious Resonances",
+    path: "posts/gauge-rpmd.html",
+    date: "2026-12-25",
+    dateText: "2026.12.25",
+    description: "Why does an OH resonance move up when one internal frequency falls? Follow the force on the bond and calculate how much of the ring width still oscillates.",
+    tags: ["PIMD", "RPMD", "Vibrational Spectra", "Normal Modes"],
+    series: "pimd",
+    part: 11,
+  },
+  {
     slug: "two-routes-to-rpmd",
     title: "PIMD X: Two Routes to RPMD",
     path: "posts/two-routes-to-rpmd.html",

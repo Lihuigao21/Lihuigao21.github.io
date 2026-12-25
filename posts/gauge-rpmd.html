@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Why does an OH resonance move up when one internal frequency falls? Follow the force on the bond and calculate how much of the ring width still oscillates.">
+    <title>PIMD XI: Gauge RPMD and Spurious Resonances | Lihui Gao</title>
+    <link rel="canonical" href="https://lihuigao21.github.io/posts/gauge-rpmd.html">
+    <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../assets/css/styles.css">
+    <script>window.MathJax = { tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\\]"]] } };</script>
+    <script defer src="../assets/vendor/mathjax-3.2.2/es5/tex-chtml.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="../index.html" aria-label="Back to home"><span class="brand-mark">LG</span><span class="brand-name">Lihui Gao</span></a>
+      <button class="nav-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="site-nav"><span></span><span></span><span></span></button>
+      <nav class="site-nav" id="site-nav" aria-label="Main navigation"><a href="../index.html#articles">Articles</a><a href="../tags.html">Tags</a><a href="../series.html">Series</a><a href="../life.html">生活记录</a><a href="../index.html#archive">Archive</a><span class="contact-text">Contact: 23110190022@m.fudan.edu.cn</span><a href="https://github.com/Lihuigao21" target="_blank" rel="noreferrer">GitHub</a></nav>
+    </header>
+    <main id="top">
+      <article class="post">
+        <header class="post-header">
+          <p class="section-label">PIMD Series - Part XI</p>
+          <h1>Gauge RPMD and Spurious Resonances</h1>
+          <p class="post-meta">2026.12.25 - PIMD / RPMD / Vibrational Spectra</p>
+        </header>
+        <div class="post-content">
+          <nav class="series-nav" aria-label="PIMD series navigation">
+            <a href="pimd-ring-polymer-basics.html">I. Ring-Polymer Basics</a>
+            <a href="pimd-nvt-gle-piglet.html">II. NVT and GLE</a>
+            <a href="cayley-transform-ring-polymer.html">III. Cayley Stability</a>
+            <a href="pimc-sho-metropolis.html">IV. PIMC Sampling</a>
+            <a href="rpmd-sho-correlation.html">V. From PIMD to RPMD</a>
+            <a href="normal-mode-free-ring-polymer.html">VI. Normal-Mode Free Propagation</a>
+            <a href="trpmd-spurious-spectral-lines.html">VII. TRPMD and Spurious Lines</a>
+            <a href="trpmd-anharmonic-position-spectrum.html">VIII. Anharmonic Spectra</a>
+            <a href="bead-fourier-path-integrals.html">IX. Bead–Fourier</a>
+            <a href="two-routes-to-rpmd.html">X. Two Routes to RPMD</a>
+            <a href="gauge-rpmd.html" aria-current="page">XI. Gauge RPMD</a>
+          </nav>
+
+          <p class="lead">An isolated OH model has one stretch band. In a ring-polymer simulation it can look like two. In ice, the stretch band really does have structure that we would like to resolve. A remedy that turns every doublet into a single broad peak could pass the first test and fail the second. How can we tell which splitting to remove?</p>
+
+          <p>In <a href="trpmd-spurious-spectral-lines.html">Part VII</a> we attached a thermostat to the internal modes. <a href="trpmd-anharmonic-position-spectrum.html#fig-memory">Part VIII</a> showed how changing their memory can alter a physical band. Geuther and Richardson at ETH Zurich take a different approach in their <a href="#ref-gauge">gauge RPMD preprint</a>. They move an unwanted resonance without damping the motion that produces it. There is a puzzle in their construction: one of the two internal frequencies actually goes <em>down</em>.</p>
+
+          <h2 id="stretch">1. What drives the stretch?</h2>
+          <p>Consider the two-dimensional OH model from their Fig. 1. The bond is a harmonic spring in its length, with equilibrium length \(r_e\), force constant \(k\) and reduced mass \(m\). Pick an axis along the bond. A bead displaced by \(u\) along that axis and \(v\) across it has</p>
+          <div class="math-block">\[
+            r=\sqrt{(r_e+u)^2+v^2},\qquad V=\tfrac12 k(r-r_e)^2.
+          \]</div>
+          <p>Push the bead sideways in either direction. Both moves lengthen the bond. To second order in the displacements, the extension is \(u+v^2/(2r_e)\). Keeping the potential through third order gives</p>
+          <div class="math-block">\[
+            V=\tfrac12ku^2+\frac{k}{2r_e}uv^2+O(4).
+          \]</div>
+          <p>Now average the longitudinal force over the \(P\) beads. With a bar denoting a bead average, the leading terms are</p>
+          <div class="math-block">\[
+            m\ddot{\bar u}=-k\bar u-\frac{k}{2r_e}\overline{v^2}+\cdots .
+          \]</div>
+          <p>The spring forces between beads sum to zero. The sideways displacements can sum to zero too, but their <em>squares</em> cannot cancel. This local expansion identifies a force channel. It does not replace the rotation projection used in the paper.</p>
+
+          <p>Use the real Fourier coordinates of <a href="two-routes-to-rpmd.html#dynamics">Part X</a>, scaled so that \(Q_0=\bar v\) and \(\overline{v^2}=\sum_j Q_j^2\). A sine and cosine pair contributes the squared width</p>
+          <div class="math-block">\[
+            S_n=Q_n^2+Q_{-n}^2,\qquad
+            \nu_n=\frac{2P}{\beta\hbar}\sin\frac{\pi n}{P},\quad 0\lt n\lt P/2.
+          \]</div>
+          <p>Here \(\nu_n\) is the finite-bead spring frequency, abbreviated from \(\nu_{n,P}\). At the minimum there is no quadratic transverse restoring force from the physical potential. In the free-pair approximation each component oscillates at \(\nu_n\), so its square contains a constant and a term at \(2\nu_n\). The latter can drive the stretch when \(2\nu_n\) approaches \(\Omega=\sqrt{k/m}\). Looking for an internal mode at \(\Omega\) itself would miss this mechanism.</p>
+
+          <h2 id="shift">2. Keep the velocity distribution, change the acceleration</h2>
+          <p><a href="two-routes-to-rpmd.html#statics">Part X</a> left us with a choice. The path integral fixes the distribution of positions. We supply momenta to make those positions move. <a href="rpmd-internal-masses.html">Changing the internal masses</a> also changes the thermal velocities. Can we keep both distributions and still move the resonance?</p>
+          <p>Let \(U_P\) contain the spring energy and the bead-averaged physical potential, in the convention with weight \(e^{-\beta H}\). Replace the usual kinetic term by a shifted Gaussian in the canonical momenta \(\boldsymbol\Pi\):</p>
+          <div class="math-block">\[
+            H_A=\frac{\lVert\boldsymbol\Pi-A\mathbf Q\rVert^2}{2m}+U_P(\mathbf Q),
+            \qquad \mathbf p=\boldsymbol\Pi-A\mathbf Q=m\dot{\mathbf Q}.
+          \]</div>
+          <p>At fixed \(\mathbf Q\), the integral extends over all momenta. A translation has unit Jacobian, so for \(d\) components</p>
+          <div class="math-block">\[
+            \int_{\mathbb R^d} d\boldsymbol\Pi\,e^{-\beta H_A}
+            = e^{-\beta U_P(\mathbf Q)}\int_{\mathbb R^d}d\mathbf p\,e^{-\beta |\mathbf p|^2/(2m)}.
+          \]</div>
+          <p>The joint equilibrium distribution of positions and <em>mechanical</em> momenta is unchanged. To start from an ordinary RPMD sample, keep the positions and velocities and set \(\boldsymbol\Pi=\mathbf p+A\mathbf Q\). Keeping the old canonical momenta instead would prepare a different ensemble.</p>
+
+          <p>Why does a translation of an integration variable change anything? Hamilton’s equations use the canonical variables. For a constant antisymmetric matrix, \(A^{\mathsf T}=-A\), they give</p>
+          <div class="math-block">\[
+            \begin{aligned}
+              \dot{\boldsymbol\Pi}&=-\nabla U_P-A\dot{\mathbf Q},\\
+              m\ddot{\mathbf Q}&=\dot{\boldsymbol\Pi}-A\dot{\mathbf Q}
+              =-\nabla U_P-2A\dot{\mathbf Q}.
+            \end{aligned}
+          \]</div>
+          <p>The extra force turns the velocity without doing work, since \(\dot{\mathbf Q}^{\mathsf T}A\dot{\mathbf Q}=0\). It resembles a magnetic force in mode space. The name “gauge” refers here to freedom in constructing the equilibrium integral. The shift is not a canonical relabeling of the same trajectories: \(\{p_i,p_j\}=-2A_{ij}\).</p>
+
+          <h2 id="branches">3. One branch slows down. Why does the resonance move up?</h2>
+          <p>Set the centroid block of \(A\) to zero. On each sine–cosine pair the authors choose</p>
+          <div class="math-block">\[
+            A_n=m\Gamma_n J,\qquad J=\begin{pmatrix}0&-1\\1&0\end{pmatrix},
+            \qquad \Gamma_n=n\Gamma.
+          \]</div>
+          <p>The factor \(n\) has a geometric meaning. Shift the origin of a continuous imaginary-time loop by an angle \(\theta\). Its first Fourier pair rotates by \(\theta\), its fourth by \(4\theta\). This choice ties all the pair rotations to one parameter. The Gaussian integral alone does not require it.</p>
+          <p>Combine the two real coordinates into \(z=Q_n+iQ_{-n}\). For the free pair, the equation and its rotating-frame solution are</p>
+          <div class="math-block">\[
+            \begin{aligned}
+              \ddot z+2i\Gamma_n\dot z+\nu_n^2z&=0,\\
+              z(t)&=e^{-i\Gamma_nt}w(t),\\
+              \ddot w+\lambda_n^2w&=0,\qquad \lambda_n^2=\nu_n^2+\Gamma_n^2.
+            \end{aligned}
+          \]</div>
+          <p>In the original frame these are two counter-rotating motions with positive frequencies \(\omega_\pm=\lambda_n\pm\Gamma_n\). Their product stays equal to \(\nu_n^2\). Raising the upper branch necessarily lowers the other one.</p>
+          <p>The longitudinal force, however, measures \(S_n=|z|^2\). Write the motion as two arrows rotating in opposite directions:</p>
+          <div class="math-block">\[
+            \begin{aligned}
+              z(t)&=a e^{i\omega_-t}+b e^{-i\omega_+t},\\
+              S_n(t)&=|a|^2+|b|^2+2\operatorname{Re}\!\left[ab^*e^{i(\omega_-+\omega_+)t}\right].
+            \end{aligned}
+          \]</div>
+          <p>The arrows line up once per relative revolution. Because they turn in opposite directions, their angular speeds add. The leading resonance therefore follows</p>
+          <div class="math-block">\[
+            \boxed{\Omega\simeq\omega_-+\omega_+=2\sqrt{\nu_n^2+n^2\Gamma^2}.}
+          \]</div>
+          <p>In a split integrator, this solution replaces the <a href="normal-mode-free-ring-polymer.html">free spring step</a> between the two physical half-kicks. Initialize \(w(0)=z(0)\) and \(\dot w(0)=\dot z(0)+i\Gamma_n z(0)\), evolve a harmonic oscillator, then rotate back, including the derivative of the rotation in the velocity. The number of physical force evaluations need not change.</p>
+
+          <h2 id="weight">4. How much of the width still oscillates?</h2>
+          <p>Part X gave a warning about moving spectral lines: the frequency tells us nothing about the weight unless we calculate it. Here is a check we can do without simulating a molecule. Isolate one free pair and measure its normalized, connected width correlation</p>
+          <div class="math-block">\[
+            C_S(t)=\frac{\langle\delta S_n(0)\,\delta S_n(t)\rangle}{\langle(\delta S_n)^2\rangle},
+            \qquad \delta S_n=S_n-\langle S_n\rangle.
+          \]</div>
+          <p>Collect the two positions in a column vector and denote the thermal variance of either one by \(s\):</p>
+          <div class="math-block">\[
+            \mathbf x=(Q_n,Q_{-n})^{\mathsf T},\qquad s=\frac{1}{\beta m\nu_n^2}.
+          \]</div>
+          <p>Both initial velocities are independent of the positions. Only the term proportional to the initial position contributes to the cross-covariance, giving</p>
+          <div class="math-block">\[
+            M(t)=\frac{\langle\mathbf x(t)\mathbf x(0)^{\mathsf T}\rangle}{s}
+            =e^{-\Gamma_ntJ}\left[I\cos(\lambda_nt)+\frac{\Gamma_n}{\lambda_n}J\sin(\lambda_nt)\right].
+          \]</div>
+          <p>For two centered Gaussian variables, the covariance of their squares is twice the square of their covariance. Summing over the four component pairs gives \(2s^2\sum_{ij} M_{ij}^2\). Dividing by the initial variance \(4s^2\) removes the thermal scale. The rotation drops out of the sum:</p>
+          <div class="math-block">\[
+            \begin{aligned}
+              C_S(t)&=1-\frac{\nu_n^2}{\lambda_n^2}\sin^2(\lambda_nt)\\
+                    &=1-W_n+W_n\cos(2\lambda_nt),\\
+              W_n&=\frac{\nu_n^2}{2\lambda_n^2}.
+            \end{aligned}
+          \]</div>
+          <p>For the fourth pair, use the paper’s 32 beads and 109 K. Frequencies in the equations are angular frequencies. The figure quotes each one, including the gauge, as a wavenumber after division by \(2\pi c\).</p>
+          <figure>
+            <a href="../assets/img/pimd-series/gauge-pair.png"><img src="../assets/img/pimd-series/gauge-pair.png" width="1440" height="1548" alt="The lower branch slows as the branch sum rises. The width correlation oscillates faster but stays closer to one at large gauge."></a>
+            <figcaption>Figure 1. Free fourth pair, not an OH absorption spectrum. A: wavenumber versus gauge, both in cm⁻¹. Solid blue and dashed orange are the lower and upper branches. Green dots mark the three gauges on the dotted branch sum. B: normalized connected width correlation versus time in fs. Solid blue, dashed orange and dotted green use gauges of 0, 200 and 1000 cm⁻¹, respectively. The faster oscillation spans a smaller range.</figcaption>
+          </figure>
+          <p>At zero gauge the pair drives at 3710.9 cm⁻¹. A gauge of 200 cm⁻¹ separates the branches to 1220.6 and 2820.6 cm⁻¹. Neither number is the new driving frequency. Their sum is <strong>4041.2 cm⁻¹</strong>. These are predictions for the auxiliary mode, not shifts of the OH absorption maximum.</p>
+          <p>At 1000 cm⁻¹ the sum reaches 8818.8 cm⁻¹, but the cosine coefficient has fallen from 0.500 to 0.089. The rest of this isolated pair’s correlation is constant. Subtracting the ensemble mean does not remove variation in the time averages of individual orbits. In the large-gauge limit the pair remembers almost all of its initial width.</p>
+          <p>All three curves leave the origin with the same curvature, \(C_S''(0)=-2\nu_n^2\). A faster cosine with a smaller coefficient gives precisely the same initial bend. This is a useful counterexample to judging an entire spectrum by its first few time derivatives.</p>
+
+          <h2 id="spectra">5. Which doublet should survive?</h2>
+          <p><strong>OH.</strong> In Fig. 1 of the <a href="#ref-gauge">preprint</a>, the authors sample the 32-bead ring by Monte Carlo, project out rotations and propagate for 1 ps with a 0.25 fs step. They form a bead-averaged linear dipole and multiply its transformed autocorrelation by a factor proportional to \(\beta\omega^2\) to obtain the absorption spectrum. The reference has a single stretch peak. Standard RPMD splits it near the fourth-pair resonance. With gauges of 200 and 1000 cm⁻¹ the authors report peak maxima within 7 and 19 cm⁻¹ of their quantum reference. The smaller shift already suffices.</p>
+          <p><strong>Ice.</strong> In Fig. 2 the desired result is the opposite: resolve two nearby peaks around 3500 cm⁻¹. For 96 water molecules in hexagonal ice at 150 K, the authors used 64 beads with q-TIP4P/F. The thermostatted RPMD band was too broad to resolve the two peaks. Gauge RPMD resolved both, in agreement with quasi-centroid molecular dynamics (QCMD), an approximate benchmark here.</p>
+          <p>There is an important qualification to that comparison. The authors used ordinary RPMD from 0 to 1400 cm⁻¹ and a gauge of 4500 cm⁻¹ from 1400 to 4000 cm⁻¹. The figure does not establish that one trajectory ensemble predicts the whole spectrum. In the rigid limit, the high-frequency region looks reasonable while the low-frequency libration shifts. A ring that cannot rearrange is a poor description of some angular motions.</p>
+          <p>For another molecule I would start with the force on the measured coordinate. Which combinations of internal modes enter it? Here the answer was a squared width, so the branch sum gave a prediction we could check before running a trajectory. Other couplings can mix different mode pairs. Moving the fourth pair away from one band says little about where those combinations land. That is a reason to try the smallest shift that separates the suspect lines and check what happens to the neighboring bands.</p>
+
+          <h2 id="code">Reproduce the free-pair calculation</h2>
+          <p>Run <a href="../assets/code/pimd/gauge_pair.py">gauge_pair.py</a> with Python, NumPy, SciPy and Matplotlib. It prints the two branches, their sum and the cosine coefficient, and writes Figure 1. As a separate check it scales each coordinate and velocity by its thermal standard deviation, exponentiates the four-dimensional equation of motion for a 0.25 fs step and propagates the covariance to 30 fs. The analytical and matrix results agree to within \(10^{-12}\) at all 121 comparison times for each gauge. No spectral window, fitted linewidth or molecular trajectory enters this calculation.</p>
+
+          <h2 id="references">References</h2>
+          <ol>
+            <li id="ref-gauge">J. Amira Geuther and Jeremy O. Richardson, <a href="https://arxiv.org/abs/2612.29098v1">Using gauge freedom to remove spurious resonances in path-integral simulations of vibrational spectra in condensed-phase systems</a>, arXiv:2612.29098v1 (2026). See pp. 2–3 for the Hamiltonian and mode pairs, and pp. 3–5 for the OH and ice calculations.</li>
+            <li>M. Rossi, M. Ceriotti and D. E. Manolopoulos, <a href="https://doi.org/10.1063/1.4883861">How to remove the spurious resonances from ring polymer molecular dynamics</a>, <em>J. Chem. Phys.</em> <strong>140</strong>, 234116 (2014). The internal-mode thermostat used for comparison.</li>
+          </ol>
+
+          <section class="series-footer" aria-labelledby="pimd-series-map">
+            <h2 id="pimd-series-map">PIMD series map</h2>
+            <ol class="series-list">
+              <li><a href="pimd-ring-polymer-basics.html">Part I: Ring-Polymer Basics</a> - path-integral isomorphism, normal modes, estimators, and the SHO convergence test.</li>
+              <li><a href="pimd-nvt-gle-piglet.html">Part II: NVT Thermostats and GLE</a> - PILE, GLE, PIGLET-style covariance shaping, and sampling diagnostics.</li>
+              <li><a href="cayley-transform-ring-polymer.html">Part III: Cayley Stability</a> - free ring-polymer propagation and numerical stability.</li>
+              <li><a href="pimc-sho-metropolis.html">Part IV: Path-Integral Monte Carlo</a> - local Metropolis bead moves and harmonic-observable sampling.</li>
+              <li><a href="rpmd-sho-correlation.html">Part V: From PIMD to RPMD</a> - a harmonic linear-position Kubo benchmark.</li>
+              <li><a href="normal-mode-free-ring-polymer.html">Part VI: Normal-Mode Free Propagation</a> - normal-mode and bead-coordinate spring integration.</li>
+              <li><a href="trpmd-spurious-spectral-lines.html">Part VII: TRPMD and Spurious Spectral Lines</a> - nonlinear spectra, internal-mode artifacts, damping, and spectral-weight errors.</li>
+              <li><a href="trpmd-anharmonic-position-spectrum.html">Part VIII: Anharmonic Spectra and Partial Repair</a> - linear position, quartic forces, dephasing, and internal-mode memory.</li>
+              <li><a href="bead-fourier-path-integrals.html">Part IX: When Bead–Fourier Saves Force Evaluations</a> - imaginary-time bridge modes, anharmonic convergence, and efficiency.</li>
+              <li><a href="two-routes-to-rpmd.html">Part X: Two Routes to RPMD</a> - the mass choice, Matsubara phase, and a test of the width response.</li>
+              <li><a href="gauge-rpmd.html">Part XI: Gauge RPMD and Spurious Resonances</a> - how a quadratic force selects the branch sum and changes its weight.</li>
+            </ol>
+          </section>
+        </div>
+        <nav class="post-nav" aria-label="Article navigation"><a href="two-routes-to-rpmd.html">&lt;- Part X</a><a href="../index.html">Back to article list</a></nav>
+      </article>
+    </main>
+    <footer class="site-footer"><p>(c) <span id="year"></span> Lihui Gao. Built with GitHub Pages.</p><a href="#top">Back to top</a></footer>
+    <script src="../assets/js/main.js"></script>
+  </body>
+</html>
