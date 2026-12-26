@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Why use a force learned in liquid water at 600 K to predict a stretch in ice at 150 K? Te-PIGS and PA-Te-CMD take different routes to the same mean force.">
+    <title>PIMD XIV: Two Temperatures for One Bond | Lihui Gao</title>
+    <link rel="canonical" href="https://lihuigao21.github.io/posts/te-pigs-pa-te-cmd.html">
+    <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../assets/css/styles.css">
+    <script>window.MathJax = { tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\\]"]] } };</script>
+    <script defer src="../assets/vendor/mathjax-3.2.2/es5/tex-chtml.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="../index.html" aria-label="Back to home"><span class="brand-mark">LG</span><span class="brand-name">Lihui Gao</span></a>
+      <button class="nav-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="site-nav"><span></span><span></span><span></span></button>
+      <nav class="site-nav" id="site-nav" aria-label="Main navigation"><a href="../index.html#articles">Articles</a><a href="../tags.html">Tags</a><a href="../series.html">Series</a><a href="../life.html">生活记录</a><a href="../index.html#archive">Archive</a><span class="contact-text">Contact: 23110190022@m.fudan.edu.cn</span><a href="https://github.com/Lihuigao21" target="_blank" rel="noreferrer">GitHub</a></nav>
+    </header>
+    <main id="top">
+      <article class="post">
+        <header class="post-header">
+          <p class="section-label">PIMD Series - Part XIV</p>
+          <h1>Two Temperatures for One Bond</h1>
+          <p class="post-meta">2026.12.26 - PIMD / Te-PIGS / PA-Te-CMD</p>
+        </header>
+        <div class="post-content">
+          <nav class="series-nav" aria-label="PIMD series navigation">
+            <a href="pimd-ring-polymer-basics.html">I. Ring-Polymer Basics</a>
+            <a href="pimd-nvt-gle-piglet.html">II. NVT and GLE</a>
+            <a href="cayley-transform-ring-polymer.html">III. Cayley Stability</a>
+            <a href="pimc-sho-metropolis.html">IV. PIMC Sampling</a>
+            <a href="rpmd-sho-correlation.html">V. From PIMD to RPMD</a>
+            <a href="normal-mode-free-ring-polymer.html">VI. Normal-Mode Free Propagation</a>
+            <a href="trpmd-spurious-spectral-lines.html">VII. TRPMD and Spurious Lines</a>
+            <a href="trpmd-anharmonic-position-spectrum.html">VIII. Anharmonic Spectra</a>
+            <a href="bead-fourier-path-integrals.html">IX. Bead–Fourier</a>
+            <a href="two-routes-to-rpmd.html">X. Two Routes to RPMD</a>
+            <a href="gauge-rpmd.html">XI. Gauge RPMD</a>
+            <a href="rpmd-meac.html">XII. RPMD+MEAC</a>
+            <a href="aqcmd-mass-tuning.html">XIII. AQCMD</a>
+            <a href="te-pigs-pa-te-cmd.html" aria-current="page">XIV. Te-PIGS and PA-Te-CMD</a>
+          </nav>
+
+          <p class="lead">To predict the O–H stretch of ice at 150 K, Musil and co-workers first simulated liquid water at 600 K. What could the hot liquid tell them about a bond in a cold crystal? They took the force from the liquid calculation and let the crystal decide which configurations to visit.</p>
+
+          <p>In <a href="aqcmd-mass-tuning.html#bond">Part XIII</a> we watched two O–H vectors swing apart. Their midpoint moved toward the oxygen even though neither bond shortened. Quasicentroid molecular dynamics follows the mean bond length to avoid mistaking that turn for a compression. Here we keep the Cartesian centroid. Instead, we ask how far the beads can swing apart while we measure the force on it.</p>
+
+          <h2 id="ice">1. Which part of the calculation is at 600 K?</h2>
+          <p>Fix an oxygen at the origin. Write the hydrogen bead positions as \(\mathbf q_j\), their mean as \(\mathbf Q\), and their distances to the oxygen as \(r_j\). A short centroid bond can hide a perfectly ordinary set of bead lengths:</p>
+          <div class="math-block">\[
+            r_c=\left|\frac{1}{P}\sum_{j=1}^P\mathbf q_j\right|
+            \leq \frac{1}{P}\sum_{j=1}^P r_j.
+          \]</div>
+          <p>At low temperature a path can spread around the bottom of a curved potential valley. At a fixed, short \(r_c\), such a path pays less compression energy than a compact one. The inner wall of the centroid free energy then becomes too soft for a classical trajectory to reproduce the O–H stretch. Even a perfectly sampled free energy can give the wrong frequency. This is the curvature problem in centroid molecular dynamics (CMD).</p>
+          <p>Let \(W_T\) be the Cartesian centroid potential of mean force (PMF) at temperature \(T\). We need just one result from <a href="mlcmd-centroid-forces.html#mean-force">the mean-force derivation</a>. In scalar notation, with \(q_j=Q+u_j\) and \(\sum_j u_j=0\),</p>
+          <div class="math-block">\[
+            -W_T'(Q)=\left\langle -\frac1P\sum_{j=1}^P V'(Q+u_j)\right\rangle_{Q,T}.
+          \]</div>
+          <p>Here and below, the PMF denotes the converged path-integral limit. The brackets average over the internal coordinates at fixed \(Q\). Raising the temperature of that average shortens the imaginary-time interval and discourages extended paths. The temperature-elevation proposal changes the subscript on \(W\), while retaining the physical temperature in the distribution used to start the trajectories.</p>
+          <div class="math-block" id="two-temperatures">\[
+            \begin{aligned}
+              H_e(Q,\Pi)&amp;=\frac{\Pi^2}{2m}+W_{T_e}(Q),\\
+              \rho(Q,\Pi)&amp;=Z_e(T)^{-1}e^{-H_e(Q,\Pi)/(k_BT)},\\
+              m\ddot Q&amp;=-W_{T_e}'(Q).
+            \end{aligned}
+          \]</div>
+          <p>We write \(\beta_e=1/(k_BT_e)\). Here \(\Pi\) is the physical centroid momentum and \(Z_e(T)\) normalizes the phase-space density. For the ice example, \(T_e=600\) K enters the force calculation and \(T=150\) K controls the centroid ensemble. A 600 K trajectory with its spectrum rescaled afterwards would also heat the rotations and the lattice. That would answer a different question.</p>
+          <p>For a dipole component \(A\) linear in the coordinates, we approximate its Kubo autocorrelation by averaging over these initial conditions and propagating each trajectory without a thermostat on the fixed PMF:</p>
+          <div class="math-block">\[
+            C^K_{AA}(t;T)\approx\int dQ\,d\Pi\,\rho(Q,\Pi)\,A(Q)A(Q_t).
+          \]</div>
+          <p>This prescription comes at a price. The coordinate distribution is proportional to \(e^{-\beta W_{T_e}(Q)}\), with \(\beta=1/(k_BT)\). In general it differs from the physical-temperature centroid distribution, proportional to \(e^{-\beta W_T(Q)}\). Why risk changing a distribution we knew how to sample?</p>
+
+          <h2 id="gap">2. A stretch that barely notices the temperature</h2>
+          <p>In <a href="https://arxiv.org/pdf/2208.06205#page=2">Figure 1 of Musil et al.</a>, a two-dimensional model isolates the problem. Its radial potential is \(V(r)=D[1-e^{-\alpha(r-r_0)}]^2\). The quantum stretch lies about 200 cm<sup>−1</sup> below the classical small-amplitude frequency, yet the quantum peak hardly moves between 150 and 600 K. Ordinary CMD follows it at 600 K and drifts to the red on cooling. Panel (d) holds the trajectory temperature at 150 K and changes only the temperature used to construct the force. The peak moves back toward the quantum line.</p>
+          <p>The stretch gap is about 3568 cm<sup>−1</sup>, or \(\Delta E/k_B\simeq5134\) K. Even at 600 K the first excited vibrational level has only about one part in five thousand of the ground-state population. Zero-point motion still samples the asymmetric sides of the well. A large quantum shift can therefore coexist with very little thermal shift.</p>
+          <p>For a dipole component \(A\), the infrared absorption at positive frequency is proportional, up to optical factors, to \(\beta\omega^2\widetilde C^K_{AA}(\omega)\). Pairing upward and downward transitions in the <a href="ordered-kubo-sho-correlations.html#spectra">Kubo spectral representation</a> gives the nonzero-frequency part in the time domain:</p>
+          <div class="math-block">\[
+            \beta C^{K,\mathrm{osc}}_{AA}(t)=
+            2\sum_{E_m\gt E_n}\frac{p_n-p_m}{E_m-E_n}
+            |A_{nm}|^2\cos\!\left(\frac{E_m-E_n}{\hbar}t\right),
+            \qquad p_n=\frac{e^{-\beta E_n}}{Z}.
+          \]</div>
+          <p>For an isolated mode with a nondegenerate ground state, setting \(p_0\simeq1\) leaves a sum over transitions out of that state. The product \(\beta C^{K,\mathrm{osc}}\) then loses its temperature dependence. In a crystal, many lattice states remain occupied and the local hydrogen bonds can change. The gap argument motivates the use of a warmer force for a stretch; it does not prove that the whole PMF transfers between phases.</p>
+
+          <h2 id="variance">3. What changes even in the ground-state regime?</h2>
+          <p>Consider a harmonic oscillator with the same gap scale, \(\hbar\omega/k_B=5134\) K. This is a separate calculation, with no rotation and hence no curvature problem. In a quadratic well the average bead force is exactly \(-m\omega^2Q\) for every path. Any \(T_e\) gives the same force. With the centroid sampled at \(T\), the position correlation is therefore the exact <a href="rpmd-sho-correlation.html">linear Kubo result</a>, \(\cos(\omega t)/(\beta m\omega^2)\).</p>
+          <p>The force hides a change in the bead distribution. For a path sampled at temperature \(T'\), define \(x=\hbar\omega/(k_BT')\) and the ground-state variance \(v_0=\hbar/(2m\omega)\). The bead mean square separates into a centroid part and an internal part because the cross term sums to zero:</p>
+          <div class="math-block">\[
+            \begin{aligned}
+              \langle q^2\rangle_{T'}&amp;=\langle Q^2\rangle_{T'}+s^2(T'),\\
+              \frac{s^2(T')}{v_0}&amp;=\coth(x/2)-\frac{2}{x},\qquad
+              s^2(T')=\left\langle\frac1P\sum_j u_j^2\right\rangle_{T'}.
+            \end{aligned}
+          \]</div>
+          <p>The second line takes the continuous-path limit. In a harmonic well the internal distribution is independent of \(Q\), so this same \(s^2\) also applies at fixed centroid.</p>
+          <figure id="fig-spread">
+            <a href="../assets/img/pimd-series/temperature-elevation.png"><img src="../assets/img/pimd-series/temperature-elevation.png" width="1440" height="1386" alt="From 150 to 600 K the total variance stays near one ground-state unit. The internal share falls from 0.942 to 0.767 while the centroid share grows."></a>
+            <figcaption>Figure 1. Two equilibrium calculations compared at the dotted guides, 150 and 600 K. A: first-excited to ground-state population ratio (teal, logarithmic scale). B: position variances in units of the ground-state variance. The total (navy) barely moves while the centroid contribution (dashed orange) grows at the expense of the internal contribution (teal). Each point uses one temperature throughout, before the two-temperature substitution.</figcaption>
+          </figure>
+          <p>Between the guides, the total variance grows by just 0.038%. The internal variance falls by 18.6%. A PMF averages over the internal fluctuations at fixed centroid, so the near constancy of the first can be misleading.</p>
+          <p>Now add a small positive term \(gq^4\). To first order in \(g\), the change in the constrained free energy is the harmonic conditional average of that term. The odd moments vanish and the fourth moment is \(3s^4\). Dropping terms independent of \(Q\) leaves</p>
+          <div class="math-block">\[
+            \begin{aligned}
+              W_{T'}(Q)&amp;=\tfrac12m\omega^2 Q^2+g[Q^4+6Q^2s^2(T')]+O(g^2),\\
+              W_{T'}''(0)&amp;=m\omega^2+12g s^2(T')+O(g^2).
+            \end{aligned}
+          \]</div>
+          <p>Thus the 18.6% decrease applies to the <em>first-order quartic correction</em> to the curvature. It is neither an 18.6% change in the total spring constant nor a prediction of an O–H frequency error. It shows why we would like to raise the temperature only as far as the geometry requires.</p>
+
+          <h2 id="choice">4. How warm is warm enough?</h2>
+          <p>Go back to the rotating bond. The question is whether a path constrained to a short radius can lower its action by bending sideways. Here is a local stability test for a free rotor with radial potential \(V\) and reduced mass \(\mu\). Start with a constant path at \((r_c,0)\) and displace it transversely by</p>
+          <div class="math-block">\[
+            y(\tau)=a\cos(\nu_1\tau),\qquad
+            \nu_1=\frac{2\pi}{\beta_e\hbar},\qquad 0\leq\tau\leq\beta_e\hbar.
+          \]</div>
+          <p>The cosine has zero mean, so the centroid stays put. The radius grows by \(y^2/(2r_c)\) to leading order. Integrating the kinetic cost and the potential change over one period gives</p>
+          <div class="math-block">\[
+            \begin{aligned}
+            \Delta S_E &amp;=\frac12\int_0^{\beta_e\hbar}\!d\tau\,
+            \left[\mu\dot y^2+\frac{V'(r_c)}{r_c}y^2\right]+O(a^4)\\
+            &amp;=\frac{\beta_e\hbar a^2}{4}\left[\mu\nu_1^2+\frac{V'(r_c)}{r_c}\right]+O(a^4).
+            \end{aligned}
+          \]</div>
+          <p>On the inner wall \(V'(r_c)\) is negative. When the bracket changes sign, the compact path loses stability. Raising \(T_e\) increases the positive term quadratically. The extended path is often called an artificial instanton: the centroid constraint induces it, without any chemical barrier to tunnel through.</p>
+          <p>The <a href="https://arxiv.org/pdf/2208.06205#page=15">Morse temperature scan</a> illustrates both limits. Roughly 400–600 K works for this model. Further heating shifts the peak back toward the classical frequency as the path contracts. Musil et al. look for the lowest temperature at which the maxima of the centroid and physical radial distributions align.</p>
+          <p>Rather than repeat the full path-integral simulation at each temperature, <a href="https://arxiv.org/pdf/2508.16246#page=5">Castro et al., Section II C</a>, compare a crossover radius with the range of bond lengths that the centroid visits. They scan each susceptible bond, estimate its thermal width from the local harmonic curvature, and use four and six widths as empirical margins. For several bonds they take the largest proposed \(T_e\). A rotational barrier or a strongly coupled environment can change the underlying stability problem; 600 K is no universal setting.</p>
+
+          <h2 id="methods">5. Learn the force or average it as the bond moves?</h2>
+          <h3>Te-PIGS: fit once, then discard the beads</h3>
+          <p>Musil et al. combine temperature elevation with path integral coarse-grained simulations. A path-integral trajectory at \(T_e\) supplies centroid configurations \(Q_s\) and instantaneous mean bead forces \(f_s\). The fit minimizes</p>
+          <div class="math-block">\[
+            \mathcal L(\theta)=\frac1{N_s}\sum_{s=1}^{N_s}
+              \left\|f_s+\nabla W_\theta(Q_s)\right\|^2.
+          \]</div>
+          <p>Each label fluctuates. Under squared loss the optimal unrestricted predictor is the <a href="mlcmd-centroid-forces.html#projected-pimd">conditional mean force</a>. Once the model represents that force over the configurations of interest, a classical trajectory on the fitted surface needs one configuration per step. The same fit can serve many temperatures. Its weak point is the phrase “over the configurations of interest.”</p>
+          <p>In the 2022 study, a 10 ps liquid-water training trajectory at 600 K supplied a surface used for both liquid water at 300 K and hexagonal ice at 150 K. The ice stretch agreed closely with quasicentroid calculations. That comparison tests transfer against another approximate dynamics method. It does not give the exact spectrum of ice.</p>
+
+          <h3>PA-Te-CMD: keep fast beads around a cold centroid</h3>
+          <p>Castro et al. instead sample the internal coordinates near the moving centroid. In partially adiabatic elevated-temperature CMD, \(T_e\) sets both the imaginary-time springs and the thermostat for the internal modes. For a mode with index \(k\ne0\), a convenient mass convention gives</p>
+          <div class="math-block">\[
+            \omega_k=\frac{2P}{\beta_e\hbar}\sin\frac{k\pi}{P},\qquad
+            m'_k=m\frac{\omega_k^2}{\Omega^2}.
+          \]</div>
+          <p>The free spring frequency becomes \(\Omega\) for every internal mode. The centroid retains its physical mass. The two-temperature path-integral Langevin scheme (2T-PILE) uses Langevin thermostats on the fast modes and global stochastic velocity rescaling for the centroid degrees of freedom at \(T\). The hope is that many internal configurations contribute before the centroid moves appreciably.</p>
+          <p>This avoids fitting a second potential, but the simulation still evaluates forces on the beads and must resolve their fast motion. With finite separation, anharmonic interactions can carry energy from the hot modes into particular centroid vibrations. Controlling the total centroid kinetic energy does not guarantee that each vibration has the right share. The ideal mean-force equations in Section 1 are the target, not an exact stationary-distribution proof for the coupled thermostats.</p>
+
+          <h2 id="evidence">6. Which differences show up in a spectrum?</h2>
+          <p><strong>Water monomer: check the width after locating the peak.</strong> <a href="https://arxiv.org/pdf/2508.16246#page=8">Castro et al., Figure 4</a>, compare with a numerical quantum reference using a discrete variable representation. Both elevated-temperature methods recover the stretch region where ordinary CMD shifts too far to the red. At 50 K the partially adiabatic peaks are slightly broader and stronger than the fitted-force peaks. This comparison used 16 beads at \(T_e=600\) K, a centroid thermostat time of 20 fs and an internal friction factor of 0.001. The authors attribute the difference to kinetic-energy leakage.</p>
+          <p><strong>Carbonic acid–fluoride: check what the training trajectory visits.</strong> In the hydrogen-bonded complex \([\mathrm{H_2CO_3F}]^-\), HF formed and separated during the 500 K training run. Few bound configurations remained for the fit. Lowering the training temperature helped. For the 100 K vibrational density of states, sampling the force locally avoided relying on those scarce examples. The authors could not exclude error in the underlying interatomic potential. They also found that broad bands persisted when they varied \(T_e\) from 350 to 500 K, evidence that some broadening was physical rather than a thermostat artifact (<a href="https://arxiv.org/pdf/2508.16246#page=9">Section IV B</a>).</p>
+          <p><strong>Methylammonium lead iodide: compare like observables.</strong> The two methods give similar shifts of the N–H stretches in the tetragonal crystal. The numbers below are reported decreases in peak wavenumber relative to classical nuclei at 300 K, not errors relative to experiment.</p>
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th>N–H stretch</th><th>Te-PIGS, 500 K PMF</th><th>PA-Te-CMD, 400 K internal modes</th></tr></thead>
+              <tbody>
+                <tr><td>Symmetric</td><td>83 cm<sup>−1</sup></td><td>79 cm<sup>−1</sup></td></tr>
+                <tr><td>Antisymmetric</td><td>94 cm<sup>−1</sup></td><td>85 cm<sup>−1</sup></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>At 110 K, rotation of the methyl group makes the C–H stretches particularly susceptible to the CMD curvature problem. Hydrogen bonds to iodide restrict the N–H motion. The contrast within one molecule is more informative than a blanket rule about hydrogen. <a href="https://arxiv.org/pdf/2508.16246#page=11">Figure 6</a> shows a vibrational density of states with experimental infrared positions marked. Its peak heights are not infrared intensities.</p>
+          <p><strong>Ice: look at the intensity scale.</strong> In a later <a href="https://arxiv.org/pdf/2607.06414v4#page=21">150 K ice comparison by Zeng and Manolopoulos</a>, the right panel shows the lower two bands nearly overlapping. For the O–H stretch the PA-Te-CMD maximum is about 1.37 against 1.00 for Te-PIGS on the plotted scale. These are approximate peak heights read from the graph, not integrated areas. Neither curve is an exact reference. In the left panel the authors also try a modified Hamiltonian with one thermostat temperature; its stretch peak falls below the fitted-force result. The comparison flags a sensitivity; it cannot assign a 37% quantum error to one method.</p>
+
+          <h2 id="electronic">7. What would an electron see?</h2>
+          <p>Suppose an electronic energy gap depends on a bond displacement through \(\Delta E(q)=a+bq+cq^2\). At fixed centroid the bead average obeys an identity:</p>
+          <div class="math-block">\[
+            \frac1P\sum_j\Delta E(q_j)=\Delta E(Q)+c\,\frac1P\sum_j u_j^2.
+          \]</div>
+          <p>Even a perfect fit to the nuclear mean force does not supply the second term. In the harmonic example its conditional mean is a constant, which drops out of a centered gap correlation. Its fluctuations need not drop out. In an anharmonic system even the conditional mean can vary with \(Q\).</p>
+          <p>That distinction sets the limit of the ice example. A warmer PMF can restore the stretch frequency by preventing an angular excursion from masquerading as compression. To use that trajectory as an electronic bath, we would still have to test the gap observable, its spectral weight and its decay, then establish the <a href="ordered-kubo-sho-correlations.html#transitions">operator ordering required by the transition</a>. A peak at the right frequency answers only the first spectroscopic question.</p>
+
+          <h2 id="code">Reproduce Figure 1</h2>
+          <p>Run <a href="../assets/code/pimd/temperature_elevation.py">temperature_elevation.py</a> with Python, NumPy and Matplotlib. It plots the harmonic formulas, prints both endpoint values and checks the internal variance independently by summing 100,000 positive imaginary-time frequencies with their negative partners. In units of \(v_0\), the omitted tail after \(N\) pairs is bounded by \(x/(\pi^2 N)\). The molecular spectra and material shifts discussed above come from the cited papers.</p>
+          <pre><code>python temperature_elevation.py</code></pre>
+
+          <h2 id="references">References</h2>
+          <ol>
+            <li>F. Musil, I. Zaporozhets, F. Noé, C. Clementi and V. Kapil, <a href="https://doi.org/10.1063/5.0120386">Quantum dynamics using path integral coarse-graining</a>, <em>J. Chem. Phys.</em> <strong>157</strong>, 181102 (2022). <a href="https://arxiv.org/abs/2208.06205">Open manuscript</a>, Eqs. (8)–(9) and Figs. 1–4.</li>
+            <li>J. Castro, G. Trenins, V. Kapil and M. Rossi, <a href="https://doi.org/10.1063/5.0300048">Vibrational spectra of materials and molecules from partially adiabatic elevated-temperature centroid molecular dynamics</a>, <em>J. Chem. Phys.</em> <strong>163</strong>, 204102 (2025). <a href="https://arxiv.org/abs/2508.16246">Open manuscript and supplement</a>, Sections II and IV, Figs. 4–6, S7 and S14.</li>
+            <li>Z. Zeng and D. E. Manolopoulos, <a href="https://doi.org/10.1063/5.0351653">Economized path integrals</a>, <em>J. Chem. Phys.</em> <strong>165</strong>, 134104 (2026). <a href="https://arxiv.org/abs/2607.06414v4">Manuscript v4</a>, Appendix A and supplementary Section B, Fig. 1. See also <a href="eco-pimd-springs.html">the note on fitted springs</a>.</li>
+          </ol>
+
+
+          <section class="series-footer" aria-labelledby="pimd-series-map">
+            <h2 id="pimd-series-map">PIMD series map</h2>
+            <ol class="series-list">
+              <li><a href="pimd-ring-polymer-basics.html">Part I: Ring-Polymer Basics</a> - path-integral isomorphism, normal modes, estimators, and the SHO convergence test.</li>
+              <li><a href="pimd-nvt-gle-piglet.html">Part II: NVT Thermostats and GLE</a> - PILE, GLE, PIGLET-style covariance shaping, and sampling diagnostics.</li>
+              <li><a href="cayley-transform-ring-polymer.html">Part III: Cayley Stability</a> - free ring-polymer propagation and numerical stability.</li>
+              <li><a href="pimc-sho-metropolis.html">Part IV: Path-Integral Monte Carlo</a> - local Metropolis bead moves and harmonic-observable sampling.</li>
+              <li><a href="rpmd-sho-correlation.html">Part V: From PIMD to RPMD</a> - a harmonic linear-position Kubo benchmark.</li>
+              <li><a href="normal-mode-free-ring-polymer.html">Part VI: Normal-Mode Free Propagation</a> - normal-mode and bead-coordinate spring integration.</li>
+              <li><a href="trpmd-spurious-spectral-lines.html">Part VII: TRPMD and Spurious Spectral Lines</a> - nonlinear spectra, internal-mode artifacts, damping, and spectral-weight errors.</li>
+              <li><a href="trpmd-anharmonic-position-spectrum.html">Part VIII: Anharmonic Spectra and Partial Repair</a> - linear position, quartic forces, dephasing, and internal-mode memory.</li>
+              <li><a href="bead-fourier-path-integrals.html">Part IX: When Bead–Fourier Saves Force Evaluations</a> - imaginary-time bridge modes, anharmonic convergence, and efficiency.</li>
+              <li><a href="two-routes-to-rpmd.html">Part X: Two Routes to RPMD</a> - the mass choice, Matsubara phase, and a test of the width response.</li>
+              <li><a href="gauge-rpmd.html">Part XI: Gauge RPMD and Spurious Resonances</a> - how a quadratic force selects the branch sum and changes its weight.</li>
+              <li><a href="rpmd-meac.html">Part XII: What RPMD+MEAC Can Repair</a> - correcting spectral weights and testing whether a doublet is resolved.</li>
+              <li><a href="aqcmd-mass-tuning.html">Part XIII: Is AQCMD Just Mass-Tuned RPMD?</a> - how the choice of a slow coordinate changes the force on a bond.</li>
+              <li><a href="te-pigs-pa-te-cmd.html">Part XIV: Two Temperatures for One Bond</a> - why Te-PIGS and PA-Te-CMD use a warmer mean force for a cold bond.</li>
+            </ol>
+          </section>
+        </div>
+        <nav class="post-nav" aria-label="Article navigation"><a href="aqcmd-mass-tuning.html">&lt;- Part XIII</a><a href="../index.html">Back to article list</a></nav>
+      </article>
+    </main>
+    <footer class="site-footer"><p>(c) <span id="year"></span> Lihui Gao. Built with GitHub Pages.</p><a href="#top">Back to top</a></footer>
+    <script src="../assets/js/main.js"></script>
+  </body>
+</html>

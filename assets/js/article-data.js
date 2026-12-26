@@ -87,6 +87,17 @@ window.SITE_SERIES = [
 
 window.SITE_ARTICLES = [
   {
+    slug: "te-pigs-pa-te-cmd",
+    title: "PIMD XIV: Two Temperatures for One Bond",
+    path: "posts/te-pigs-pa-te-cmd.html",
+    date: "2026-12-26",
+    dateText: "2026.12.26",
+    description: "Why use a force learned in liquid water at 600 K to predict a stretch in ice at 150 K? Te-PIGS and PA-Te-CMD take different routes to the same mean force.",
+    tags: ["PIMD", "CMD", "Te-PIGS", "PA-Te-CMD", "Vibrational Spectra"],
+    series: "pimd",
+    part: 14,
+  },
+  {
     slug: "aqcmd-mass-tuning",
     title: "PIMD XIII: Is AQCMD Just Mass-Tuned RPMD?",
     path: "posts/aqcmd-mass-tuning.html",
