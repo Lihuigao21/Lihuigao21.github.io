@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Two beads can move apart without moving their midpoint. Follow the O–H bond length to see why AQCMD needs a moving constraint and where it fails for ammonia.">
+    <title>PIMD XIII: Is AQCMD Just Mass-Tuned RPMD? | Lihui Gao</title>
+    <link rel="canonical" href="https://lihuigao21.github.io/posts/aqcmd-mass-tuning.html">
+    <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../assets/css/styles.css">
+    <script>window.MathJax = { tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\\]"]] } };</script>
+    <script defer src="../assets/vendor/mathjax-3.2.2/es5/tex-chtml.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="../index.html" aria-label="Back to home"><span class="brand-mark">LG</span><span class="brand-name">Lihui Gao</span></a>
+      <button class="nav-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="site-nav"><span></span><span></span><span></span></button>
+      <nav class="site-nav" id="site-nav" aria-label="Main navigation"><a href="../index.html#articles">Articles</a><a href="../tags.html">Tags</a><a href="../series.html">Series</a><a href="../life.html">生活记录</a><a href="../index.html#archive">Archive</a><span class="contact-text">Contact: 23110190022@m.fudan.edu.cn</span><a href="https://github.com/Lihuigao21" target="_blank" rel="noreferrer">GitHub</a></nav>
+    </header>
+    <main id="top">
+      <article class="post">
+        <header class="post-header">
+          <p class="section-label">PIMD Series - Part XIII</p>
+          <h1>Is AQCMD Just Mass-Tuned RPMD?</h1>
+          <p class="post-meta">2026.12.26 - PIMD / RPMD / QCMD</p>
+        </header>
+        <div class="post-content">
+          <nav class="series-nav" aria-label="PIMD series navigation">
+            <a href="pimd-ring-polymer-basics.html">I. Ring-Polymer Basics</a>
+            <a href="pimd-nvt-gle-piglet.html">II. NVT and GLE</a>
+            <a href="cayley-transform-ring-polymer.html">III. Cayley Stability</a>
+            <a href="pimc-sho-metropolis.html">IV. PIMC Sampling</a>
+            <a href="rpmd-sho-correlation.html">V. From PIMD to RPMD</a>
+            <a href="normal-mode-free-ring-polymer.html">VI. Normal-Mode Free Propagation</a>
+            <a href="trpmd-spurious-spectral-lines.html">VII. TRPMD and Spurious Lines</a>
+            <a href="trpmd-anharmonic-position-spectrum.html">VIII. Anharmonic Spectra</a>
+            <a href="bead-fourier-path-integrals.html">IX. Bead–Fourier</a>
+            <a href="two-routes-to-rpmd.html">X. Two Routes to RPMD</a>
+            <a href="gauge-rpmd.html">XI. Gauge RPMD</a>
+            <a href="rpmd-meac.html">XII. RPMD+MEAC</a>
+            <a href="aqcmd-mass-tuning.html" aria-current="page">XIII. AQCMD</a>
+          </nav>
+
+          <p class="lead">Two beads sit one angstrom from the same oxygen. Their directions differ by 60 degrees. The mean bond length is one angstrom, but the midpoint is only 0.866 angstrom from the oxygen. If we make the internal motion of this ring sixteen times faster and leave its midpoint alone, which of those two lengths still moves at its old speed?</p>
+
+          <p>In <a href="rpmd-meac.html">Part XII</a> we kept the RPMD trajectories and asked what could be repaired in the spectrum. Here we go back to the choice made before the first time step. To follow an O–H stretch, should we keep the midpoint slow, or the mean bond length? The two choices lead to different equations of motion. That is why changing the masses in ring-polymer molecular dynamics (RPMD) gets us only part of the way to adiabatic quasicentroid molecular dynamics (AQCMD).</p>
+
+          <h2 id="bond">1. A bond that shortens without stretching</h2>
+          <p>Fix the oxygen at the origin. Let \(\mathbf q_j\) be the position of the hydrogen on imaginary-time slice \(j\). The two lengths in the opening question are</p>
+          <div class="math-block">\[
+            R_{\rm c}=\left|\frac1P\sum_{j=1}^P\mathbf q_j\right|,
+            \qquad R=\frac1P\sum_{j=1}^P|\mathbf q_j|.
+          \]</div>
+          <p>For two beads at angles \(\pm\theta\) on a circle of radius \(r\), the first length is \(r\cos\theta\) and the second is \(r\). Increasing the angular spread moves the Cartesian centroid inward. Neither bond has compressed.</p>
+
+          <p>Why should that change a peak in an infrared spectrum? Imagine holding the Cartesian centroid at a slightly smaller radius while sampling all allowed rings. The ring can pay the cost of compressing a stiff bond, or it can spread around a soft angular direction. If the latter is cheap, the free energy rises too slowly under compression. The resulting restoring force can be too weak and the predicted stretch frequency too low. This is the <em>curvature problem</em> of centroid molecular dynamics (CMD). More accurate sampling of the same Cartesian constraint will not remove this route to a smaller radius.</p>
+
+          <p>Trenins, Willatt and Althorpe <a href="#ref-water">[1]</a> instead held the mean of the lengths fixed. At fixed \(R\), a purely angular rearrangement cannot supply any of the required compression. For water the analogous construction averages both O–H lengths and the H–O–H angle over the beads, then fixes the position and orientation of a representative molecule. The resulting Cartesian positions are the <em>quasicentroid</em>. The distinction is easiest to see in a single configuration, but it matters most when we try to move it.</p>
+
+          <h2 id="test">2. Which velocity did we leave alone?</h2>
+          <p>Take the orthonormal sum and difference of the two bead positions,</p>
+          <div class="math-block">\[
+            \mathbf u=\frac{\mathbf q_1+\mathbf q_2}{\sqrt 2},\qquad
+            \mathbf v=\frac{\mathbf q_1-\mathbf q_2}{\sqrt 2}.
+          \]</div>
+          <p>The midpoint is \(\mathbf u/\sqrt 2\). Give the sum mode mass \(m\) and the difference mode mass \(m/a^2\). As in <a href="rpmd-internal-masses.html#two-beads">Mass Tuning II</a>, the spring is unchanged. We draw the mode momenta from the canonical distribution at the same inverse bead temperature \(\beta_P=\beta/P\) for every choice of \(a\). At the geometry shown below, the centroid lies along the positive \(x\) axis. Its radial velocity is just \(\dot u_x/\sqrt 2\).</p>
+
+          <p>For the mean length, each bead velocity must first be projected onto its <em>own</em> bond. The unit vectors are \((\cos\theta,\pm\sin\theta)\). Thus</p>
+          <div class="math-block" id="velocity">\[
+            \begin{aligned}
+              \dot R &amp;=\tfrac12\left(\hat{\mathbf q}_1\cdot\dot{\mathbf q}_1+
+                        \hat{\mathbf q}_2\cdot\dot{\mathbf q}_2\right) \\
+                     &amp;=\frac{\cos\theta\,\dot u_x+\sin\theta\,\dot v_y}{\sqrt 2}.
+            \end{aligned}
+          \]</div>
+          <p>Moving the beads apart vertically leaves their midpoint fixed. Once the bonds are tilted, the same motion lengthens both of them. The term in \(\dot v_y\) measures exactly how much of this motion enters the stretch.</p>
+
+          <p>The two velocities in the last line are independent, with variances \(1/(\beta_P m)\) and \(a^2/(\beta_P m)\). At fixed bead positions the ratio of root-mean-square speeds is therefore</p>
+          <div class="math-block">\[
+            \frac{\sqrt{\langle\dot R^2\rangle_a}}
+                 {\sqrt{\langle\dot R^2\rangle_1}}
+            =\sqrt{\cos^2\theta+a^2\sin^2\theta}.
+          \]</div>
+          <figure id="fig-beads">
+            <a href="../assets/img/pimd-series/aqcmd-beads.png"><img src="../assets/img/pimd-series/aqcmd-beads.png" width="1440" height="1512" alt="Two unit bonds have a shorter midpoint radius. The mean-length speed ratio grows with angular spread, reaching 8.05 for a factor of 16 at 30 degrees."></a>
+            <figcaption>Figure 1. Above: two O–H vectors (teal) and the distance to their midpoint (orange); the dashed arc has radius 1 Å. Below: conditional RMS speed of the mean length relative to equal masses, against the half-angle in degrees. The dotted gray, dashed orange and solid teal curves use speed factors 1, 4 and 16. Dots at 30° come from a finite-difference gradient in bead coordinates. The midpoint speed ratio stays at one for every mass choice.</figcaption>
+          </figure>
+          <p>At 30°, the RMS speed of the mean length rises by a factor of 2.18 for \(a=4\) and 8.05 for \(a=16\). At zero angle it does not change at all. No choice of a single lighter difference-mode mass preserves this speed for every geometry. This is a test of <strong>unconstrained mass tuning</strong>, not an AQCMD trajectory, a thermal average over angles or a prediction of an eightfold spectral shift.</p>
+
+          <h2 id="mean-force">3. How a moving constraint supplies the force</h2>
+          <p>In Cartesian CMD, the sum mode is the coordinate we want to follow. Its direction in bead space never changes. Adiabatic CMD (ACMD) leaves its inertia alone and uses fast, thermostatted internal modes to sample the force at nearly fixed centroid. Partial adiabatic separation (PACMD) uses a finite separation of time scales. By contrast, <a href="trpmd-spurious-spectral-lines.html">TRPMD</a> damps internal motion without this change of mass. In neither case does the Cartesian sum turn into the mean length.</p>
+
+          <p>For the radial model, write \(\Xi(\mathbf q)=P^{-1}\sum_j|\mathbf q_j|\). A useful way to read the QCMD approximation in <a href="#ref-water">[1, Sec. II]</a> is to separate a force estimator from its conditional average:</p>
+          <div class="math-block">\[
+            f_R(\mathbf q)=-\frac1P\sum_j\frac{\partial V(\mathbf q_j)}{\partial r_j},
+            \qquad F_R(R)\simeq\langle f_R\rangle_{\Xi=R}.
+          \]</div>
+          <p>The derivative holds each bead's direction fixed. The brackets average over rings with the prescribed mean length, weighted by the physical potential and the springs. The springs do not appear explicitly in this force estimator. Dropping their direct contribution is an approximation for a compact ring: unlike a uniform translation, moving every bead along its own radius can change the spring lengths. One cannot obtain this formula just by differentiating an arbitrary radial histogram.</p>
+
+          <p>For one bond we could tabulate the average at a sequence of radii. In liquid water the force also depends on the other molecules, so the same table would need to cover an entire liquid configuration. AQCMD samples the average as the molecule moves. The algorithm of <a href="#ref-water">[1, Sec. IV]</a> advances two coupled sets of variables:</p>
+          <ol>
+            <li><strong>Advance the representative molecule.</strong> Propagate its Cartesian coordinates \(\mathbf Q\) with physical masses and the instantaneous quasicentroid force and torque estimates. The radial expression above illustrates just one component.</li>
+            <li><strong>Sample the rings.</strong> Propagate the beads with auxiliary masses, physical forces, springs and a thermostat. Even their Cartesian zero mode can now be light: it no longer carries the physical inertia of the representative molecule.</li>
+            <li><strong>Keep the descriptions consistent.</strong> SHAKE corrects bead positions so that \(\boldsymbol\Xi(\mathbf q)=\mathbf Q\). RATTLE corrects bead momenta so the corresponding velocities agree. For the scalar example the latter condition sets the left side of the velocity equation above to the prescribed radial velocity, instead of letting it draw freely from the orange or teal curve.</li>
+          </ol>
+          <p>These operations are interleaved within the integrator. If the constrained ring mixes before the representative molecule moves appreciably, the accumulated impulse approaches that of the conditional mean force. A high auxiliary frequency alone does not ensure mixing. At finite separation the practical test is to increase the separation and reduce the step, then check the spectrum of interest. If the constraint is changed back to the Cartesian centroid, the original authors recover ACMD.</p>
+
+          <h2 id="scaling">4. Why making one mode slower saved time</h2>
+          <p>Speeding up the sampler creates a second problem: the fastest oscillation sets a limit on the integration step. In the notation of <a href="two-routes-to-rpmd.html#statics">Part X</a>, let \(\omega_P=P/(\beta\hbar)\) be the spring parameter, and write the free-ring mode frequencies as \(\nu_n=2\omega_P\sin(\pi|n|/P)\). The auxiliary mass is \(m/\kappa_n^2\). The original AQCMD prescription was</p>
+          <div class="math-block">\[
+            \kappa_0=\gamma,\qquad
+            \kappa_{n\ne 0}=\frac{\gamma\omega_P}{\nu_n}.
+          \]</div>
+          <p>This puts all nonzero <em>free-ring</em> frequencies at \(\gamma\omega_P\). Put each bead in a physical harmonic well of angular frequency \(\Omega\), however, and its mode stiffness becomes \(m(\nu_n^2+\Omega^2)\). The unconstrained auxiliary frequency is now</p>
+          <div class="math-block">\[
+            \widetilde\Omega_n=\kappa_n\sqrt{\nu_n^2+\Omega^2}.
+          \]</div>
+          <p>The smallest nonzero spring frequency gets the largest multiplier. It is the first internal mode, not the last one, that becomes expensive for a stiff bond. Trenins, Haggard and Althorpe <a href="#ref-torque">[2, Eqs. 18–20]</a> included a reference curvature in the mass choice for <em>every</em> mode, including zero:</p>
+          <div class="math-block">\[
+            \kappa_n=\frac{\gamma\omega_P}{\sqrt{\nu_n^2+\Omega_{\rm ref}^2}},\qquad
+            \widetilde\Omega_n=\gamma\omega_P
+            \sqrt{\frac{\nu_n^2+\Omega^2}{\nu_n^2+\Omega_{\rm ref}^2}}.
+          \]</div>
+          <p>At the reference curvature this spectrum is exactly flat. Away from it the frequencies still vary, but a small spring frequency no longer appears by itself in the denominator.</p>
+          <figure id="fig-frequencies">
+            <a href="../assets/img/pimd-series/aqcmd-frequencies.png"><img src="../assets/img/pimd-series/aqcmd-frequencies.png" width="1440" height="1368" alt="The original first internal mode rises above six hundred thousand inverse centimeters for a stiff stretch. The revised scaling removes the spike."></a>
+            <figcaption>Figure 2. Auxiliary wavenumbers in units of 10<sup>5</sup> cm<sup>−1</sup> versus distinct ring-mode index, calculated from the two prescriptions at 300 K, 32 beads and fixed γ = 32. Orange dashed circles: original; teal solid squares: revised, with a reference of 2500 cm<sup>−1</sup>. The physical wells are 500 and 3500 cm<sup>−1</sup>. Lines connect discrete modes. These are integration frequencies, not absorption peaks.</figcaption>
+          </figure>
+          <p>For the stiffer well, the first internal mode falls from about 610,000 to 283,000 cm<sup>−1</sup>. The revised zero mode is now slightly faster, at 299,000 cm<sup>−1</sup>. Figure 2 isolates the mass change at the same \(\gamma\). The fourfold saving reported for water and ice in <a href="#ref-torque">[2]</a> involved a second change: the authors could halve \(\gamma\) and increase the step from \(0.1/\gamma\) to \(0.2/\gamma\) fs. At 300 K that means 0.003125 to 0.0125 fs. They also changed the splitting from OBABO to BAOAB for stability. This is a comparison with the earlier AQCMD implementation, not a fourfold speedup over RPMD.</p>
+
+          <h2 id="ammonia">5. When the angular freedom matters</h2>
+          <p>The O–H example makes it tempting to prefer the mean of the internal coordinates whenever a molecule bends. Ammonia shows the cost. The nitrogen can sit on either side of the plane of the three hydrogens. A ring with beads on opposite sides can have a planar Cartesian centroid even when most beads are pyramidal.</p>
+          <p>In the implementation tested by Haggard and co-workers <a href="#ref-ammonia">[3, Figs. 3–4]</a>, the quasicentroid uses three mean H–N–H angles. Write \(S_j\) for their sum on bead \(j\). For a planar transition structure the constraint requires</p>
+          <div class="math-block">\[
+            S_j\le 2\pi,\qquad \frac1P\sum_j S_j=2\pi
+            \quad\Longrightarrow\quad S_j=2\pi\ \text{for every bead}.
+          \]</div>
+          <p>Every bead must reach the upper bound. The ring loses the option of straddling the barrier, precisely the sort of delocalization that should soften this vibration. The authors found an artificial blue shift of about 50 cm<sup>−1</sup> in the umbrella band. At 150 K the CMD peak lies closer to the quantum reference in their Fig. 3, although error cancellation may contribute. This comparison concerns a particular band and coordinate choice, not a general ability of CMD to describe tunnelling.</p>
+
+          <p>For the O–H stretch, a smaller midpoint radius can mean that the bond has merely turned. For ammonia, a planar midpoint can mean that the ring samples both sides of a barrier. A useful constraint has to distinguish an unwanted shortcut from a physically important fluctuation. Changing the speed of the sampler cannot make that decision.</p>
+
+          <h2 id="fast">6. What f-QCMD accelerates instead</h2>
+          <p>Fast QCMD <a href="#ref-fast">[4]</a> keeps the choice of quasicentroid but replaces repeated conditional sampling with a fitted potential. A preliminary equilibrium path-integral run supplies distributions of bead-averaged bond lengths and angles. Iterative Boltzmann inversion adjusts corrections to the original molecular potential until a classical simulation approximates the selected distributions. The water and ice extension <a href="#ref-ice">[5]</a> also fits intermolecular pair corrections. Production trajectories then require no auxiliary ring.</p>
+          <p>The two-bead test tells us which length to histogram: the mean of the two lengths, not the length of the midpoint and not the distribution of individual bead radii. Matching those selected distributions still does not fix every force correlation or spectral width. AQCMD asks how quickly the ring samples a moving constraint. f-QCMD asks how well a fitted potential can replace that sampling. Both inherit the earlier choice of what to constrain.</p>
+
+          <h2 id="code">Reproduce the two checks</h2>
+          <p>Run <code>python aqcmd_modes.py</code> with NumPy and Matplotlib after downloading <a href="../assets/code/pimd/aqcmd_modes.py">aqcmd_modes.py</a>. The script checks the first figure at five angles by contracting a finite-difference gradient with the Cartesian velocity covariance. For the second it converts angular frequencies to wavenumbers by dividing by \(2\pi c\), verifies both flat-frequency limits and prints the extrema. It writes the two PNG files in the current directory. The water timings and ammonia spectra are literature results; neither molecular simulation is run by this script.</p>
+
+          <h2 id="references">References</h2>
+          <ol>
+            <li id="ref-water">G. Trenins, M. J. Willatt and S. C. Althorpe, <a href="https://doi.org/10.1063/1.5100587">Path-integral dynamics of water using curvilinear centroids</a>, <em>J. Chem. Phys.</em> (2019). <a href="https://arxiv.org/abs/1907.03096">Open manuscript</a>, especially Secs. II–IV.</li>
+            <li id="ref-torque">G. Trenins, C. Haggard and S. C. Althorpe, <a href="https://doi.org/10.1063/5.0129482">Improved torque estimator for condensed-phase quasicentroid molecular dynamics</a>, <em>J. Chem. Phys.</em> (2022). <a href="https://arxiv.org/abs/2211.03099">Open manuscript</a>, Fig. 1 and Eqs. (18)–(20).</li>
+            <li id="ref-ammonia">C. Haggard, V. G. Sadhasivam, G. Trenins and S. C. Althorpe, <a href="https://doi.org/10.1063/5.0068250">Testing the quasicentroid molecular dynamics method on gas-phase ammonia</a>, <em>J. Chem. Phys.</em> (2021). <a href="https://arxiv.org/abs/2111.13210">Open manuscript</a>, Figs. 3–4.</li>
+            <li id="ref-fast">T. Fletcher, A. Zhu, J. E. Lawrence and D. E. Manolopoulos, <a href="https://doi.org/10.1063/5.0076704">Fast quasi-centroid molecular dynamics</a>, <em>J. Chem. Phys.</em> (2021).</li>
+            <li id="ref-ice">J. E. Lawrence, A. Z. Lieberherr, T. Fletcher and D. E. Manolopoulos, <a href="https://doi.org/10.1021/acs.jpcb.3c05028">Fast quasi-centroid molecular dynamics for water and ice</a>, <em>J. Phys. Chem. B</em> (2023). <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10614180/">Open article</a>.</li>
+          </ol>
+
+
+          <section class="series-footer" aria-labelledby="pimd-series-map">
+            <h2 id="pimd-series-map">PIMD series map</h2>
+            <ol class="series-list">
+              <li><a href="pimd-ring-polymer-basics.html">Part I: Ring-Polymer Basics</a> - path-integral isomorphism, normal modes, estimators, and the SHO convergence test.</li>
+              <li><a href="pimd-nvt-gle-piglet.html">Part II: NVT Thermostats and GLE</a> - PILE, GLE, PIGLET-style covariance shaping, and sampling diagnostics.</li>
+              <li><a href="cayley-transform-ring-polymer.html">Part III: Cayley Stability</a> - free ring-polymer propagation and numerical stability.</li>
+              <li><a href="pimc-sho-metropolis.html">Part IV: Path-Integral Monte Carlo</a> - local Metropolis bead moves and harmonic-observable sampling.</li>
+              <li><a href="rpmd-sho-correlation.html">Part V: From PIMD to RPMD</a> - a harmonic linear-position Kubo benchmark.</li>
+              <li><a href="normal-mode-free-ring-polymer.html">Part VI: Normal-Mode Free Propagation</a> - normal-mode and bead-coordinate spring integration.</li>
+              <li><a href="trpmd-spurious-spectral-lines.html">Part VII: TRPMD and Spurious Spectral Lines</a> - nonlinear spectra, internal-mode artifacts, damping, and spectral-weight errors.</li>
+              <li><a href="trpmd-anharmonic-position-spectrum.html">Part VIII: Anharmonic Spectra and Partial Repair</a> - linear position, quartic forces, dephasing, and internal-mode memory.</li>
+              <li><a href="bead-fourier-path-integrals.html">Part IX: When Bead–Fourier Saves Force Evaluations</a> - imaginary-time bridge modes, anharmonic convergence, and efficiency.</li>
+              <li><a href="two-routes-to-rpmd.html">Part X: Two Routes to RPMD</a> - the mass choice, Matsubara phase, and a test of the width response.</li>
+              <li><a href="gauge-rpmd.html">Part XI: Gauge RPMD and Spurious Resonances</a> - how a quadratic force selects the branch sum and changes its weight.</li>
+              <li><a href="rpmd-meac.html">Part XII: What RPMD+MEAC Can Repair</a> - correcting spectral weights and testing whether a doublet is resolved.</li>
+              <li><a href="aqcmd-mass-tuning.html">Part XIII: Is AQCMD Just Mass-Tuned RPMD?</a> - how the choice of a slow coordinate changes the force on a bond.</li>
+            </ol>
+          </section>
+        </div>
+        <nav class="post-nav" aria-label="Article navigation"><a href="rpmd-meac.html">&lt;- Part XII</a><a href="../index.html">Back to article list</a></nav>
+      </article>
+    </main>
+    <footer class="site-footer"><p>(c) <span id="year"></span> Lihui Gao. Built with GitHub Pages.</p><a href="#top">Back to top</a></footer>
+    <script src="../assets/js/main.js"></script>
+  </body>
+</html>

@@ -87,6 +87,17 @@ window.SITE_SERIES = [
 
 window.SITE_ARTICLES = [
   {
+    slug: "aqcmd-mass-tuning",
+    title: "PIMD XIII: Is AQCMD Just Mass-Tuned RPMD?",
+    path: "posts/aqcmd-mass-tuning.html",
+    date: "2026-12-26",
+    dateText: "2026.12.26",
+    description: "Two beads can move apart without moving their midpoint. Follow the O–H bond length to see why AQCMD needs a moving constraint and where it fails for ammonia.",
+    tags: ["PIMD", "RPMD", "QCMD", "Vibrational Spectra"],
+    series: "pimd",
+    part: 13,
+  },
+  {
     slug: "rpmd-meac",
     title: "PIMD XII: What RPMD+MEAC Can Repair",
     path: "posts/rpmd-meac.html",
