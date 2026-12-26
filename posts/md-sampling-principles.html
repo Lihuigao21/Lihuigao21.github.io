@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Two systems have the same masses, temperature and frequencies. Why does the best Langevin friction for the same observable differ by a factor of 100?">
+    <title>MD普适采样原理 | Lihui Gao</title>
+    <link rel="canonical" href="https://lihuigao21.github.io/posts/md-sampling-principles.html">
+    <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../assets/css/styles.css">
+    <script>window.MathJax = { tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\\]"]] } };</script>
+    <script defer src="../assets/vendor/mathjax-3.2.2/es5/tex-chtml.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="../index.html" aria-label="Back to home"><span class="brand-mark">LG</span><span class="brand-name">Lihui Gao</span></a>
+      <button class="nav-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="site-nav"><span></span><span></span><span></span></button>
+      <nav class="site-nav" id="site-nav" aria-label="Main navigation"><a href="../index.html#articles">Articles</a><a href="../tags.html">Tags</a><a href="../series.html">Series</a><a href="../life.html">生活记录</a><a href="../index.html#archive">Archive</a><span class="contact-text">Contact: 23110190022@m.fudan.edu.cn</span><a href="https://github.com/Lihuigao21" target="_blank" rel="noreferrer">GitHub</a></nav>
+    </header>
+    <main id="top">
+      <article class="post">
+        <header class="post-header">
+          <p class="section-label">General Principles of Sampling in Molecular Dynamics</p>
+          <h1 lang="zh-Hans">MD普适采样原理</h1>
+          <p class="post-meta"><time datetime="2026-12-26">2026.12.26</time> · Statistical mechanics / NVT sampling</p>
+        </header>
+        <div class="post-content">
+          <p class="lead">Attach a particle to a soft spring along <em>x</em> and a stiff spring along <em>y</em>. Use a ruler along <em>x</em> to measure the equilibrium mean of \(x^2\). Now turn the springs through a right angle but leave the ruler where it was. The mass, temperature and entire list of vibrational frequencies are unchanged. Should we keep the same thermostat setting?</p>
+
+          <p>For the white-noise Langevin thermostat below, the original setting still gives the right average. After the turn it can take fifty times as long as the best setting to reach the same precision. The difference matters in Born–Oppenheimer molecular dynamics (BOMD), where each new force may require an electronic structure calculation.</p>
+          <p>Suppose we know the masses, temperature, initial geometry and observable before the first step. We can ask for the energy and force at a geometry we visit, but we have no map of the potential energy surface. What can we decide before paying for the first force?</p>
+
+          <h2 id="ensemble">1. What should a saved trajectory let us measure?</h2>
+          <p>Today we want a mean bond length. Tomorrow we may want its fluctuations. Consider a bond with just three possible lengths, 0.9, 1.0 and 1.1 Å. A trajectory that spends 25%, 50% and 25% of its time at these lengths gives the same mean as one that spends 40%, 20% and 40%. Both give 1 Å. Their variances are 0.005 and 0.008 Å².</p>
+          <p>An estimator for the mean can pass this test while the ensemble fails it. A reusable sample lets us choose the next observable <em>after</em> the run. For classical nuclei on a fixed potential \(U(q)\), in unconstrained Cartesian coordinates at fixed particle number, volume and temperature, the required configuration density is</p>
+          <div class="math-block">\[
+            \pi_q(q)=Z_q^{-1}e^{-\beta U(q)},\qquad \beta=(k_{\mathrm B}T)^{-1}.
+          \]</div>
+          <p>Assume the density is normalizable. Write \(X_s\) for the variables we actually save, \(s\) for sampling time and \(\pi\) for their target law. For a single, equally weighted trajectory we ask, for each integrable test function \(f\), that</p>
+          <div class="math-block">\[
+            \frac{1}{S}\int_0^S f(X_s)\,ds
+            \xrightarrow[S\to\infty]{\text{a.s.}} \int f(X)\,\pi(dX).
+          \]</div>
+          <p>Restrict this statement to one function and we have a condition on one estimate. Require it for all bounded measurable functions and the averages determine the probability law: indicators alone tell us the probability of every measurable region.</p>
+          <p>Preparing initial conditions for a real-time calculation fits the same description. Let \((P_t B)(X)\) be the expected value of \(B\) after propagating from \(X\) for physical time \(t\). Then</p>
+          <div class="math-block">\[
+            C_{AB}(t)=\int A(X)(P_t B)(X)\,\pi(dX).
+          \]</div>
+          <p>The sampler supplies the initial states. The propagator supplies the time dependence. Correct snapshots alone cannot justify reading a physical relaxation time from the sampling trajectory.</p>
+
+          <h2 id="freedom">2. What can we change without changing the answer?</h2>
+          <p>Say we keep only \(q\). We may introduce auxiliary variables \(u\) and choose any normalized conditional density \(r(u\mid q)\). The joint density</p>
+          <div class="math-block">\[
+            \mu(q,u)=\pi_q(q)\,r(u\mid q),\qquad
+            \int r(u\mid q)\,du=1
+          \]</div>
+          <p>always has the required marginal. For example, sampling momenta with covariance \(\widetilde M/\beta\), for any constant positive definite mass matrix \(\widetilde M\), gives the same configurations at equilibrium. A heavy sampling mass changes how quickly a bond moves, not how often we find it stretched.</p>
+          <p>If a subsequent classical trajectory needs physical canonical initial conditions, discard those momenta and draw new ones independently from \(\mathcal N(0,M/\beta)\) with the physical mass matrix \(M\). The distinction also matters in <a href="staging-pimd-mass-tuning.html#mass">path-integral sampling</a>, where changing a kinetic mass and changing a spring need not preserve the same distribution.</p>
+          <p>There is a catch for position-dependent masses. Integrating the bare kinetic Boltzmann factor over momenta now leaves a factor \(\sqrt{\det\widetilde M(q)}\). Unless it is constant or compensated, the configurations are biased. <a href="#ref-mass">Tsuchida's mass-tensor BOMD</a> keeps the determinant constant and includes the force from the derivative of the inverse mass tensor.</p>
+
+          <h3>Even a fixed joint density leaves many possible motions</h3>
+          <p>Consider a smooth Itô diffusion in the full state \(z=(q,u)\), with drift \(b\), noise amplitude \(\sqrt{2}\,\sigma\) and \(D=\sigma\sigma^{\mathsf T}\). At equilibrium the probability current must obey</p>
+          <div class="math-block">\[
+            J_i=\mu b_i-\sum_j\partial_{z_j}(D_{ij}\mu),
+            \qquad \nabla\cdot J=0.
+          \]</div>
+          <p>Probability can flow through a region as long as it leaves as fast as it enters. For a smooth positive density, a well-posed, nonexplosive process and suitable boundary conditions, this gives the <a href="#ref-diffusion">invariance criterion</a>. Choosing the diffusion and a divergence-free current fixes the drift. It does not tell us how quickly one trajectory explores the density.</p>
+          <ul>
+            <li><strong>Change the heat bath.</strong> In Langevin dynamics, friction and noise must change together. A <a href="pimd-nvt-gle-piglet.html">generalized Langevin thermostat</a> can distribute the coupling over several time scales using auxiliary variables.</li>
+            <li><strong>Rescale velocities together.</strong> <a href="https://arxiv.org/abs/0803.4060">Canonical stochastic velocity rescaling</a> changes the total kinetic energy by a random amount chosen to preserve its distribution. Holding it at its mean would suppress its fluctuations.</li>
+            <li><strong>Change the current.</strong> For a constant antisymmetric matrix \(J_0\), the extra force \(J_0 M^{-1}p\) rotates the velocity in mass-weighted coordinates. It does no work and has zero momentum divergence, so it preserves the canonical density.</li>
+            <li><strong>Refresh momenta.</strong> An Andersen collision draws fresh Maxwell momenta. This jump also preserves the density, although the diffusion equation above does not describe the jump itself.</li>
+          </ul>
+          <p>Invariance alone is too weak. A process that draws one canonical configuration and then never moves preserves the distribution across replicas. Its time average on one replica is just the initial value. For one long run we also need ergodic sampling of the saved variables. A less artificial example is the <a href="https://arxiv.org/abs/math/0511178">Nosé–Hoover harmonic oscillator</a>: for sufficiently large thermostat mass, invariant tori divide its phase space.</p>
+
+          <details>
+            <summary>Can we choose the velocity law independently of the momentum law?</summary>
+            <p>Keep the BO force in its usual place. Let \(\dot q=v(q,p)\), and let the momentum drift be \(-\nabla U(q)+a(q,p)\), with noise acting only on momentum. Require the same \(v,a,D,r\) for every smooth confining \(U\), with no other access to that potential or its derivatives.</p>
+            <p>Insert \(\mu=\pi_q r(p\mid q)\) into the steady Fokker–Planck equation and divide by \(\pi_q\). The only term proportional to the potential gradient is</p>
+            <div class="math-block">\[
+              (\beta r v+\nabla_p r)\cdot\nabla U.
+            \]</div>
+            <p>It must vanish for every local gradient. Thus \(v=-\beta^{-1}\nabla_p\log r\). A physical Maxwell density forces \(v=M^{-1}p\). This is necessary under the stated restrictions; the remaining terms must still balance. Allowing an extra force-dependent term in the position equation changes the argument.</p>
+          </details>
+
+          <h2 id="precision">3. Which clock measures sampling efficiency?</h2>
+          <p>Consider a stationary run. Two nearby frames often tell us much the same thing about a bond length. They may tell us quite different things about the momentum. To measure that redundancy, subtract the equilibrium mean from the recorded observable \(A\), writing the result as \(\delta A\). Define its one-sided integrated autocorrelation time by</p>
+          <div class="math-block">\[
+            \tau_A=\int_0^\infty
+            \frac{\langle\delta A(0)\,\delta A(s)\rangle}
+            {\langle(\delta A)^2\rangle}\,ds.
+          \]</div>
+          <p>For a nonconstant observable with finite variance and integrable autocovariance, integrating over all pairs of times in the average gives</p>
+          <div class="math-block">\[
+            \lim_{S\to\infty} S\,\operatorname{Var}(\overline A_S)
+            =2\,\operatorname{Var}_\pi(A)\,\tau_A.
+          \]</div>
+          <p>For a fixed distribution and estimator, we can reduce the uncertainty by shortening \(\tau_A\). Here we compare equal durations of continuous sampling time with fixed masses. For a BOMD calculation, the more useful comparison is mean squared error at the same number of force evaluations. Different time steps, integration bias and setup costs can change the ranking.</p>
+
+          <h3>One oscillator, two ways to measure its energy</h3>
+          <p>Take \(U(x)=m\omega^2x^2/2\) with angular frequency \(\omega\). Use standard Brownian motion \(W_s\) and a positive friction <em>rate</em> \(\gamma\) in inverse time:</p>
+          <div class="math-block">\[
+            \begin{aligned}
+              dx &amp;= (p/m)\,ds,\\
+              dp &amp;= -(m\omega^2 x+\gamma p)\,ds
+                 +\sqrt{2m\gamma/\beta}\,dW_s .
+            \end{aligned}
+          \]</div>
+          <p>All positive rates give the same canonical density. At weak friction the bath takes a long time to change the oscillator's energy. At strong friction it takes a long time for the position to move. The balance depends on what we record. For \(H=U+p^2/(2m)\), <a href="#ref-gle">Ceriotti, Bussi and Parrinello, Eq. (10)</a>, give</p>
+          <div class="math-block" id="response">\[
+            \begin{aligned}
+              \tau_{x^2}=\tau_U &amp;=\frac{1}{2\gamma}+\frac{\gamma}{2\omega^2},\\[3pt]
+              \tau_H &amp;=\frac{1}{\gamma}+\frac{\gamma}{4\omega^2}.
+            \end{aligned}
+          \]</div>
+          <p>Minimizing the first line gives \(\gamma=\omega\); the second gives \(2\omega\). Now suppose the requested number is always the mean total energy. Recording \(H\) favors the second rate. Replacing the kinetic term by its exact conditional mean gives the estimator \(U+1/(2\beta)\), which favors the first. <strong>Even the same physical question can favor different thermostats when we change how we estimate the answer.</strong></p>
+          <details>
+            <summary>Derive the position result without fitting a trajectory</summary>
+            <p>Write \(c(s)=\langle x(0)x(s)\rangle/\langle x^2\rangle\). The linear equations and the independence of the initial position and momentum imply</p>
+            <div class="math-block">\[
+              c''+\gamma c'+\omega^2c=0,\qquad c(0)=1,\quad c'(0)=0.
+            \]</div>
+            <p>The equilibrium pair is Gaussian. Its fourth moment gives \(\operatorname{Cov}(x^2(0),x^2(s))=2\langle x^2\rangle^2c(s)^2\), so the normalized correlation of the square is \(c(s)^2\). Multiply the differential equation first by \(c'\) and then by \(c\), integrating each time from zero to infinity. Both \(c\) and \(c'\) decay, leaving</p>
+            <div class="math-block">\[
+              \begin{aligned}
+                \gamma\int_0^\infty (c')^2ds &amp;=\omega^2/2,\\
+                \omega^2\int_0^\infty c^2 ds &amp;=\int_0^\infty (c')^2 ds+\gamma/2.
+              \end{aligned}
+            \]</div>
+            <p>Eliminating the derivative integral gives the first line of the response formula, including at critical damping.</p>
+          </details>
+
+          <h2 id="swapped">4. Turn the springs, keep the ruler fixed</h2>
+          <p>Use two independent oscillators with equal masses, independent noises and one common friction rate. In reduced units the angular frequencies are 1 and 100. In the first well the soft direction is \(x\); in the second it is \(y\). The energy and force at the origin are identical. We measure \(x^2\) in both wells.</p>
+          <div class="math-block">\[
+            \begin{aligned}
+              U_{\rm soft\ x}&amp;=\tfrac{m}{2}(x^2+100^2 y^2),\\
+              U_{\rm stiff\ x}&amp;=\tfrac{m}{2}(100^2 x^2+y^2).
+            \end{aligned}
+          \]</div>
+          <p>The two equilibrium means differ, so compare each estimate with the best estimate <em>in its own well</em>. At equal long duration the variance ratio is</p>
+          <div class="math-block">\[
+            R(\gamma,\omega_x)=
+            \frac{\tau_{x^2}(\gamma,\omega_x)}{\tau_{x^2}(\omega_x,\omega_x)}
+            =\frac12\left(\frac{\gamma}{\omega_x}+\frac{\omega_x}{\gamma}\right).
+          \]</div>
+          <figure id="friction-test">
+            <a href="../assets/img/md-sampling-principles.png"><img src="../assets/img/md-sampling-principles.png" width="1512" height="987" alt="The soft-x curve has its minimum at 1 and the stiff-x curve at 100. Their relative variances cross at 5.05 for friction rate 10."></a>
+            <figcaption>Figure 1. Friction in units of the lower angular frequency versus the long-run variance penalty for the mean of \(x^2\). Both axes are logarithmic. Solid teal: soft <em>x</em>. Dashed rust: stiff <em>x</em>. Open circles are independent matrix calculations; colored dots mark the minima. The dotted line marks the single rate that minimizes the larger penalty.</figcaption>
+          </figure>
+          <p>Read the graph at a rate of 1. This rate is optimal for the mean of \(x^2\) when the soft spring lies along <em>x</em>. After the rotation the same rate costs a factor of 50.005 in sampling time for a given variance, relative to the new optimum. Both systems have the same vibrational density of states. The missing information is <strong>which mode the ruler measures</strong>.</p>
+          <p>What if we know only that the relevant frequency lies between two positive bounds? The penalty increases with the absolute log distance between rate and frequency. The largest penalty is at an endpoint. Setting the two endpoint penalties equal gives</p>
+          <div class="math-block">\[
+            \gamma_{\rm robust}=\sqrt{\omega_{\rm low}\omega_{\rm high}}.
+          \]</div>
+          <p>Here the compromise is 10, with a worst-case penalty of 5.05. This is the best fixed scalar rate for the worst <em>relative</em> loss in this harmonic model. It is optimal for neither endpoint separately. With no frequency bounds, the worst relative loss is unbounded for every fixed positive rate.</p>
+
+          <h2 id="information">5. How much of the potential do we need?</h2>
+          <p>For a useful special case we can answer exactly. Let the independent normal coordinates \(q_i\) have frequencies \(\omega_i\) and a common Langevin rate. Suppose \(A=\sum_i a_i q_i^2\). Define the fraction of the equilibrium variance carried by each term:</p>
+          <div class="math-block">\[
+            w_i=\frac{a_i^2\operatorname{Var}(q_i^2)}
+            {\sum_j a_j^2\operatorname{Var}(q_j^2)}.
+          \]</div>
+          <p>Independence removes the cross-correlations at every lag. Weight the single-mode times by \(w_i\), then minimize:</p>
+          <div class="math-block">\[
+            \begin{aligned}
+              \tau_A &amp;=\frac{1}{2\gamma}+\frac{\gamma}{2}\sum_i\frac{w_i}{\omega_i^2},\\
+              \gamma_A^* &amp;=\left(\sum_i\frac{w_i}{\omega_i^2}\right)^{-1/2}.
+            \end{aligned}
+          \]</div>
+          <p>One weighted sum suffices here. For the total potential energy, each harmonic mode contributes the same variance. The optimal rate for our pair is then about 1.414, independent of how we orient the springs. Measuring the energy of the pair and protecting against the unknown orientation of the ruler are different optimization problems.</p>
+          <p>For a molecule, the fastest vibration can limit an explicit time step even if it scarcely changes the observable. A squared bond displacement generally contains products of different normal coordinates, and a rare change of conformation can dominate the correlation time. A list of local frequencies cannot tell us how often the system crosses a barrier. The weighted formula above applies only to the diagonal, independent case.</p>
+
+          <h3>What can be decided before a BOMD run?</h3>
+          <p>We can choose an invariant sampling law and specify which measurements will guide later tuning. We cannot distinguish the two wells from the initial data in this example. One later force at nonzero \(x\) would reveal \(\omega_x^2=-F_x/(mx)\) for these centered, uncoupled springs. On a general surface that ratio need not even be positive.</p>
+          <p>For a real calculation, one option is to budget a pilot run, compare correlation times for the actual estimator, freeze the settings, re-equilibrate and assess independent production runs. Count the pilot and any extra force calls. <a href="#ref-friction">Chak and coauthors</a> instead estimate how the asymptotic variance responds to friction using short simulations of the tangent dynamics under additional assumptions. For continuous adaptation, proving invariance separately at each fixed setting does not establish consistency of the history-dependent algorithm. Finite-step bias also needs its own check.</p>
+          <p><strong>The ensemble specifies what must be preserved. The observable, estimator and cost determine what is worth speeding up.</strong> The thermostat needs enough information about the potential to tell which motions matter for that measurement. In the two-spring example, a single bit of information would do: which way does the soft spring point?</p>
+
+          <h2 id="reproduce">Reproduce the two-spring test</h2>
+          <p>Download the <a href="../assets/code/md-sampling-principles.py" download>Python script</a> or the <a href="../assets/code/md-sampling-principles.csv" download>numerical results (CSV)</a>. With NumPy, SciPy and Matplotlib installed, run <code>python md-sampling-principles.py</code> in a working directory to regenerate the table and figure.</p>
+          <p>The script solves matrix equations for 261 rates in both orientations. These are continuous-time Gaussian calculations, not fitted trajectory data. Times are in units of the inverse lower angular frequency. The table reports the times for \(x^2\), the first oscillator's total energy and the pair's potential energy, followed by the variance ratio for \(x^2\).</p>
+          <details>
+            <summary>Independent check by a Lyapunov equation</summary>
+            <p>Measure each position and momentum in units of its own thermal standard deviation. The resulting four-vector \(z\) has identity covariance. Its drift matrix \(L\) contains one block per oscillator:</p>
+            <div class="math-block">\[
+              L_i=\begin{pmatrix}0 &amp; \omega_i\\-\omega_i &amp; -\gamma\end{pmatrix}.
+            \]</div>
+            <p>For a symmetric matrix \(B\) representing the quadratic observable \(z^{\mathsf T}Bz\), Gaussian moment factorization expresses the integrated covariance in terms of \(P\):</p>
+            <div class="math-block">\[
+              \begin{aligned}
+                P &amp;=\int_0^\infty e^{L^{\mathsf T}s}B e^{Ls}\,ds,\\
+                L^{\mathsf T}P+PL &amp;=-B,\qquad
+                \tau_B=\frac{\operatorname{tr}(PB)}{\operatorname{tr}(B^2)}.
+              \end{aligned}
+            \]</div>
+            <p>The script checks the stationary covariance, solves this second equation for each observable and compares the three correlation times with the scalar formulas. All 522 cases agree to within a relative tolerance of \(10^{-10}\).</p>
+          </details>
+
+          <h2 id="references">References</h2>
+          <ol>
+            <li id="ref-mass">E. Tsuchida, <a href="https://arxiv.org/abs/1009.4087">Ab initio mass tensor molecular dynamics</a>. Section II, Eqs. (2)–(5) and (14)–(17): configurational weight and mass-dependent forces.</li>
+            <li id="ref-diffusion">A. B. Duncan, N. Nüsken and G. A. Pavliotis, <a href="https://arxiv.org/abs/1705.00170">Using Perturbed Underdamped Langevin Dynamics to Efficiently Sample from Probability Distributions</a>. Theorem 1, Eq. (18) and Section 2.3: invariance, extended states and efficiency.</li>
+            <li>Y.-A. Ma, T. Chen and E. B. Fox, <a href="https://proceedings.neurips.cc/paper_files/paper/2015/file/9a4400501febb2a95e79248486a5f6d3-Paper.pdf">A Complete Recipe for Stochastic Gradient MCMC</a>. Theorems 1–2 give a diffusion and skew-matrix representation under the paper's regularity and integrability assumptions.</li>
+            <li id="ref-gle">M. Ceriotti, G. Bussi and M. Parrinello, <a href="https://arxiv.org/abs/1204.0822">Colored-noise thermostats à la carte</a>. Section I.C, Eq. (10) and Fig. 1: white-noise limits and optimization over frequency bands.</li>
+            <li id="ref-friction">M. Chak, N. Kantas, T. Lelièvre and G. A. Pavliotis, <a href="https://arxiv.org/abs/2112.06844">Optimal friction matrix for underdamped Langevin sampling</a>. Friction gradients for observable-specific asymptotic variance.</li>
+          </ol>
+        </div>
+        <nav class="post-nav" aria-label="Article navigation"><a href="staging-pimd-mass-tuning.html">Mass tuning in PIMD</a><a href="../index.html#articles">Back to article list</a></nav>
+      </article>
+    </main>
+    <footer class="site-footer"><p>(c) <span id="year"></span> Lihui Gao. Built with GitHub Pages.</p><a href="#top">Back to top</a></footer>
+    <script src="../assets/js/main.js"></script>
+  </body>
+</html>

@@ -87,6 +87,15 @@ window.SITE_SERIES = [
 
 window.SITE_ARTICLES = [
   {
+    slug: "md-sampling-principles",
+    title: "MD普适采样原理",
+    path: "posts/md-sampling-principles.html",
+    date: "2026-12-26",
+    dateText: "2026.12.26",
+    description: "Two systems have the same masses, temperature and frequencies. Why does the best Langevin friction for the same observable differ by a factor of 100?",
+    tags: ["Molecular Dynamics", "Sampling", "Statistical Mechanics", "Langevin", "Model Calculation"],
+  },
+  {
     slug: "te-pigs-pa-te-cmd",
     title: "PIMD XIV: Two Temperatures for One Bond",
     path: "posts/te-pigs-pa-te-cmd.html",
