@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Two systems have the same masses, temperature and frequencies. Why does the best Langevin friction for the same observable differ by a factor of 100?">
-    <title>MD普适采样原理 | Lihui Gao</title>
+    <title>MD Principles I: Equilibrium Sampling | Lihui Gao</title>
     <link rel="canonical" href="https://lihuigao21.github.io/posts/md-sampling-principles.html">
     <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="../assets/css/styles.css">
@@ -20,11 +20,15 @@
     <main id="top">
       <article class="post">
         <header class="post-header">
-          <p class="section-label">General Principles of Sampling in Molecular Dynamics</p>
-          <h1 lang="zh-Hans">MD普适采样原理</h1>
+          <p class="section-label">Molecular dynamics · Part I</p>
+          <h1>MD Principles I: Equilibrium Sampling</h1>
           <p class="post-meta"><time datetime="2026-12-26">2026.12.26</time> · Statistical mechanics / NVT sampling</p>
         </header>
         <div class="post-content">
+          <nav class="series-nav" aria-label="MD Principles series navigation">
+            <a href="md-sampling-principles.html" aria-current="page">I. Equilibrium Sampling</a>
+            <a href="md-real-time.html">II. Real-Time Dynamics</a>
+          </nav>
           <p class="lead">Attach a particle to a soft spring along <em>x</em> and a stiff spring along <em>y</em>. Use a ruler along <em>x</em> to measure the equilibrium mean of \(x^2\). Now turn the springs through a right angle but leave the ruler where it was. The mass, temperature and entire list of vibrational frequencies are unchanged. Should we keep the same thermostat setting?</p>
 
           <p>For the white-noise Langevin thermostat below, the original setting still gives the right average. After the turn it can take fifty times as long as the best setting to reach the same precision. The difference matters in Born–Oppenheimer molecular dynamics (BOMD), where each new force may require an electronic structure calculation.</p>
@@ -204,8 +208,15 @@
             <li id="ref-gle">M. Ceriotti, G. Bussi and M. Parrinello, <a href="https://arxiv.org/abs/1204.0822">Colored-noise thermostats à la carte</a>. Section I.C, Eq. (10) and Fig. 1: white-noise limits and optimization over frequency bands.</li>
             <li id="ref-friction">M. Chak, N. Kantas, T. Lelièvre and G. A. Pavliotis, <a href="https://arxiv.org/abs/2112.06844">Optimal friction matrix for underdamped Langevin sampling</a>. Friction gradients for observable-specific asymptotic variance.</li>
           </ol>
+          <section class="series-footer" aria-labelledby="md-series-map">
+            <h2 id="md-series-map">MD Principles series map</h2>
+            <ol class="series-list">
+              <li><a href="md-sampling-principles.html">Part I: Equilibrium Sampling</a> — how the thermostat affects the cost of measuring a mean.</li>
+              <li><a href="md-real-time.html">Part II: What Must Real-Time Dynamics Preserve?</a> — when a saved frame can serve as a new time origin.</li>
+            </ol>
+          </section>
         </div>
-        <nav class="post-nav" aria-label="Article navigation"><a href="staging-pimd-mass-tuning.html">Mass tuning in PIMD</a><a href="../index.html#articles">Back to article list</a></nav>
+        <nav class="post-nav" aria-label="Article navigation"><a href="staging-pimd-mass-tuning.html">Mass tuning in PIMD</a><a href="../index.html#articles">Back to article list</a><a href="md-real-time.html" rel="next">Next: Real-Time Dynamics</a></nav>
       </article>
     </main>
     <footer class="site-footer"><p>(c) <span id="year"></span> Lihui Gao. Built with GitHub Pages.</p><a href="#top">Back to top</a></footer>

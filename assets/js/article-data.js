@@ -1,5 +1,11 @@
 window.SITE_SERIES = [
   {
+    id: "md-principles",
+    title: "分子动力学原理",
+    label: "MD Principles",
+    description: "从平衡采样到实时关联，讨论哪些运动方程可以改变、哪些统计与时间关系必须保留。",
+  },
+  {
     id: "mass-tuning",
     title: "质量操控 PIMD/RPMD",
     label: "Mass Tuning in PIMD and RPMD",
@@ -87,13 +93,26 @@ window.SITE_SERIES = [
 
 window.SITE_ARTICLES = [
   {
+    slug: "md-real-time",
+    title: "MD Principles II: What Must Real-Time Dynamics Preserve?",
+    path: "posts/md-real-time.html",
+    date: "2026-12-28",
+    dateText: "2026.12.28",
+    description: "An oscillator gives the exact position correlation at every lag. Why does averaging over time origins then cost it three eighths of the signal?",
+    tags: ["Molecular Dynamics", "Time Correlation Functions", "Statistical Mechanics", "RPMD", "Model Calculation"],
+    series: "md-principles",
+    part: 2,
+  },
+  {
     slug: "md-sampling-principles",
-    title: "MD普适采样原理",
+    title: "MD Principles I: Equilibrium Sampling",
     path: "posts/md-sampling-principles.html",
     date: "2026-12-26",
     dateText: "2026.12.26",
     description: "Two systems have the same masses, temperature and frequencies. Why does the best Langevin friction for the same observable differ by a factor of 100?",
     tags: ["Molecular Dynamics", "Sampling", "Statistical Mechanics", "Langevin", "Model Calculation"],
+    series: "md-principles",
+    part: 1,
   },
   {
     slug: "te-pigs-pa-te-cmd",

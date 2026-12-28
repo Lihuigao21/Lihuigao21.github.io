@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="An oscillator gives the exact position correlation at every lag. Why does averaging over time origins then cost it three eighths of the signal?">
+    <title>MD Principles II: What Must Real-Time Dynamics Preserve? | Lihui Gao</title>
+    <link rel="canonical" href="https://lihuigao21.github.io/posts/md-real-time.html">
+    <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../assets/css/styles.css">
+    <script>window.MathJax = { tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\\]"]] } };</script>
+    <script defer src="../assets/vendor/mathjax-3.2.2/es5/tex-chtml.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="../index.html" aria-label="Back to home"><span class="brand-mark">LG</span><span class="brand-name">Lihui Gao</span></a>
+      <button class="nav-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="site-nav"><span></span><span></span><span></span></button>
+      <nav class="site-nav" id="site-nav" aria-label="Main navigation"><a href="../index.html#articles">Articles</a><a href="../tags.html">Tags</a><a href="../series.html">Series</a><a href="../life.html">生活记录</a><a href="../index.html#archive">Archive</a><span class="contact-text">Contact: 23110190022@m.fudan.edu.cn</span><a href="https://github.com/Lihuigao21" target="_blank" rel="noreferrer">GitHub</a></nav>
+    </header>
+    <main id="top">
+      <article class="post">
+        <header class="post-header">
+          <p class="section-label">Molecular dynamics · Part II</p>
+          <h1>MD Principles II: What Must Real-Time Dynamics Preserve?</h1>
+          <p class="post-meta"><time datetime="2026-12-28">2026.12.28</time> · Statistical mechanics / Time correlation functions</p>
+        </header>
+        <div class="post-content">
+          <nav class="series-nav" aria-label="MD Principles series navigation">
+            <a href="md-sampling-principles.html">I. Equilibrium Sampling</a>
+            <a href="md-real-time.html" aria-current="page">II. Real-Time Dynamics</a>
+          </nav>
+          <p class="lead">The temperature has settled. You switch off the thermostat at step 5,000 and follow the nuclei at constant energy. I start one step earlier. We use the same potential, the same integrator and the same observation time. Should we get the same answer?</p>
+
+          <p>It depends on what we thought we were saving. In <a href="md-sampling-principles.html">Part I</a> we wanted a collection of configurations from which we could measure a mean. We could change the thermostat to make the sampler forget its starting point sooner. Now suppose we want to know how long a bond remembers its initial extension. We need the physical decay of that memory, however slow it is.</p>
+          <p>That change of question raises a design problem. A sampler can use many different equations of motion. How much of that freedom survives when we want a physical correlation function? We can answer part of the question with one spring, two deliberately wrong Hamiltonians and a familiar trick for reducing noise: averaging over time origins.</p>
+
+          <h2 id="handoff">1. What do frames 4,999 and 5,000 have in common?</h2>
+          <p>Take classical nuclei on a fixed Born–Oppenheimer potential. Write \(X=(q,p)\) for a complete phase point, \(H\) for the physical Hamiltonian and \(\Phi_t\) for its isolated flow. A canonical equilibrium correlation is</p>
+          <div class="math-block">\[
+            C_{AB}(t)=\int \rho_\beta(X)\,A(X)B(\Phi_t X)\,dX,
+            \qquad \rho_\beta=Z^{-1}e^{-\beta H}.
+          \]</div>
+          <p>The NVT run supplies the initial law. The NVE equations supply the map \(\Phi_t\). Each trajectory conserves its own energy; different starts need not have the same energy. Hamiltonian flow preserves phase volume and \(H\), so a canonically prepared ensemble stays canonical even with the thermostat off.</p>
+          <p>If the preparation is stationary with the right law, frames 4,999 and 5,000 have the same marginal distribution. They are likely to be strongly correlated. Neither fact makes their individual products \(A(X)B(\Phi_t X)\) equal. A temperature trace within ten percent of its target cannot tell us whether a slow structural coordinate has explored its alternatives.</p>
+          <p>There is a particularly simple obstruction to replacing this ensemble by one long trajectory. For a harmonic oscillator of energy \(E\), averaging along that orbit gives</p>
+          <div class="math-block">\[
+            \overline{q(s)q(s+t)}^{\,s}=\frac{E}{m\omega^2}\cos(\omega t).
+          \]</div>
+          <p>No amount of running changes the factor \(E\). The canonical answer contains \(\langle E\rangle_\beta=1/\beta\) in its place. A longer run can give a more precise answer to a different question.</p>
+          <p>In a <a href="hefeinamd-nuclear-quantum-fluctuations.html#cpa">prescribed-path electronic calculation</a>, the same distinction separates three operations. Repeating stochastic hops on one nuclear history reduces the electronic sampling noise conditional on that history. Moving the excitation window samples other segments of that path. Launching independently prepared nuclear trajectories samples different histories. To check a reported lifetime, compare the population curves across independent nuclear starts before pooling the windows.</p>
+
+          <h2 id="oscillator">2. Two wrong ways to move one spring</h2>
+          <p>Remove all uncertainty about preparation. In every calculation below we integrate over the <em>same exact canonical ensemble</em> of the physical oscillator</p>
+          <div class="math-block">\[
+            H=\frac{p^2}{2m}+\frac12m\omega^2q^2,\qquad
+            \sigma_q^2=\langle q_0^2\rangle_\beta=\frac{1}{\beta m\omega^2}.
+          \]</div>
+          <p>Use the same ruler and clock throughout. Divide every product by the physical variance \(\sigma_q^2\), never by the variance measured on a modified trajectory. Our target is</p>
+          <div class="math-block">\[
+            C_0(t)=\frac{\langle q_0q_t\rangle_\beta}{\sigma_q^2}=\cos(\omega t).
+          \]</div>
+
+          <h3>Keep the ensemble and change the clock</h3>
+          <p>Propagate with \(2H\). Every phase point follows its old orbit twice as fast. The original density remains invariant, yet</p>
+          <div class="math-block">\[
+            C_0^{\rm fast}(t)=\cos(2\omega t).
+          \]</div>
+          <p>After a quarter of the physical period, the correct correlation is zero. This one is \(-1\). Even perfect knowledge of every equal-time observable misses the error.</p>
+
+          <h3>Keep the correlation and change the ensemble</h3>
+          <p>Double the mass and the spring constant together. Keep each initial <em>canonical momentum</em> fixed, not its velocity. The frequency stays at \(\omega\), but the oscillation due to the initial momentum shrinks by half:</p>
+          <div class="math-block">\[
+            H_s=\frac{p^2}{4m}+m\omega^2q^2,\qquad
+            q_s(t)=q_0\cos(\omega t)+\frac{p_0}{2m\omega}\sin(\omega t).
+          \]</div>
+          <p>Multiplication by \(q_0\) and averaging kills the entire second term because \(\langle q_0p_0\rangle_\beta=0\). Squaring the position brings that term back:</p>
+          <div class="math-block">\[
+            \begin{aligned}
+              C_0^s(t)&amp;=\cos(\omega t),\\
+              V_s(t)=\frac{\langle q_s(t)^2\rangle_\beta}{\sigma_q^2}
+              &amp;=\cos^2(\omega t)+\tfrac14\sin^2(\omega t).
+            \end{aligned}
+          \]</div>
+          <p>At a quarter period the position variance is only one fourth of its equilibrium value. Nevertheless the position autocorrelation from the prepared ensemble is exact at <em>every</em> lag. It never saw the wrong coefficient.</p>
+
+          <h2 id="origins">3. How a noise-reduction trick introduces bias</h2>
+          <p>Imagine receiving the second set of trajectories without being told which Hamiltonian generated them. You check the position correlation against the analytic result. It passes. To improve the statistics, you use every frame as a new origin.</p>
+          <p>For an origin at time \(u\), the same two thermal moments give</p>
+          <div class="math-block">\[
+            \begin{aligned}
+              C_u^s(t)&amp;=\frac{\langle q_s(u)q_s(u+t)\rangle_\beta}{\sigma_q^2}\\
+              &amp;=\tfrac58\cos(\omega t)+\tfrac38\cos(2\omega u+\omega t).
+            \end{aligned}
+          \]</div>
+          <p>At \(u=0\) the two terms add. Uniformly averaging origins over one period \(T=2\pi/\omega\) removes the second term:</p>
+          <div class="math-block">\[
+            \overline C^s(t)=\frac1T\int_0^T C_u^s(t)\,du
+            =\boxed{\tfrac58\cos(\omega t)}.
+          \]</div>
+          <figure id="three-tests">
+            <a href="../assets/img/md-real-time.png"><img src="../assets/img/md-real-time.png" width="1440" height="1530" alt="The fast oscillator preserves variance but oscillates twice as often. The squeezed oscillator matches the physical fixed-origin curve, then loses three eighths of its amplitude when origins are averaged."></a>
+            <figcaption>Figure 1. Three tests of the same trajectories. Open circles show the physical oscillator, blue dashes the doubled clock and orange the doubled mass and stiffness. Time is in physical periods. All three vertical axes use the original thermal position variance as the unit. Blue passes the variance test (A); orange passes the fixed-origin test (B). Neither passes the moving-origin test (C).</figcaption>
+          </figure>
+          <p>The loss of three eighths survives an infinite ensemble. It comes entirely from changing the estimator. Dividing each curve by its own value at zero lag would hide the loss. In a spectrum that normalization would discard the very intensity we got wrong.</p>
+          <p>Contrast this with Section 1. There the physical flow was stationary for the ensemble, but a single orbit could not explore the energy distribution. Here we have the full ensemble, but the flow moves it away from equilibrium. More time origins cannot fix either problem.</p>
+
+          <h2 id="freedom">4. What did we ask the trajectory to predict?</h2>
+          <p>Write \(U_t B\) for the observable at lag \(t\), as a function of its starting point. For a stochastic evolution use the conditional mean given that point. With real observables and a common initial measure, write \((A,B)_\rho=\int A B\,d\rho\). If we replace \(U_t\) by \(\widetilde U_t\), the change in a fixed-origin correlation is exactly</p>
+          <div class="math-block">\[
+            \Delta C_{AB}(t)=(A,(\widetilde U_t-U_t)B)_\rho.
+          \]</div>
+          <p>For the squeezed oscillator, the error in the evolved position is proportional to \(p_0\). It is orthogonal to \(q_0\) in this thermal average. Had we measured \(\langle p_0q_t\rangle\), we would have caught a factor of two immediately.</p>
+          <p>Now widen the request, keeping the representation fixed:</p>
+          <ul>
+            <li><strong>One pair.</strong> Only this projection of the propagation error must vanish. There is no requirement that every saved frame be reusable.</li>
+            <li><strong>Every equilibrium mean.</strong> Put \(A=1\) and allow every bounded test function \(B\). Then \(\int \widetilde U_t B\,d\rho=\int B\,d\rho\) is precisely invariance of the measure. For a time-homogeneous Markov evolution this permits shifting the origin in ensemble correlations. It does not select the right clock.</li>
+            <li><strong>Every pair.</strong> If the error is orthogonal to every \(A\) for each \(B\) in the full square-integrable space, then the two propagators agree there, up to sets of zero measure. Requiring only a restricted set of physical readouts need not determine the evolution of auxiliary variables.</li>
+          </ul>
+          <p>There is a practical reason to pay for stationarity even when we want only one curve. It allows us to reuse the trajectory in ways we may not have anticipated when we designed the calculation. Independence of the resulting samples is a separate issue.</p>
+
+          <h3>Does the same argument survive quantization?</h3>
+          <p>For a closed quantum system, fixing the Hamiltonian and initial state fixes the physical evolution. We can still move time dependence from the state to the observables, as in the Heisenberg picture. This changes the representation without losing information. To ask what information a measurement constrains, fix that representation and use the <a href="ordered-kubo-sho-correlations.html#splitting">thermal Kubo inner product</a>:</p>
+          <div class="math-block">\[
+            (A,B)_K=\frac{1}{\beta Z}\int_0^\beta d\lambda\,
+            \operatorname{Tr}\!\left[e^{-(\beta-\lambda)H}A^\dagger e^{-\lambda H}B\right].
+          \]</div>
+          <p>One Kubo correlation is one matrix element \((A,U_tB)_K\), where \(U_tB=e^{iHt/\hbar}B e^{-iHt/\hbar}\). The complete matrix of such correlations is much more informative than any one curve.</p>
+          <details>
+            <summary>Why all two-point Kubo correlations determine the propagator</summary>
+            <p>Take a finite-dimensional Hilbert space at finite positive temperature. Choose a linearly independent basis \(F_j\) of the full operator space. Write \(U_t F_j=\sum_k F_k D_{kj}(t)\). Linearity in the second argument gives</p>
+            <div class="math-block">\[
+              C_{ij}(t)=(F_i,U_t F_j)_K,\qquad
+              G=C(0),\qquad C(t)=G D(t).
+            \]</div>
+            <p>In an energy basis each squared matrix element of an operator in its Kubo norm carries a strictly positive integrated Boltzmann weight. Thus \(G\) is positive definite and \(D(t)=G^{-1}C(t)\). A smaller basis generally gives only the projection back onto its span. Neither one position correlation nor a list of autocorrelations supplies the missing cross terms.</p>
+          </details>
+
+          <h2 id="rpmd">5. What does RPMD give up?</h2>
+          <p>The oscillator examples were constructed around a single measurement. Matsubara dynamics takes a different approach. It proposes one propagation rule for a class of observables, before we decide which correlation to plot. Its approximation acts on the dynamics of the imaginary-time path. The error we see afterwards depends on the observable, the potential and the time window.</p>
+          <p><a href="two-routes-to-rpmd.html#dynamics">PIMD X</a> derives the steps. The smooth Matsubara modes are dynamically decoupled from the remaining modes. At fixed retained mode count, higher Moyal terms vanish in the smooth-mode scaling limit as the bead count goes to infinity. These are frequencies along <em>imaginary time</em>. Removing them from the propagation is not a prescription to filter high physical vibrational frequencies from a spectrum. Increasing the retained mode count tests convergence within the approximation; by itself it does not prove exact real-time evolution.</p>
+          <p>The next step makes the distinction between changing representation and losing information unusually clear. Completing the square in the complex thermal weight produces the ring-polymer springs. In the shifted variables the generator has the form</p>
+          <div class="math-block">\[
+            \mathcal L_{\rm RP}+i\mathcal L_I
+            \quad\longrightarrow\quad \mathcal L_{\rm RP}.
+          \]</div>
+          <p>The arrow marks the omission of a dynamical term. The momentum shift alone gives displaced integration contours; moving them to real momenta at finite time requires care with analyticity and boundary terms. The <a href="two-routes-to-rpmd.html#meeting">derivation of RPMD</a> combines the contour argument with the dynamical approximation. Calling this simply throwing away the phase would miss the springs that survived in the equilibrium weight.</p>
+          <p>For a harmonic potential the centroid still oscillates at \(\omega\). An internal ring mode with free spring frequency \(\nu_n\) oscillates in standard RPMD at \(\sqrt{\omega^2+\nu_n^2}\). Which measurement notices?</p>
+          <div class="math-block">\[
+            \frac1P\sum_{j=1}^P q_j=\bar q,\qquad
+            \frac1P\sum_{j=1}^P q_j^2=\bar q^2+\frac1P\sum_{j=1}^P(q_j-\bar q)^2.
+          \]</div>
+          <p>The first readout sees only the centroid. The second sees the changing spread of the beads. With the same trajectories, the harmonic position Kubo autocorrelation is exact while the squared-position Kubo autocorrelation generally is not. The <a href="two-routes-to-rpmd.html#test">harmonic test in PIMD X</a> goes one step further: even putting the oscillations at the right frequency need not restore their spectral weight.</p>
+          <p>This leaves two different ways to intervene. <a href="rpmd-internal-masses.html">Changing internal masses</a> changes the paths used by every measurement; keeping the configurational law does not protect all short-time derivatives. <a href="rpmd-meac.html">Reconstructing a spectrum</a> can leave every original trajectory and estimator available for other uses. There is no rule that improving one observable must make another worse. A reconstruction instead has to justify the extra information it uses and the features it can resolve.</p>
+
+          <h2 id="design">6. Is one better observable enough?</h2>
+          <p>Suppose the proposed method predicts an electronic relaxation time from nuclear fluctuations. A narrower claim can be useful: it predicts that time more accurately for a specified preparation and class of systems, at a stated cost. It need not supply a reusable equilibrium trajectory. But a single improved fit on the system used to choose the parameters cannot establish even this narrower claim.</p>
+          <p>I would first write down how the answer will be measured. If it comes from a population decay, specify the initial state, the population operator, the fit window and the rule for extracting the lifetime. If the calculation uses a gap correlation, state its operator ordering and how it enters the electronic model. A better gap spectrum need not imply a better population curve.</p>
+          <p>Then freeze the choices before looking at a new reference case. Compare the full curve as well as the fitted number, at matched cost and with uncertainty across independent preparations. If the code reuses time origins, compare early and late origins in absolute units. If it promises a reusable equilibrium trajectory, test stationarity in addition to the target dynamics.</p>
+          <p>Return to frames 4,999 and 5,000. We do not need them to tell the same microscopic story. We need to know which average they estimate, and whether the operations we perform on the saved trajectory still estimate it. For the orange curve in Figure 1, the first frame was a perfectly good starting point. The mistake was granting the same privilege to every later frame.</p>
+
+          <h2 id="reproduce">Reproduce the three tests</h2>
+          <p>Download the <a href="../assets/code/md-real-time.py" download>Python script</a> and the <a href="../assets/code/md-real-time.csv" download>nine curves (CSV)</a>. With NumPy, SciPy and Matplotlib installed, run <code>python md-real-time.py</code> in a working directory. The script writes Figure 1 and the CSV there.</p>
+          <details>
+            <summary>Independent check using phase-space propagation</summary>
+            <p>Scale position and momentum by their physical thermal standard deviations and time by \(1/\omega\). In these units the initial covariance is the identity. The three drift matrices are</p>
+            <div class="math-block">\[
+              K=\begin{pmatrix}0&amp;1\\-1&amp;0\end{pmatrix},\qquad
+              2K,\qquad K_s=\begin{pmatrix}0&amp;1/2\\-2&amp;0\end{pmatrix}.
+            \]</div>
+            <p>For each matrix form \(R(t)=\exp(\omega t K)\), using the corresponding generator. The variance is the first diagonal element of \(R(t)R(t)^{\mathsf T}\); the fixed-origin correlation is the first diagonal element of \(R(t)\). For moving origins replace the initial covariance by the average of \(R(u)R(u)^{\mathsf T}\) over 400 equally spaced origins in \([0,T)\) before propagating the lag. These points integrate the sinusoidal origin dependence exactly in exact arithmetic.</p>
+            <p>The script compares all nine matrix results at 401 lags including both endpoints against their trigonometric formulas with absolute tolerance \(10^{-12}\). This is a deterministic check of ensemble moments, not a simulation of sampling noise.</p>
+          </details>
+          <h2 id="references">References</h2>
+          <ol>
+            <li>T. J. H. Hele, M. J. Willatt, A. Muolo and S. C. Althorpe, <a href="https://arxiv.org/abs/1504.02227">Boltzmann-conserving classical dynamics in quantum time-correlation functions: “Matsubara dynamics”</a>, <em>J. Chem. Phys.</em> <strong>142</strong>, 134103 (2015). Equations (69)–(77): mode decoupling and the smooth-mode limit.</li>
+            <li>T. J. H. Hele, M. J. Willatt, A. Muolo and S. C. Althorpe, <a href="https://arxiv.org/abs/1505.05065">Relation of centroid molecular dynamics and ring-polymer molecular dynamics to exact quantum dynamics</a>, <em>J. Chem. Phys.</em> <strong>142</strong>, 191101 (2015). The imaginary generator and the contour argument.</li>
+            <li>B. J. Braams and D. E. Manolopoulos, <a href="https://doi.org/10.1063/1.2357599">On the short-time limit of ring polymer molecular dynamics</a>, <em>J. Chem. Phys.</em> <strong>125</strong>, 124105 (2006). Mass matrices and short-time constraints.</li>
+          </ol>
+          <section class="series-footer" aria-labelledby="md-series-map">
+            <h2 id="md-series-map">MD Principles series map</h2>
+            <ol class="series-list">
+              <li><a href="md-sampling-principles.html">Part I: Equilibrium Sampling</a> — how the thermostat affects the cost of measuring a mean.</li>
+              <li><a href="md-real-time.html">Part II: What Must Real-Time Dynamics Preserve?</a> — when a saved frame can serve as a new time origin.</li>
+            </ol>
+          </section>
+        </div>
+        <nav class="post-nav" aria-label="Article navigation"><a href="md-sampling-principles.html" rel="prev">Previous: Equilibrium Sampling</a><a href="../index.html#articles">Back to article list</a></nav>
+      </article>
+    </main>
+    <footer class="site-footer"><p>(c) <span id="year"></span> Lihui Gao. Built with GitHub Pages.</p><a href="#top">Back to top</a></footer>
+    <script src="../assets/js/main.js"></script>
+  </body>
+</html>
