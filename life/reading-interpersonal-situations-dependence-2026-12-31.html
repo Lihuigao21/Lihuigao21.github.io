@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="2026.12.31 人际情境中的依赖与利益一致性 阅读记录。">
+    <title>2026.12.31 人际情境中的依赖与利益一致性 | 阅读 | Lihui Gao</title>
+    <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../assets/css/styles.css">
+    <link rel="stylesheet" href="../assets/css/art-reviews.css?v=20261129">
+    <script defer src="../assets/vendor/mathjax-3.2.2/es5/tex-chtml.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="../index.html" aria-label="返回首页">
+        <span class="brand-mark">LG</span>
+        <span class="brand-name">Lihui Gao</span>
+      </a>
+
+      <button class="nav-toggle" type="button" aria-label="打开导航" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav class="site-nav" id="site-nav" aria-label="主导航">
+        <a href="../index.html#articles">文章</a>
+        <a href="../tags.html">标签</a>
+        <a href="../series.html">系列</a>
+        <a href="../cognition.html">认知</a>
+        <a href="../life.html" aria-current="true">生活记录</a>
+        <a href="../index.html#archive">归档</a>
+        <span class="contact-text">联系方式：23110190022@m.fudan.edu.cn</span>
+        <a href="https://github.com/Lihuigao21" target="_blank" rel="noreferrer">GitHub</a>
+      </nav>
+    </header>
+
+    <main id="top"><article class="post life-post">
+<header class="post-header"><h1>2026.12.31 人际情境中的依赖与利益一致性</h1><p class="post-meta"><time datetime="2026-12-31">2026.12.31</time> · 生活记录 / 阅读</p></header>
+<div class="post-content"><div data-source-note>
+<p>《an-atlas-of-interpersonal-situations》第一部分（1）</p>
+<p>开新书了，这本书是心理学与博弈论的交叉理论。本质上还是我在寻求，给身边所有人建立模型的方法。</p>
+<p>人的行为是人本身和环境的产物</p>
+<p>ANOVA 三成分正交分解，是对博弈矩阵的分解。大致逻辑，是f(X,Y)=u+fX(X)+fY(Y)+fXY(X,Y)，将X,Y的复合函数，正交分解为整体平均，X的单独贡献，Y的单独贡献以及X,Y的复合耦合贡献</p>
+<p>在博弈策略一书中，使用的大前提是完美理性假设，其实是一种理论的，模糊的重整化结果。那里给出的支付矩阵将客观支付，道德，情景，带来的支付一起打包成了一个支付矩阵，或者也可以理解为根本没考虑。因此这种理想化的博弈论分析，往往和现实结果有很大差距，可以解释为“完美理性”的失效。但是这本书建立的是人的模型，显然不能拿一个完美理性假设，去认为所有人都是一样的。</p>
+<p>理论上来说，这本书将一个人实际观测到的矩阵分解为一个绝对客观的效益矩阵，以及一个人格算符，这个算符作用到这个客观矩阵上，得到他实际看到的矩阵。当然了矩阵这个东西不是可观测量，我们能观测到的，只有一个人的行为。假设我们能对其行为进行足够多的采样，就能够复原其观测矩阵。</p>
+<p>这个算符像那种，交换关联泛函的感觉，可以把一切不确定的效应往里扔。比如就拿最简单的囚徒困境来说，一个人可能会担心自己背叛会不会被对方报复啊，会觉得自己是不是要讲义气啊，会想对方会不会认为自己会报复对方啊...理论上怎么建模都行，每个人都可能很不一样。但也有粗粒化一些的方法，这当然是非常使用的东西，比如拆解为：真关爱度w2​/w1​​​, 公平敏感度α,β​​, 面子/权威权重λ symbolic​​​, 长远折现率γ​​。</p>
+<p>另一方面，人的行为又是环境的产物，一个人与不同的人博弈的结果，哪怕其它变量完全一致，都有可能不同。一个人表现得非常慷慨，可能有以下原因。<br>- 他具有慷慨的人格。<br>- 他帮助你能够获得更大的利益。<br>- 他受到社会规范的约束。<br>- 他担心拒绝你会影响未来的合作。<br>- 他根本没有其他选择。</p>
+<p>数学部分：<br>UA​(sA​,sB​)=2ACA​​sA​+2PCA​​sB​+2JCA​​sA​sB​<br>UB​(sA​,sB​)​=2PCB​​sA​+2ACB​​sB​+2JCB​​sA​sB​​</p>
+<p class="math-block">将两个人的收益函数fX(X,Y)和fY(X,Y）都按照ANOVA拆解，然后把平均值u扔了，这样每个人的支付函数都能使用基组s_X,s_Y,s_XY展开，这个s是每个人选择的选项。这样两个人的支付函数都是一个三维空间的向量<br>1.考虑A的收益向量\[
+\mathbf u_A=(AC_A,PC_A,JC_A)
+\]，总收益方差为<br>\[
+\operatorname{Var}(U_A)
+=\frac14(AC_A^2+PC_A^2+JC_A^2)
+\]<br>其中，对方参与决定的方差为<br>\[
+\frac14(PC_A^2+JC_A^2)
+\]<br>因此定义依赖度<br>\[
+\boxed{
+D_A=\frac{PC_A^2+JC_A^2}
+{AC_A^2+PC_A^2+JC_A^2}
+}
+\]</p>
+<p class="math-block">2.第二维：我是以什么方式依赖对方的？<br>即使两个人的依赖度都是100%，其依赖机制也可能完全不同。<br>情况一：纯伙伴控制<br>\[
+U_A=s_B
+\]<br>无论我怎么做，对方选择什么就决定了我的收益。</p>
+<p class="math-block">例如，对方单方面决定是否赠送给我100元。<br>情况二：纯联合控制<br>\[
+U_A=s_As_B
+\]<br>双方选择相同的行为，我获得正收益；双方选择不同的行为，我获得负收益。</p>
+<p>例如，两个人需要选择同一个地点才能成功见面。</p>
+<p class="math-block">这两种情况下都有<br>\[
+D_A=1
+\]<br>但是依赖的机制截然不同。</p>
+<p class="math-block">因此，引入第二个指标。<br>\[
+\boxed{
+\kappa_A=\frac{JC_A^2}{PC_A^2+JC_A^2}
+}
+\]<br>它描述依赖方差中有多少来自双方的交互作用。<br>- \(\kappa_A=0\)：纯伙伴控制。<br>- \(\kappa_A=1\)：纯联合控制。</p>
+<p>3.第三维：我们的利益是否一致？<br>这时候就需要同时考虑两个人的收益向量了。</p>
+<p class="math-block">定义<br>\[
+r=
+\frac{\langle U_AU_B\rangle}
+{\sqrt{\langle U_A^2\rangle\langle U_B^2\rangle}}
+\]<br>利用正交性，<br>\[
+\boxed{
+r=\frac{\mathbf u_A\cdot\mathbf u_B}
+{|\mathbf u_A||\mathbf u_B|}
+}
+\]<br>也就是两个收益向量夹角的余弦！<br>\[
+\boxed{r=\cos\gamma}
+\]</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="收益向量夹角与博弈含义"><table>
+<thead><tr><th scope="col">\(r\)</th><th scope="col">几何关系</th><th scope="col">博弈含义</th></tr></thead>
+<tbody>
+<tr><td>\(+1\)</td><td>完全同向</td><td>利益完全一致</td></tr>
+<tr><td>\(0\)</td><td>相互正交</td><td>四种结果上的收益线性不相关</td></tr>
+<tr><td>\(-1\)</td><td>完全反向</td><td>利益完全对立</td></tr>
+</tbody></table></div>
+</div>
+</div>
+<nav class="post-nav" aria-label="生活记录导航"><a href="reading.html">返回阅读</a></nav>
+</article></main>
+    <footer class="site-footer">
+      <p>(c) <span id="year"></span> Lihui Gao. 使用 GitHub Pages 构建。</p>
+      <a href="#top">返回顶部</a>
+    </footer>
+
+    <script src="../assets/js/main.js?v=20261129-reading"></script>
+  </body>
+</html>
