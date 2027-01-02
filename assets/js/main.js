@@ -1,14 +1,4 @@
 const navToggle = document.querySelector(".nav-toggle");
-// Existing article and module headers live one directory below the site root.
-const lifeLink = document.querySelector('.site-nav a[href="../life.html"]');
-if (lifeLink && !document.querySelector('.site-nav a[href="../cognition.html"]')) {
-  const link = document.createElement("a");
-  link.href = "../cognition.html";
-  link.lang = "zh-CN";
-  link.textContent = "认知";
-  lifeLink.before(link);
-}
-
 const navLinks = document.querySelectorAll(".site-nav a");
 const year = document.querySelector("#year");
 const tagLabels = document.querySelectorAll(".tags span");

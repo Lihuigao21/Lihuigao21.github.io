@@ -21,6 +21,8 @@
     "skill.html", "stock-analysis.html", "travel.html",
   ]);
 
+  const cognitionIndexes = new Set(["finance.html", "physics.html", "psychology.html"]);
+
   const latestFallback = () =>
     [...document.querySelectorAll("#latest-life-notes .archive-list a")].map(
       (link) => new URL(link.href, window.location.href).href,
@@ -37,7 +39,9 @@
       .filter((url) => {
         const parsed = new URL(url, window.location.origin);
         const file = parsed.pathname.split("/").pop();
-        return parsed.pathname.includes("/life/") && file.endsWith(".html") && !modulePages.has(file);
+        if (!file.endsWith(".html")) return false;
+        if (parsed.pathname.startsWith("/life/")) return !modulePages.has(file);
+        return parsed.pathname.startsWith("/cognition/") && !cognitionIndexes.has(file);
       });
   };
 

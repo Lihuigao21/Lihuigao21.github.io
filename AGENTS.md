@@ -5,7 +5,7 @@ This file defines how future agents should write, revise, and publish articles f
 ## Core Style
 
 - All published technical article content must be in English by default.
-- Exception: the `life.html`, `mind.html`, and `life/` pages form an intentionally Chinese-language “生活记录” section for daily life and personal reflection.
+- Exception: the `life.html`, `mind.html`, `life/`, `cognition.html`, and `cognition/` pages form an intentionally Chinese-language “生活记录” section for daily life and personal reflection.
 - Outside academic/technical article content, default all public-facing site text to Chinese, including lifestyle pages, personal notes, captions, section labels, and newly added interface copy.
 - Keep a consistent academic and technical style across articles: restrained, clear, reproducible, and not promotional.
 - Keep titles compact and consistent with the existing pattern:
@@ -16,7 +16,7 @@ This file defines how future agents should write, revise, and publish articles f
 
 ## 生活记录 Section
 
-- The “生活记录” section is a Chinese-language public section for recording daily life. Its modules include “精神世界”, “日常”, “反思”, “感情”, “与人”, “出游”, “美食”, “探索未知”, “Skill”, “正反馈”, “回忆”, “社论”, “阅读”, “梦与创造”, “Coffee Talk”, and “和 GPT 的深度聊天”.
+- The “生活记录” section is a Chinese-language public section for recording daily life. Its modules include “精神世界”, “日常”, “反思”, “认知”, “感情”, “与人”, “出游”, “美食”, “探索未知”, “Skill”, “正反馈”, “回忆”, “社论”, “阅读”, “梦与创造”, “Coffee Talk”, and “和 GPT 的深度聊天”.
 - Treat `life.html` as the section landing page. Treat `mind.html` as the “精神世界” module, not as a separate top-level site category. Put additional lifestyle module pages under `life/`.
 - When publishing any new life-note page, update the hand-maintained “最新十篇” list in `life.html` so it contains the newest ten life records in reverse chronological order.
 - When adding the first note to an empty module, replace its placeholder with an `archive-list` under “记录索引”. Locate that heading explicitly so new records do not enter a separate pinned list.
@@ -157,7 +157,7 @@ Deployment verification must distinguish transport failures from stale published
 
 When concurrent tasks edit a shared index or sitemap, preserve their working-tree changes and stage only the current task's entries from its recorded base. Validate the staged publication bytes separately from the merged working tree; an explicit filename list alone does not isolate unrelated changes within the same file.
 
-1. Confirm that technical articles are English-only; the `life.html`, `mind.html`, and `life/` pages are the explicit Chinese-language exceptions.
+1. Confirm that technical articles are English-only; the `life.html`, `mind.html`, `life/`, `cognition.html`, and `cognition/` pages are the explicit Chinese-language exceptions.
 2. Confirm that no absolute local paths, private personal information, credentials, or raw private environment details appear in published article text, captions, or code snippets.
 3. Check that all local links and image paths resolve.
 4. Run any compact scripts linked from the article when feasible.
@@ -168,9 +168,9 @@ When concurrent tasks edit a shared index or sitemap, preserve their working-tre
 
 ## Site Boundaries
 
-- The Chinese “认知” section at `cognition.html` and its subject indexes under `cognition/` are reserved for newly authored notes. Keep them independent of life notes and technical archives. Do not populate them with earlier articles.
+- “认知” is a module of “生活记录” linked from `life.html`. Keep `cognition.html` and `cognition/` URLs stable, highlight 生活记录 in the main navigation, and add only new notes written for these subjects. Include individual notes in latest-ten, random selection and pathname-based Giscus discussions. Exclude the module and subject indexes. Keep technical archives separate.
 - Check shared navigation changes on both full headers with a menu button and compact headers with inline links only. Collapse only menus that have an opener. Preserve the dedicated song headers.
-- Individual pages under `posts/` and individual life-note pages under `life/` have separate public Giscus discussion threads, keyed by page pathname. Module landing pages do not create discussion threads.
+- Individual pages under `posts/` and individual life-note pages under `life/` and `cognition/` have separate public Giscus discussion threads, keyed by page pathname. Module landing pages do not create discussion threads.
 - Keep every lifestyle module landing filename in `lifeModulePages` in `assets/js/main.js`, including `art-reviews.html` and `reading.html`, so module pages do not accidentally receive article discussion threads.
 - `posts/` contains published HTML articles.
 - `life.html` is the public Chinese landing page for the “生活记录” section.

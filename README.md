@@ -15,7 +15,7 @@ The homepage search plus the tag and series browsers are static GitHub Pages fea
 
 The `life.html`, `mind.html`, and `life/` pages form a separate Chinese-language life-notes section. It is linked from the top navigation and homepage, but it is not part of the technical article search, tag index, or benchmark/code-link article workflow.
 
-`cognition.html` is the independent Chinese-language 认知 section. Each subject has its own index under `cognition/`. Add only notes written for that section. Leave technical articles and life notes in their original collections.
+The 认知 module is part of 生活记录. Its landing page stays at `cognition.html` and its subject indexes and articles stay under `cognition/` to preserve existing links and discussions. Include new cognition notes in the life section’s latest ten and random selection. Keep subject indexes out of both.
 
 Published technical articles and individual life-note articles receive a public, per-page Giscus discussion thread through `assets/js/main.js`. Module landing pages do not create discussion threads.
 
